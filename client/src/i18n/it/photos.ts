@@ -36,6 +36,11 @@ const photos: Dict['photos'] = {
       "zipInstead": "Scarica piuttosto un file ZIP",
       "error": "Impossibile salvare le foto. Riprova.",
       "permission": "EvLY non ha il permesso di aggiungere foto. Concedilo nelle impostazioni del telefono e riprova.",
+      "downloading": "Download… {{done}} / {{total}}",
+      "multiNote": "Se il telefono chiede di consentire più download, accetta.",
+      "downloaded_one": "{{count}} foto scaricata.",
+      "downloaded_other": "{{count}} foto scaricate.",
+      "downloadedWhere": "Le trovi nella tua galleria (cartella «Download»).",
       "close": "Chiudi"
   },
 };

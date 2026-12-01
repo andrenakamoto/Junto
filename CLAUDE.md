@@ -1894,7 +1894,9 @@ info disparaîtrait avec le Plan (cascade sur Expense/Reimbursement).
   **Enregistrer les photos sans ZIP sur téléphone** (2026-12-01, demande de l'utilisateur, `lib/savePhotos.ts`,
   `components/ui/SavePhotosModal.tsx`) : « Télécharger toutes les photos » (Infos, barre d'actions, menu ⋯) et l'album souvenir
   deviennent **« Enregistrer dans mes photos »** sur téléphone. Apps : chaque photo va dans la galerie (`saveImage`, album « EvLY »
-  sur Android), avec la progression. Site sur téléphone (`pointer: coarse` + `navigator.canShare` avec fichiers) : les photos sont
+  sur Android), avec la progression. Site sur **Android** : téléchargées une par une (`downloadEach`, dossier « Download » que la galerie affiche ; Chrome demande une
+  fois d'autoriser plusieurs téléchargements) — le menu de partage d'Android n'a souvent pas « Enregistrer » (retour de l'utilisateur).
+  Site sur **iPhone** (`pointer: coarse` + `navigator.canShare` avec fichiers) : les photos sont
   préparées puis partagées par paquets de 30 (`SHARE_BATCH`), **un toucher par paquet** (le partage exige un geste). Ordinateur, ou
   téléphone qui ne sait pas partager : le ZIP comme avant, toujours proposé en secours. Liste des photos : GET
   `/attachments/plans/:planId/photos/list` (mêmes photos que le ZIP), lues par `/:id/view` avec le jeton photo du Plan ; album :

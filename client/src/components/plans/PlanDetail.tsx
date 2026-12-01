@@ -1187,7 +1187,7 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
       )}
 
       {savingPhotos && savePhotosMode() !== 'zip' && (
-        <SavePhotosModal mode={savePhotosMode() as 'native' | 'share'} title={plan.title} load={() => planPhotoSources(plan)} zip={() => downloadPlanPhotos(plan)} onClose={() => setSavingPhotos(false)} />
+        <SavePhotosModal mode={savePhotosMode() as 'native' | 'share' | 'download'} title={plan.title} load={() => planPhotoSources(plan)} zip={() => downloadPlanPhotos(plan)} onClose={() => setSavingPhotos(false)} />
       )}
       {showInvite && (
         <InviteModal

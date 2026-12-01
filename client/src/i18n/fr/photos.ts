@@ -35,6 +35,11 @@ const photos = {
       "zipInstead": "Télécharger plutôt un fichier ZIP",
       "error": "Impossible d’enregistrer les photos. Réessaie.",
       "permission": "EvLY n’a pas l’autorisation d’ajouter des photos. Autorise-la dans les réglages du téléphone, puis réessaie.",
+      "downloading": "Téléchargement… {{done}} / {{total}}",
+      "multiNote": "Si le téléphone demande d’autoriser plusieurs téléchargements, accepte.",
+      "downloaded_one": "{{count}} photo téléchargée.",
+      "downloaded_other": "{{count}} photos téléchargées.",
+      "downloadedWhere": "Tu les trouves dans ta galerie (dossier « Download » ou « Téléchargements »).",
       "close": "Fermer"
   },
 };
