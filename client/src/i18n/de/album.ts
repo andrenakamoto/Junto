@@ -44,6 +44,12 @@ const album = {
     text: "📸 Die Fotos von «{{title}}»: Füge deine hinzu und lade das Album herunter (ohne Konto) 👉 {{link}}",
   },
   page: {
+    allowDownload: "Herunterladen der Fotos erlauben",
+    allowDownloadOn: "Alle können die Fotos speichern und alles herunterladen.",
+    allowDownloadOff: "Die Gäste schauen nur (ein Bildschirmfoto bleibt möglich). Du kannst weiterhin alles herunterladen.",
+    viewOnly: "Fotos nur zum Anschauen: Die Organisation hat das Herunterladen ausgeschaltet.",
+    deleteAlbum: "Album löschen",
+    deleteConfirm: "Das Album und alle Fotos für alle löschen? Das ist endgültig.",
     backToPlan: "Zurück zum Event",
     title: "Erinnerungsalbum",
     add: "Meine Fotos hinzufügen",

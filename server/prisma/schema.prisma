@@ -2361,6 +2361,8 @@ model PhotoAlbum {
   expiresAt    DateTime
   // Participants du Plan avec un compte (prévenus 3 jours avant l'effacement), tenus à jour tant que le Plan existe
   audienceIds  String[]     @default([])
+  // Téléchargement des photos (une à une et ZIP) permis ; coupé par l'organisation : photos à regarder seulement (2026-12-01)
+  allowDownload Boolean     @default(true)
   noticeSentAt DateTime?
   createdAt    DateTime     @default(now())
   photos       AlbumPhoto[]

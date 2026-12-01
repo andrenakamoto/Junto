@@ -44,6 +44,12 @@ const album = {
     text: "📸 The photos from “{{title}}”: add yours and download the album (no account needed) 👉 {{link}}",
   },
   page: {
+    allowDownload: "Allow downloading the photos",
+    allowDownloadOn: "Everyone can save the photos and download them all.",
+    allowDownloadOff: "Guests can only look (a screenshot is still possible). You can still download everything.",
+    viewOnly: "Photos to look at only: the organisers have turned off downloading.",
+    deleteAlbum: "Delete the album",
+    deleteConfirm: "Delete the album and all its photos, for everyone? This cannot be undone.",
     backToPlan: "Back to the event",
     title: "Memory album",
     add: "Add my photos",

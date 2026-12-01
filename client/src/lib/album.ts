@@ -9,6 +9,8 @@ const NAME_KEY = 'evly_album_name';
 export type AlbumPhoto = { id: string; key: string; width: number; height: number; author: string; createdAt: string; hidden: boolean; likes: number; liked: boolean; mine: boolean };
 export type AlbumView = {
   id: string; title: string; token: string; eventEnd: string; expiresAt: string; planId: string | null; canManage: boolean;
+  /** Téléchargement permis par l'organisation (2026-12-01) ; `canDownload` : permis à cette personne (l'organisation l'est toujours) */
+  allowDownload?: boolean; canDownload?: boolean;
   photoCount: number; contributorCount: number; myCount: number; maxPerDevice: number; full: boolean; photos: AlbumPhoto[];
   /** Personne connectée qui voit le Plan (bouton « Retour au Plan ») ; son prénom, utilisé sans le demander (2026-11-24) */
   canOpenPlan?: boolean; me?: { name: string } | null;

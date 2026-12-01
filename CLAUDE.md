@@ -2128,6 +2128,13 @@ difficile à retrouver ; `components/plans/AlbumList.tsx`, comme les capsules) :
 (`MyAlbums`, GET `/albums/mine`) ; un album par carte (photos, « ouvert jusqu'au … »), toucher = `/album?t=…`. **Seulement les albums encore ouverts**
 (7 jours après la fin) et **seulement pour qui a participé** (`seesAlbumInList` de `lib/albums.ts`, testé : `audienceIds` « Je suis in » / « Peut-être »,
 participant actuel de l'événement, personne qui l'a ouvert, personne qui y a mis une photo avec son compte). Fiche « Album souvenir » du guide.
+**Téléchargement coupé et suppression depuis la page de l'album** (même jour, demande de l'utilisateur, migration
+`20261210100000_album_allow_download`) : `PhotoAlbum.allowDownload` (vrai par défaut), case « Autoriser le téléchargement des photos » et bouton
+« Supprimer l'album » sur `/album` pour **l'organisation** (`canManage` : personne qui a ouvert l'album, créateur de l'événement, organisateurs du
+Cercle), PUT `/albums/:id/download {allow}`, DELETE `/albums/:id` — possible jusqu'au bout des 7 jours, même l'événement effacé. Coupé : le serveur
+refuse `?dl=1` et le ZIP (403) **sauf à l'organisation** (session dans l'en-tête : la page télécharge le ZIP par l'API, `zipAsManager`) ; les
+images restent affichées ; plus de bouton ZIP ni « Enregistrer » (`noSave` de `PhotoViewer`), clic droit / appui long bloqués. Une capture d'écran
+reste possible (dit dans l'app). GET `/albums/public/:token` renvoie `allowDownload` et `canDownload`.
 **Écran noir de l'onglet Infos** (corrigé le même jour) : `AlbumCard` déclarait un `useState` après son `return null` (ajouté avec « Enregistrer
 dans mes photos ») ; React plantait dès que l'album s'affichait, sur le site et dans la 1.0.64 (jamais publiée). **Tous les hooks avant un `return`
 anticipé.**
@@ -2327,6 +2334,15 @@ contrôler après une synchronisation ; les lieux gardés sans adresse sont relu
   la main sur le serveur**). Raccourcis « Grandes villes de France » dans `PlacePicker`.
 - Politique de confidentialité (1er décembre 2026 : IGN, DATAtourisme pour toute la France), guide, textes de Découvrir, page d'accueil et fiche
   Découvrir mis à jour.
+
+**Toute la France dans Découvrir — étape 2 : les idées de sorties, chargées à la demande** (même jour, `lib/discover/onDemand.ts` testé) : la
+première fois que quelqu'un regarde un coin de France (lieu et rayon, département, région), GET `/api/discover` appelle `ensureFrenchIdeas`
+(`departmentsFor` : départements des communes à moins du rayon + 5 km, ou ceux du département / de la région, 12 au plus), qui crée la source
+`osm-f<code>` (`config.onDemand`) et la charge **en arrière-plan, un département à la fois, 20 s entre deux** ; la réponse porte `ideasLoading: true`
+et l'app affiche « Les idées de sorties de ce coin de France arrivent… » puis redemande toutes les 45 s (10 fois au plus) sans effacer l'écran.
+Ensuite, `syncDueSources` rafraîchit ces départements **une fois par mois** (les autres sources OpenStreetMap : chaque semaine) et ne charge jamais
+lui-même un département pas encore demandé. Requête Overpass : `area["ISO3166-2"~"^FR-75[A-Z]?$"]` (Paris FR-75C, Métropole de Lyon FR-69M).
+Une première demande peut échouer si Overpass est saturé : la source reste « jamais chargée » et une nouvelle visite la relance.
 
 **France voisine dans Découvrir** (2026-11-01, d'abord l'**Ain et la Haute-Savoie**) : régions `f01` / `f74` (codes « canton » `01` / `74`,
 `isFrenchRegion`, `isFrenchCode`) à côté des cantons ; communes des deux départements ajoutées à `server/assets/localities.json` (geo.api.gouv.fr,

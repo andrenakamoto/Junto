@@ -149,11 +149,14 @@ export function PhotoViewer({ photos, startId, onClose, onDelete }: {
         <img
           key={current.id}
           src={current.src} alt={current.filename} draggable={false}
+          // Photo à regarder seulement : pas de menu « Enregistrer l'image » (clic droit, appui long)
+          onContextMenu={current.noSave ? e => e.preventDefault() : undefined}
           className="max-w-full max-h-full object-contain"
           style={{
             transform: `translate(${pos.x + swipe}px, ${pos.y}px) scale(${scale})`,
             transition: moving ? 'none' : 'transform 0.2s ease-out',
             cursor: scale > 1 ? 'grab' : 'zoom-in',
+            ...(current.noSave ? { WebkitTouchCallout: 'none', WebkitUserSelect: 'none', userSelect: 'none' } : {}),
           }}
         />
       </div>

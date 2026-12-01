@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Camera, Download, EyeOff, Eye, Heart, Loader2, Images } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Camera, Download, EyeOff, Eye, Heart, Loader2, Images, Trash2 } from 'lucide-react';
+import { saveFile } from '../lib/saveFile';
 import api from '../services/api';
 import { LogoFull } from '../components/ui/Logo';
 import { Modal } from '../components/ui/Modal';
@@ -27,6 +28,9 @@ export default function AlbumPage() {
   const [failed, setFailed] = useState(0);
   const [error, setError] = useState('');
   const [viewing, setViewing] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [manageBusy, setManageBusy] = useState(false);
+  const [zipBusy, setZipBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const loggedIn = (() => { try { return !!localStorage.getItem('estelle_token'); } catch { return false; } })();
 
@@ -111,10 +115,36 @@ export default function AlbumPage() {
   if (!album) return <div className="min-h-screen bg-slate-50 flex items-center justify-center"><Loader2 className="animate-spin text-slate-400" /></div>;
 
   const visible = album.photos.filter(p => !p.hidden);
+  // Téléchargement coupé par l'organisation (2026-12-01) : les autres regardent seulement ; l'organisation garde le téléchargement
+  const canDownload = album.canDownload ?? true;
+  const blocked = album.allowDownload === false;
   const viewerPhotos: ViewerPhoto[] = album.photos.map(p => ({
-    id: p.id, src: albumPhotoUrl(token, p.key), download: `${albumPhotoUrl(token, p.key)}?dl=1`, filename: `evly-${p.key.slice(0, 8)}.jpg`,
-    canDelete: p.mine || album.canManage, caption: t('album.page.by', { name: p.author }),
+    id: p.id, src: albumPhotoUrl(token, p.key), download: blocked ? albumPhotoUrl(token, p.key) : `${albumPhotoUrl(token, p.key)}?dl=1`, filename: `evly-${p.key.slice(0, 8)}.jpg`,
+    canDelete: p.mine || album.canManage, caption: t('album.page.by', { name: p.author }), noSave: !canDownload,
   }));
+  async function setAllowDownload(allow: boolean) {
+    setManageBusy(true);
+    try { await api.put(`/albums/${album!.id}/download`, { allow }); await load(); }
+    catch (err: any) { setError(err.response?.data?.error || t('common.error')); }
+    finally { setManageBusy(false); }
+  }
+  async function deleteAlbum() {
+    if (!confirm(t('album.page.deleteConfirm'))) return;
+    setManageBusy(true);
+    try {
+      await api.delete(`/albums/${album!.id}`);
+      navigate(album!.canOpenPlan && album!.planId ? `/dashboard?planId=${encodeURIComponent(album!.planId)}&tab=infos` : '/dashboard', { replace: true });
+    } catch (err: any) { setError(err.response?.data?.error || t('common.error')); setManageBusy(false); }
+  }
+  // ZIP pour l'organisation quand le téléchargement est coupé : demandé avec sa session (le lien direct est refusé)
+  async function zipAsManager() {
+    setZipBusy(true);
+    try {
+      const r = await api.get(`/albums/public/${token}/zip`, { responseType: 'blob' });
+      await saveFile(r.data, `${album!.title} - album.zip`);
+    } catch { setError(t('common.error')); }
+    finally { setZipBusy(false); }
+  }
   const photosLabel = t('album.card.count', { count: album.photoCount });
   const peopleLabel = t('album.page.people', { count: album.contributorCount });
 
@@ -152,6 +182,20 @@ export default function AlbumPage() {
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           {album.canManage && <p className="text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">{t('album.page.organiser')}</p>}
+          {album.canManage && (
+            <div className="border-t border-slate-100 pt-3 space-y-2">
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" checked={!blocked} disabled={manageBusy} onChange={e => setAllowDownload(e.target.checked)} className="mt-0.5 accent-indigo-600" />
+                <span className="text-sm text-slate-800">{t('album.page.allowDownload')}
+                  <span className="block text-xs text-slate-500">{t(blocked ? 'album.page.allowDownloadOff' : 'album.page.allowDownloadOn')}</span>
+                </span>
+              </label>
+              <button onClick={deleteAlbum} disabled={manageBusy} className="flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700 disabled:opacity-60">
+                <Trash2 size={15} />{t('album.page.deleteAlbum')}
+              </button>
+            </div>
+          )}
+          {!album.canManage && blocked && <p className="text-xs text-slate-500 text-center">{t('album.page.viewOnly')}</p>}
         </div>
 
         {/* Photos */}
@@ -162,7 +206,9 @@ export default function AlbumPage() {
             {album.photos.map(p => (
               <div key={p.id} className={`relative aspect-square overflow-hidden rounded-lg bg-slate-200 ${p.hidden ? 'opacity-40' : ''}`}>
                 <button onClick={() => setViewing(p.id)} className="absolute inset-0" aria-label={t('album.page.by', { name: p.author })}>
-                  <img src={albumPhotoUrl(token, p.key, true)} alt="" loading="lazy" className="w-full h-full object-cover" />
+                  <img src={albumPhotoUrl(token, p.key, true)} alt="" loading="lazy" className="w-full h-full object-cover"
+                    onContextMenu={canDownload ? undefined : e => e.preventDefault()} draggable={canDownload}
+                    style={canDownload ? undefined : { WebkitTouchCallout: 'none', userSelect: 'none' }} />
                 </button>
                 <span className="absolute left-1.5 bottom-1.5 max-w-[60%] truncate rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-semibold text-white pointer-events-none">{p.author}</span>
                 <button onClick={() => like(p.id)} aria-pressed={p.liked}
@@ -181,7 +227,12 @@ export default function AlbumPage() {
           </div>
         )}
 
-        {visible.length > 0 && (
+        {visible.length > 0 && canDownload && blocked && (
+          <button onClick={zipAsManager} disabled={zipBusy} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+            {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}{t('album.page.zip')}
+          </button>
+        )}
+        {visible.length > 0 && !blocked && (
           <a href={albumZipUrl(token)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
             <Download size={18} />{t('album.page.zip')}
           </a>

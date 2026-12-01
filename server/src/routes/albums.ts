@@ -66,7 +66,11 @@ router.get('/files/:token/:file', async (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=86400');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.type('image/jpeg');
-  if (req.query.dl) res.setHeader('Content-Disposition', `attachment; filename="evly-${m[1].slice(0, 8)}.jpg"`);
+  if (req.query.dl) {
+    // Téléchargement coupé par l'organisation : refusé, sauf à l'organisation elle-même (session dans l'en-tête)
+    if (!a.allowDownload && !(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
+    res.setHeader('Content-Disposition', `attachment; filename="evly-${m[1].slice(0, 8)}.jpg"`);
+  }
   res.sendFile(albumFile(a.id, m[1], !!m[2]), err => { if (err && !res.headersSent) res.status(404).end(); });
 });
 
@@ -85,6 +89,7 @@ router.get('/public/:token', async (req, res) => {
   });
   res.json({
     id: a.id, title: a.title, token: a.token, eventEnd: a.eventEnd, expiresAt: a.expiresAt, planId: a.planId, canManage: manager,
+    allowDownload: a.allowDownload, canDownload: a.allowDownload || manager,
     photoCount: photos.filter(p => !p.hidden).length,
     contributorCount: new Set(photos.filter(p => !p.hidden).map(p => p.deviceId)).size,
     myCount: device ? photos.filter(p => p.deviceId === device).length : 0, maxPerDevice: ALBUM_MAX_PER_DEVICE,
@@ -171,6 +176,7 @@ router.post('/public/:token/photos/:id/like', async (req, res) => {
 router.get('/public/:token/zip', async (req, res) => {
   const a = await byToken(req.params.token);
   if (!a || a.expiresAt <= new Date()) { res.status(404).json({ error: 'Album introuvable' }); return; }
+  if (!a.allowDownload && !(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
   const photos = await prisma.albumPhoto.findMany({ where: { albumId: a.id, hidden: false }, orderBy: { createdAt: 'asc' } });
   if (!photos.length) { res.status(404).json({ error: 'Aucune photo dans l’album' }); return; }
   const zipName = `${a.title.replace(/[/\\:*?"<>|]/g, '_')} - album.zip`;
@@ -262,6 +268,15 @@ router.post('/:id/token', async (req: AuthRequest, res) => {
   if (!a) return;
   const b = await prisma.photoAlbum.update({ where: { id: a.id }, data: { token: newAlbumToken() } });
   res.json({ album: shapeOwn(b, await prisma.albumPhoto.count({ where: { albumId: b.id, hidden: false } })) });
+});
+
+// PUT /api/albums/:id/download { allow } — permettre ou non le téléchargement des photos (organisation, 2026-12-01)
+router.put('/:id/download', async (req: AuthRequest, res) => {
+  const a = await ownAlbum(req, res);
+  if (!a) return;
+  if (typeof req.body?.allow !== 'boolean') { res.status(400).json({ error: 'Valeur invalide' }); return; }
+  await prisma.photoAlbum.update({ where: { id: a.id }, data: { allowDownload: req.body.allow } });
+  res.json({ ok: true, allowDownload: req.body.allow });
 });
 
 // DELETE /api/albums/:id — supprimer l'album et toutes ses photos

@@ -1,6 +1,7 @@
 // Messages d'erreur de l'API (2/2) : français → [allemand, italien, anglais].
 export const ERRORS_2: Record<string, [string, string, string]> = {
   "Nom de l'Organisation requis ({0} caractères maximum)": ['Name der Organisation erforderlich (höchstens {0} Zeichen)', "Nome dell'Organizzazione obbligatorio (al massimo {0} caratteri)", 'Organisation name required ({0} characters max)'],
+  'Le téléchargement des photos est désactivé pour cet album': ['Das Herunterladen der Fotos ist für dieses Album deaktiviert', 'Il download delle foto è disattivato per questo album', 'Downloading photos is turned off for this album'],
   'Structure de l’Organisation invalide': ['Ungültige Struktur der Organisation', 'Struttura dell’Organizzazione non valida', 'Invalid organisation structure'],
   'Trop de rôles ou de Cercles dans cette Organisation': ['Zu viele Rollen oder Kreise in dieser Organisation', 'Troppi ruoli o Cerchi in questa Organizzazione', 'Too many roles or Circles in this organisation'],
   'Une Organisation a exactement un rôle de direction': ['Eine Organisation hat genau eine Leitungsrolle', 'Un’Organizzazione ha esattamente un ruolo di direzione', 'An organisation has exactly one leadership role'],
