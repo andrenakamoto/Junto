@@ -18,7 +18,7 @@ const label = (p?: { pseudo: string; firstName: string | null } | null) => (p ? 
 
 async function load(req: AuthRequest, res: any) {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
   if (!plan || !potEnabled(plan)) { res.status(403).json({ error: POT_DISABLED_ERROR }); return null; }
   const pot = await prisma.giftPot.upsert({ where: { planId: plan.id }, create: { planId: plan.id }, update: {} });
@@ -108,7 +108,7 @@ router.put('/:id/pot', async (req: AuthRequest, res) => {
 // PUT /:id/pot/pledge { amount } — ma participation
 router.put('/:id/pot/pledge', async (req: AuthRequest, res) => {
   const ctx = await load(req, res); if (!ctx) return;
-  if (!ctx.member) { res.status(403).json({ error: 'Rejoins le Plan pour participer' }); return; }
+  if (!ctx.member) { res.status(403).json({ error: 'Rejoins l’événement pour participer' }); return; }
   if (ctx.pot.closedAt) { res.status(400).json({ error: 'La cagnotte est close' }); return; }
   const amount = parseAmount(req.body?.amount);
   if (amount === null) { res.status(400).json({ error: 'Montant invalide' }); return; }
@@ -168,7 +168,7 @@ router.put('/:id/pot/pledges/:userId', async (req: AuthRequest, res) => {
 // POST /:id/pot/ideas { text, url?, price? } — proposer une idée de cadeau
 router.post('/:id/pot/ideas', async (req: AuthRequest, res) => {
   const ctx = await load(req, res); if (!ctx) return;
-  if (!ctx.member) { res.status(403).json({ error: 'Rejoins le Plan pour proposer une idée' }); return; }
+  if (!ctx.member) { res.status(403).json({ error: 'Rejoins l’événement pour proposer une idée' }); return; }
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text || text.length > IDEA_MAX) { res.status(400).json({ error: `Idée : de 1 à ${IDEA_MAX} caractères` }); return; }
   const url = parseUrl(req.body?.url);
@@ -195,7 +195,7 @@ router.delete('/:id/pot/ideas/:ideaId', async (req: AuthRequest, res) => {
 // POST /:id/pot/ideas/:ideaId/vote — voter / retirer son vote (plusieurs idées possibles)
 router.post('/:id/pot/ideas/:ideaId/vote', async (req: AuthRequest, res) => {
   const ctx = await load(req, res); if (!ctx) return;
-  if (!ctx.member) { res.status(403).json({ error: 'Rejoins le Plan pour voter' }); return; }
+  if (!ctx.member) { res.status(403).json({ error: 'Rejoins l’événement pour voter' }); return; }
   const idea = await prisma.giftIdea.findFirst({ where: { id: req.params.ideaId, planId: ctx.plan.id } });
   if (!idea) { res.status(404).json({ error: 'Idée introuvable' }); return; }
   const key = { ideaId_userId: { ideaId: idea.id, userId: req.userId! } };

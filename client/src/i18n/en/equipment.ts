@@ -1,10 +1,10 @@
 import type { Dict } from '../fr';
 
 const equipment: Dict['equipment'] = {
-  intro: 'Equipment booked for this Plan. Say when you take it and when you bring it back.',
+  intro: 'Equipment booked for this event. Say when you take it and when you bring it back.',
   noInventory: 'There’s no equipment in the inventory yet.',
   noInventoryManager: 'Start by adding your equipment to the inventory.',
-  personal: 'No equipment inventory for a “Just a link” Plan.',
+  personal: 'No equipment inventory for a “Just a link” event.',
   empty: 'No equipment booked yet.',
   add: 'Book equipment',
   search: 'Search equipment',
@@ -56,8 +56,8 @@ const equipment: Dict['equipment'] = {
     menu: 'Equipment inventory',
     title: 'Equipment inventory',
     titleOrg: 'Organisation equipment',
-    help: 'Shared equipment, booked in Plans (“Equipment” section). Everyone can see where it is.',
-    helpOrg: 'Shared by all the Organisation’s Circles, booked in Plans (“Equipment” section).',
+    help: 'Shared equipment, booked in events (“Equipment” section). Everyone can see where it is.',
+    helpOrg: 'Shared by all the Organisation’s Circles, booked in events (“Equipment” section).',
     readOnly: 'Only the organisers can change the inventory.',
     add: 'Add equipment',
     name: 'Name', namePlaceholder: 'e.g. Folding tables',

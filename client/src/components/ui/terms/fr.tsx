@@ -8,7 +8,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>EvLY (« le Service ») est une application d'organisation d'événements, éditée depuis Genève (« l'Éditeur »).
         Elle permet à des groupes — proches, amis, familles, associations, clubs, équipes ou entreprises — de se
-        retrouver au sein de groupes privés (« Cercles ») et de s'organiser autour d'événements (« Plans ») : réponses
+        retrouver au sein de groupes privés (« Cercles ») et de s'organiser autour d'événements (« Événements ») : réponses
         des participants, sondages et votes, conversation, covoiturage, partage de fichiers et de dépenses, planning de
         bénévoles, cagnotte, jeux, tirages au sort et tenue d'assemblées.</P>
       <P>Les présentes conditions s'appliquent à toute utilisation du Service, sur le site evly.ch comme dans les
@@ -28,7 +28,7 @@ const sections: TermsSection[] = [
       <P>Pour créer un compte, tu indiques un <strong>pseudo</strong>, ton <strong>prénom</strong>, une{' '}
         <strong>adresse email</strong> — que tu confirmes via le lien reçu — et un mot de passe ; ton nom est facultatif.
         Tu peux aussi t'inscrire avec un compte Google. Les informations fournies doivent être exactes : ton pseudo et ton
-        prénom sont visibles des membres des Cercles et des Plans que tu rejoins ; ton nom n'est visible que par toi,
+        prénom sont visibles des membres des Cercles et des événements que tu rejoins ; ton nom n'est visible que par toi,
         sauf dans le procès-verbal d'une assemblée de ton Cercle (voir « Assemblées et votes »).</P>
       <P>Tu es seul(e) responsable de la confidentialité de tes identifiants et de toutes les actions effectuées depuis
         ton compte. En cas de suspicion d'accès non autorisé, change ton mot de passe et écris sans tarder à <Mail /> ;
@@ -40,13 +40,13 @@ const sections: TermsSection[] = [
     title: 'Cercles, rôles et invités',
     body: <>
       <P>La personne qui crée un Cercle (le « Créateur ») en fixe les règles : admission des nouveaux membres, création
-        des Plans et des sondages, suppression du Cercle. Elle peut nommer des <strong>organisateurs</strong>, qui
+        des événements et des sondages, suppression du Cercle. Elle peut nommer des <strong>organisateurs</strong>, qui
         partagent la gestion du Cercle. Quand le Créateur quitte le Cercle ou supprime son compte, le Cercle est confié à
         un autre membre (ou supprimé s'il était le seul).</P>
-      <P>Un membre peut inviter une personne extérieure à <strong>un seul Plan</strong> au moyen d'un lien : cette
-        personne voit ce Plan, mais rien d'autre du Cercle. Un Plan ou un sondage peut aussi être caché à certains membres
-        (« Plan surprise »). Tu es responsable des personnes que tu invites et du partage des liens d'invitation.</P>
-      <P>Une personne invitée peut répondre à un Plan <strong>sans créer de compte</strong>, avec son seul prénom ; il
+      <P>Un membre peut inviter une personne extérieure à <strong>un seul événement</strong> au moyen d'un lien : cette
+        personne voit cet événement, mais rien d'autre du Cercle. Un événement ou un sondage peut aussi être caché à certains membres
+        (« Événement surprise »). Tu es responsable des personnes que tu invites et du partage des liens d'invitation.</P>
+      <P>Une personne invitée peut répondre à un événement <strong>sans créer de compte</strong>, avec son seul prénom ; il
         en va de même pour la personne qui organise une sortie sans compte (« Organiser une sortie »). Ces personnes
         acceptent les présentes conditions en utilisant le Service.</P>
     </>,
@@ -56,7 +56,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>Lorsqu'un Cercle est utilisé par une organisation, la personne qui le crée déclare agir avec son accord.{' '}
         <strong>L'organisation est seule responsable de l'usage qu'elle fait du Service</strong> avec ses membres,
-        bénévoles, collaborateurs ou invités : contenu de ses Plans, choix des réglages, décisions prises, communications
+        bénévoles, collaborateurs ou invités : contenu de ses événements, choix des réglages, décisions prises, communications
         envoyées et respect de ses statuts, de ses règlements et de la loi.</P>
       <P>Pour les données de ses membres qu'elle traite au moyen du Service (inviter des personnes, établir une liste de
         présence ou un procès-verbal, conserver des documents), l'organisation décide des finalités et répond de leur
@@ -84,12 +84,12 @@ const sections: TermsSection[] = [
     title: 'Rôle de l’Éditeur et contenus des utilisateurs',
     body: <>
       <P>L'Éditeur fournit un outil technique et <strong>héberge les contenus publiés par les utilisateurs</strong>{' '}
-        (messages, Plans, photos, fichiers, votes…) sans les créer, les choisir ni les contrôler à l'avance. Il n'a aucune
+        (messages, événements, photos, fichiers, votes…) sans les créer, les choisir ni les contrôler à l'avance. Il n'a aucune
         obligation générale de surveiller ces contenus ni de rechercher des activités illicites.</P>
       <P>Tu restes propriétaire des contenus que tu publies, mais tu accordes à l'Éditeur une licence non exclusive,
         gratuite et mondiale pour les héberger, afficher et transmettre dans la mesure nécessaire au fonctionnement du
         Service. Tu es seul(e) responsable de ces contenus et garantis détenir les droits nécessaires pour les partager.</P>
-      <P>L'Éditeur peut, sans obligation de le faire et sans préavis, retirer tout contenu, supprimer tout Plan ou Cercle
+      <P>L'Éditeur peut, sans obligation de le faire et sans préavis, retirer tout contenu, supprimer tout événement ou Cercle
         ou restreindre tout compte qu'il estime contraire aux présentes conditions ou à la loi, ou sur demande d'une
         autorité.</P>
     </>,
@@ -98,8 +98,8 @@ const sections: TermsSection[] = [
     title: 'Événements organisés via le Service',
     body: <>
       <P>EvLY est un outil de coordination : il facilite l'organisation de rencontres et d'événements réels, mais{' '}
-        <strong>l'Éditeur n'est ni organisateur, ni partie prenante, ni garant d'aucun Plan</strong>. Il ne vérifie ni
-        les personnes, ni les lieux, ni les activités proposées. Rejoindre un Plan vaut acceptation de sa description par
+        <strong>l'Éditeur n'est ni organisateur, ni partie prenante, ni garant d'aucun événement</strong>. Il ne vérifie ni
+        les personnes, ni les lieux, ni les activités proposées. Rejoindre un événement vaut acceptation de sa description par
         le membre, sous sa seule responsabilité.</P>
       <P><strong>Chaque personne participe aux événements à ses propres risques.</strong> L'Éditeur décline toute
         responsabilité concernant le déroulement des événements organisés via EvLY, y compris — sans s'y limiter — les
@@ -126,7 +126,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Covoiturage',
-    body: <P>La fonction de covoiturage permet seulement aux participants d'un Plan de se mettre en relation.{' '}
+    body: <P>La fonction de covoiturage permet seulement aux participants d'un événement de se mettre en relation.{' '}
       <strong>L'Éditeur n'est pas transporteur</strong> et n'intervient pas dans les trajets : chaque conducteur reste
       seul responsable de son véhicule, de son permis, de son assurance, du respect du code de la route et des conditions
       convenues avec ses passagers, qui voyagent à leurs propres risques.</P>,
@@ -183,7 +183,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Conservation et perte de données',
-    body: <P>EvLY n'est pas un outil d'archivage. Les Plans sont <strong>supprimés automatiquement et définitivement
+    body: <P>EvLY n'est pas un outil d'archivage. Les événements sont <strong>supprimés automatiquement et définitivement
       24 heures après leur date de fin</strong> (en lecture seule pendant ces 24 heures), avec leur conversation, leurs photos, leurs fichiers, leurs votes et leurs dépenses ;
       les sondages de dates le sont à leur échéance (30 jours au plus). Il t'appartient de télécharger à temps ce que tu
       souhaites conserver (photos, récapitulatif, procès-verbal, documents). L'Éditeur ne garantit pas la sauvegarde des
@@ -200,8 +200,8 @@ const sections: TermsSection[] = [
         dans la stricte mesure nécessaire à leur prestation.</P>
       <P>Le détail de ces traitements, tes droits et les durées de conservation figurent dans la{' '}
         <PrivacyLink>politique de confidentialité</PrivacyLink>, qui fait foi. Tu peux supprimer ton compte et tes données à tout moment depuis le menu (« Supprimer mon
-        compte »). Les Cercles et Plans que tu as créés sont alors confiés à d'autres membres, et les contenus partagés
-        restent dans les Plans jusqu'à leur suppression. Certaines données peuvent être conservées au-delà en cas
+        compte »). Les Cercles et événements que tu as créés sont alors confiés à d'autres membres, et les contenus partagés
+        restent dans les événements jusqu'à leur suppression. Certaines données peuvent être conservées au-delà en cas
         d'obligation légale ou d'intérêt légitime (ex. lutte contre la fraude).</P>
     </>,
   },
@@ -268,7 +268,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Suspension et résiliation',
-    body: <P>L'Éditeur peut suspendre ou supprimer un compte, un Cercle ou un Plan, à sa seule discrétion et sans
+    body: <P>L'Éditeur peut suspendre ou supprimer un compte, un Cercle ou un événement, à sa seule discrétion et sans
       préavis, en cas de violation des présentes conditions, de comportement préjudiciable au Service ou à ses membres,
       ou pour toute autre raison légitime. Tu peux à tout moment cesser d'utiliser le Service et supprimer ton compte.</P>,
   },

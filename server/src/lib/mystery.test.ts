@@ -11,7 +11,7 @@ const clues = [
 ];
 const guesses = [{ userId: 'invite2', text: 'Karting', user: { id: 'invite2', pseudo: 'lea', firstName: 'Léa' } }];
 
-describe('Plan mystère', () => {
+describe('Événement mystère', () => {
   it('un invité ne reçoit ni le vrai titre, ni le vrai lieu, ni les indices à venir, ni les paris des autres', () => {
     const v = mysteryView(m, clues, guesses, { userId: 'invite', manager: false }, now);
     const json = JSON.stringify(v);

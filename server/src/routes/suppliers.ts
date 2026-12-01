@@ -29,7 +29,7 @@ export const mintDocToken = (planId: string, userId: string) => jwt.sign({ planI
 async function writablePlan(req: AuthRequest, res: any, planId: string | undefined): Promise<SupplierPlan | null> {
   const plan = planId ? await prisma.plan.findUnique({ where: { id: planId }, select: PLAN_SELECT }) : null;
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!suppliersEnabled(plan)) { res.status(403).json({ error: SUPPLIERS_DISABLED_ERROR }); return null; }
   return plan;
 }
@@ -53,7 +53,7 @@ const isCircleMember = async (userId: string, circleId: string) =>
 // GET /:id/suppliers — engagements du Plan (montants et documents : organisateurs seulement)
 router.get('/:id/suppliers', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = access.plan;
   const settings = await prisma.plan.findUnique({ where: { id: plan.id }, select: { supplierVisibility: true } });
   const visibility = settings?.supplierVisibility === 'all' ? 'all' : 'managers';
@@ -99,7 +99,7 @@ router.get('/:id/suppliers', async (req: AuthRequest, res) => {
 // PUT /:id/suppliers/visibility { visibility: 'managers' | 'all' } — qui voit devis, montants et documents (organisateurs seulement)
 router.put('/:id/suppliers/visibility', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!(await canManageMoney(req.userId!, access.plan))) { res.status(403).json({ error: 'Réservé aux organisateurs' }); return; }
   const v = req.body?.visibility;
   if (typeof v !== 'string' || !(SUPPLIER_VISIBILITIES as readonly string[]).includes(v)) { res.status(400).json({ error: 'Valeur invalide' }); return; }
@@ -110,7 +110,7 @@ router.put('/:id/suppliers/visibility', async (req: AuthRequest, res) => {
 // GET /:id/suppliers/book — carnet du Cercle principal du Plan, avec l'historique de chaque fournisseur
 router.get('/:id/suppliers/book', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView || !(await isCircleMember(req.userId!, access.plan.circleId))) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView || !(await isCircleMember(req.userId!, access.plan.circleId))) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const money = await canManageMoney(req.userId!, access.plan);
   const suppliers = await prisma.circleSupplier.findMany({
     where: { circleId: access.plan.circleId, archivedAt: null },
@@ -131,7 +131,7 @@ router.post('/:id/suppliers', async (req: AuthRequest, res) => {
   const plan = await writablePlan(req, res, req.params.id);
   if (!plan) return;
   if (!(await isCircleMember(req.userId!, plan.circleId))) { res.status(403).json({ error: 'Réservé aux membres du Cercle' }); return; }
-  if (await prisma.planSupplier.count({ where: { planId: plan.id } }) >= SUPPLIER_LIMITS.perPlan) { res.status(400).json({ error: `${SUPPLIER_LIMITS.perPlan} fournisseurs au plus par Plan` }); return; }
+  if (await prisma.planSupplier.count({ where: { planId: plan.id } }) >= SUPPLIER_LIMITS.perPlan) { res.status(400).json({ error: `${SUPPLIER_LIMITS.perPlan} fournisseurs au plus par événement` }); return; }
   let supplierId: string;
   if (typeof req.body?.supplierId === 'string') {
     const s = await prisma.circleSupplier.findFirst({ where: { id: req.body.supplierId, circleId: plan.circleId }, select: { id: true } });
@@ -184,7 +184,7 @@ router.put('/suppliers/:entryId', async (req: AuthRequest, res) => {
   if (body.responsibleId !== undefined) {
     if (body.responsibleId === null || body.responsibleId === '') data.responsibleId = null;
     else if (typeof body.responsibleId === 'string' && (await assignablePeople(entry.planId)).some(p => p.id === body.responsibleId)) data.responsibleId = body.responsibleId;
-    else { res.status(400).json({ error: 'Responsable introuvable dans ce Plan' }); return; }
+    else { res.status(400).json({ error: 'Responsable introuvable dans cet événement' }); return; }
   }
   if (body.groupId !== undefined) {
     if (body.groupId === null || body.groupId === '') data.groupId = null;
@@ -274,7 +274,7 @@ router.post('/suppliers/:entryId/documents', upload.single('file'), async (req: 
   if (!DOC_TYPES.includes(mimeType)) { res.status(400).json({ error: 'Seuls les PDF et les photos sont acceptés' }); return; }
   if (await prisma.supplierDocument.count({ where: { entryId: entry.id } }) >= SUPPLIER_LIMITS.docsPerEntry) { res.status(400).json({ error: `${SUPPLIER_LIMITS.docsPerEntry} documents au plus par fournisseur` }); return; }
   const { _sum } = await prisma.supplierDocument.aggregate({ where: { planId: entry.planId }, _sum: { size: true } });
-  if ((_sum.size ?? 0) + req.file.size > SUPPLIER_LIMITS.docsPerPlanBytes) { res.status(400).json({ error: 'Place pour les documents des fournisseurs épuisée (30 Mo par Plan)' }); return; }
+  if ((_sum.size ?? 0) + req.file.size > SUPPLIER_LIMITS.docsPerPlanBytes) { res.status(400).json({ error: 'Place pour les documents des fournisseurs épuisée (30 Mo par événement)' }); return; }
   const ext = mimeType === 'application/pdf' ? 'pdf' : mimeType.split('/')[1].replace('jpeg', 'jpg');
   const fileKey = `${path.basename(supplierDir(entry.planId))}/${crypto.randomUUID()}.${ext}`;
   await fs.mkdir(supplierDir(entry.planId), { recursive: true });

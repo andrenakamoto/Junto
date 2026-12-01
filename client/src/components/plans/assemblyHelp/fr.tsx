@@ -11,10 +11,10 @@ const fr: AssemblyHelpText = {
     {
       id: 'reglages', emoji: '⚙️', title: '1. Régler l’assemblée',
       body: <>
-        <p>La <b>date du Plan</b> est celle de l’assemblée. Le créateur du Plan et les organisateurs du Cercle l’organisent ;
+        <p>La <b>date de l’événement</b> est celle de l’assemblée. Le créateur de l’événement et les organisateurs du Cercle l’organisent ;
           ils voient le bouton <b>Réglages</b> :</p>
         <ul>
-          <li><b>Membres votants</b> : tous les membres du Cercle votent ; décoche les membres passifs ou sans droit de vote. Si l’assemblée est un Plan <b>« Réservé à… »</b> (Qui voit ce Plan ?), seules ces personnes sont membres de l’assemblée.</li>
+          <li><b>Membres votants</b> : tous les membres du Cercle votent ; décoche les membres passifs ou sans droit de vote. Si l’assemblée est un événement <b>« Réservé à… »</b> (Qui voit cet événement ?), seules ces personnes sont membres de l’assemblée.</li>
           <li><b>Quorum</b> : aucun, un nombre de voix ou un pourcentage des votants. Il se calcule en direct pendant la séance.</li>
           <li><b>Procurations</b> : autorisées ou non, et combien une même personne peut en porter.</li>
           <li><b>Assemblée hybride</b> : les membres peuvent aussi participer et voter à distance.</li>
@@ -42,7 +42,7 @@ const fr: AssemblyHelpText = {
     {
       id: 'convoquer', emoji: '📣', title: '3. Envoyer la convocation',
       body: <>
-        <p><b>Envoyer la convocation</b> la transmet à <b>tous les membres de l’assemblée</b> (ceux du Cercle, sauf les personnes à qui le Plan est caché) : notification dans l’app et email avec
+        <p><b>Envoyer la convocation</b> la transmet à <b>tous les membres de l’assemblée</b> (ceux du Cercle, sauf les personnes à qui l’événement est caché) : notification dans l’app et email avec
           la date, le lieu et l’ordre du jour, quel que soit leur réglage de notifications. Tu en reçois une copie.</p>
         <p>Tu peux la renvoyer si l’ordre du jour change (au plus une fois toutes les 10 minutes). La convocation
           EvLY ne remplace pas la forme prévue par tes statuts.</p>
@@ -130,8 +130,8 @@ const fr: AssemblyHelpText = {
           <li>Clos d’abord le vote en cours, puis <b>Clore l’assemblée</b>. Les présents sont prévenus.</li>
           <li>Le <b>procès-verbal</b> (PDF) reprend les présents (prénom et nom), les procurations, le quorum, chaque point avec
             ses notes, les résultats et les élus, avec des lignes de signature. Avant la clôture, c’est un <b>projet</b>.</li>
-          <li>À la clôture, le PV est envoyé par email au créateur du Plan. <b>Rouvrir</b> reste possible en cas d’oubli.</li>
-          <li>Garde le PV : le Plan est supprimé <b>24 h après sa date de fin</b>. Fais-le relire et signer ; ce sont les statuts
+          <li>À la clôture, le PV est envoyé par email au créateur de l’événement. <b>Rouvrir</b> reste possible en cas d’oubli.</li>
+          <li>Garde le PV : l’événement est supprimé <b>24 h après sa date de fin</b>. Fais-le relire et signer ; ce sont les statuts
             de l’association qui font foi.</li>
         </ul>
       </>,

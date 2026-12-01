@@ -498,14 +498,14 @@ export async function buildPlanRecapPdf(planId: string, locale: Locale = 'fr'): 
   return { buffer, filename };
 }
 
-// Juste avant la suppression d'un Plan expiré : récapitulatif PDF par email au créateur du Plan et
+// Juste avant la suppression d'un événement expiré : récapitulatif PDF par email au créateur de l’événement et
 // aux gestionnaires du Cercle qui ont activé l'option (User.recapEmailEnabled, « Notifications »).
 // Choix explicite de la personne : ni le canal de notification ni le mode silencieux ne s'appliquent.
 export async function sendRecapBeforeDeletion(plan: { id: string; title: string; creatorId: string; circleId: string }) {
   const circle = await prisma.circle.findUnique({ where: { id: plan.circleId }, select: { creatorId: true } });
   const managers = await prisma.circleMember.findMany({ where: { circleId: plan.circleId, role: 'organizer' }, select: { userId: true } });
-  // Les gestionnaires du Cercle ne le reçoivent que s'ils participent au Plan (« Je suis in » ou « Peut-être ») :
-  // ni la liste d'attente, ni « Je passe », ni une personne exclue d'un Plan surprise
+  // Les gestionnaires du Cercle ne le reçoivent que s'ils participent à l’événement (« Je suis in » ou « Peut-être ») :
+  // ni la liste d'attente, ni « Je passe », ni une personne exclue d'un événement surprise
   const participants = await prisma.planMember.findMany({
     where: { planId: plan.id, rsvp: { in: ['in', 'maybe'] } }, select: { userId: true },
   });

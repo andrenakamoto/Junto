@@ -19,13 +19,13 @@ const person = { select: { id: true, pseudo: true, firstName: true } } as const;
 router.get('/:id/summary', async (req: AuthRequest, res) => {
   const userId = req.userId!;
   const access = await getPlanAccess(userId, req.params.id);
-  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const planId = req.params.id;
   const plan = await prisma.plan.findUnique({
     where: { id: planId },
     select: { id: true, title: true, eventDate: true, endDate: true, location: true, importantInfo: true, disabledFeatures: true, enabledFeatures: true, creatorId: true, circleId: true, membersVisibility: true, maxParticipants: true },
   });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const members = await prisma.planMember.findMany({ where: { planId }, select: { userId: true, rsvp: true, user: person } });
   const me = members.find(m => m.userId === userId);
   if (!me || me.rsvp === 'out') { res.status(403).json({ error: 'Le résumé est réservé aux participants' }); return; }

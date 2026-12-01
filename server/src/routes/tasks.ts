@@ -20,7 +20,7 @@ type TaskPlan = { id: string; title: string; circleId: string; creatorId: string
 async function writablePlan(req: AuthRequest, res: any, planId: string | undefined): Promise<TaskPlan | null> {
   const plan = planId ? await prisma.plan.findUnique({ where: { id: planId }, select: PLAN_SELECT }) : null;
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!tasksEnabled(plan)) { res.status(403).json({ error: TASKS_DISABLED_ERROR }); return null; }
   return plan;
 }
@@ -33,7 +33,7 @@ const actor = (req: AuthRequest) => ({ id: req.userId!, pseudo: req.pseudo! });
 async function checkLinks(planId: string, input: TaskInput, taskId?: string): Promise<string | null> {
   if (input.groupId && !(await prisma.planTaskGroup.findFirst({ where: { id: input.groupId, planId }, select: { id: true } }))) return 'Lot introuvable';
   const people = new Set((await assignable(planId)).map(p => p.id));
-  if (input.assigneeIds.some(id => !people.has(id))) return 'Responsable introuvable dans ce Plan';
+  if (input.assigneeIds.some(id => !people.has(id))) return 'Responsable introuvable dans cet événement';
   const tasks = await prisma.planTask.findMany({ where: { planId }, select: { id: true, dependsOn: { select: { dependsOnId: true } } } });
   const ids = new Set(tasks.map(t => t.id));
   if (input.dependsOnIds.some(id => !ids.has(id) || id === taskId)) return 'Dépendance introuvable';
@@ -53,7 +53,7 @@ function notifyAssigned(req: AuthRequest, plan: TaskPlan, title: string, userIds
 // GET /:id/tasks — lots, tâches, personnes à qui les confier (lecture : tous ceux qui voient le Plan)
 router.get('/:id/tasks', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const planId = req.params.id;
   const [groups, tasks, people, documents] = await Promise.all([
     prisma.planTaskGroup.findMany({ where: { planId }, orderBy: { createdAt: 'asc' } }),
@@ -108,7 +108,7 @@ router.post('/:id/tasks', async (req: AuthRequest, res) => {
   if (!plan) return;
   const input = parseTaskInput(req.body);
   if ('error' in input) { res.status(400).json({ error: input.error }); return; }
-  if (await prisma.planTask.count({ where: { planId: plan.id } }) >= MAX_TASKS) { res.status(400).json({ error: `${MAX_TASKS} tâches au plus par Plan` }); return; }
+  if (await prisma.planTask.count({ where: { planId: plan.id } }) >= MAX_TASKS) { res.status(400).json({ error: `${MAX_TASKS} tâches au plus par événement` }); return; }
   const problem = await checkLinks(plan.id, input);
   if (problem) { res.status(400).json({ error: problem }); return; }
   const task = await prisma.planTask.create({
@@ -193,7 +193,7 @@ router.post('/tasks/:taskId/status', async (req: AuthRequest, res) => {
 router.post('/tasks/:taskId/me', async (req: AuthRequest, res) => {
   const task = await writableTask(req, res);
   if (!task) return;
-  if (!(await assignable(task.planId)).some(p => p.id === req.userId)) { res.status(403).json({ error: 'Réponds d’abord « Je suis in » ou « Peut-être » au Plan' }); return; }
+  if (!(await assignable(task.planId)).some(p => p.id === req.userId)) { res.status(403).json({ error: 'Réponds d’abord « Je suis in » ou « Peut-être » à l’événement' }); return; }
   await prisma.planTaskAssignee.createMany({ data: [{ taskId: task.id, userId: req.userId!, planId: task.planId }], skipDuplicates: true });
   res.json({ ok: true });
 });
@@ -251,7 +251,7 @@ router.post('/:id/task-groups', async (req: AuthRequest, res) => {
   const existing = await prisma.planTaskGroup.findMany({ where: { planId: plan.id }, select: { title: true } });
   const taken = new Set(existing.map(g => g.title.toLowerCase()));
   const fresh = [...new Set(titles)].filter(t => !taken.has(t.toLowerCase()));
-  if (existing.length + fresh.length > MAX_GROUPS) { res.status(400).json({ error: `${MAX_GROUPS} lots au plus par Plan` }); return; }
+  if (existing.length + fresh.length > MAX_GROUPS) { res.status(400).json({ error: `${MAX_GROUPS} lots au plus par événement` }); return; }
   // Un à un pour garder l'ordre de création (ordre d'affichage)
   const created = [];
   for (const title of fresh) created.push(await prisma.planTaskGroup.create({ data: { planId: plan.id, title, createdById: req.userId! } }));

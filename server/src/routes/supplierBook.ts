@@ -78,7 +78,7 @@ router.post('/:id/archive', async (req: AuthRequest, res) => {
 router.delete('/:id', async (req: AuthRequest, res) => {
   const s = await editable(req, res);
   if (!s) return;
-  if (await prisma.planSupplier.count({ where: { supplierId: s.id } })) { res.status(409).json({ error: 'Ce fournisseur est encore utilisé dans un Plan : retire-le d’abord du Plan, ou archive-le' }); return; }
+  if (await prisma.planSupplier.count({ where: { supplierId: s.id } })) { res.status(409).json({ error: 'Ce fournisseur est encore utilisé dans un événement : retire-le d’abord de l’événement, ou archive-le' }); return; }
   await prisma.circleSupplier.delete({ where: { id: s.id } });
   res.json({ ok: true });
 });

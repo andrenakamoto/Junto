@@ -21,7 +21,7 @@ const label = (p?: Person | null) => (p ? p.firstName ?? `@${p.pseudo}` : 'Quelq
 
 async function load(req: AuthRequest, res: any) {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
   if (!plan || !killerEnabled(plan)) { res.status(403).json({ error: KILLER_DISABLED_ERROR }); return null; }
   const locale = await userLocale(plan.creatorId);

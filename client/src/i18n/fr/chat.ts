@@ -1,4 +1,4 @@
-// Chat des Plans et des sondages
+// Chat des événements et des sondages
 export default {
   voice: {
     pause: 'Pause',

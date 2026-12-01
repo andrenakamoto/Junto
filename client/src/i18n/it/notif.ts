@@ -1,7 +1,7 @@
 import type { Dict } from '../fr';
 
 const notif: Dict['notif'] = {
-  newPlanTitle: 'Nuovo plan — {{circle}}',
+  newPlanTitle: 'Nuovo evento — {{circle}}',
   newPlanBody: '@{{from}} ha creato «{{plan}}»',
   newMessageTitle: 'Nuovo messaggio — {{plan}}',
   messageBody: '@{{from}}: {{preview}}',
@@ -41,8 +41,8 @@ const notif: Dict['notif'] = {
   suggestionBody: 'Grazie per la tua idea! Tocca per seguirla.',
   inviteTitle: 'Invito — {{circle}}',
   inviteBody: '@{{from}} ti invita a unirti al Cerchio',
-  cancelledTitle: 'Plan annullato — {{plan}}',
-  goneTitle: 'Plan chiuso',
+  cancelledTitle: 'Evento annullato — {{plan}}',
+  goneTitle: 'Evento chiuso',
   goneBody: '«{{plan}}» è stato eliminato o non è più accessibile.',
   highlight: { new: 'Nuovo', newMessages: 'Nuovi messaggi' },
   center: {
@@ -69,7 +69,7 @@ const notif: Dict['notif'] = {
     members_other: '{{count}} membri',
     accept: 'Accetta',
     refuse: 'Rifiuta',
-    plansNews: 'Novità nei tuoi Plan',
+    plansNews: 'Novità nei tuoi eventi',
     invitation: 'Invito',
     newIn: 'Nuovo: {{sections}}',
     requests: 'Richieste di adesione',

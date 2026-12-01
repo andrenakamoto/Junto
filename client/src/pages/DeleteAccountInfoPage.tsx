@@ -40,7 +40,7 @@ const CONTENT: Record<Lang, ReactNode> = {
         <h2 className="text-base font-bold text-slate-900">Ce qui est supprimé</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Ton compte : pseudo, prénom, nom, email, mot de passe, identifiant Google.</li>
-          <li>Tes messages, réactions, votes, réponses aux Plans, trajets de covoiturage et dépenses que
+          <li>Tes messages, réactions, votes, réponses aux événements, trajets de covoiturage et dépenses que
             tu as payées.</li>
           <li>Les identifiants de notification de tes téléphones.</li>
         </ul>
@@ -49,10 +49,10 @@ const CONTENT: Record<Lang, ReactNode> = {
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">Ce qui est conservé</h2>
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>Les Cercles et Plans que tu as créés sont confiés au membre le plus ancien, pour ne pas
+          <li>Les Cercles et événements que tu as créés sont confiés au membre le plus ancien, pour ne pas
             pénaliser les autres. S'il n'y a personne d'autre, ils sont supprimés.</li>
-          <li>Les photos que tu as partagées dans un Plan restent visibles pour ses participants jusqu'à la
-            fin du Plan, puis sont supprimées avec lui.</li>
+          <li>Les photos que tu as partagées dans un événement restent visibles pour ses participants jusqu'à la
+            fin de l’événement, puis sont supprimées avec lui.</li>
         </ul>
       </section>
 
@@ -90,16 +90,16 @@ const CONTENT: Record<Lang, ReactNode> = {
         <h2 className="text-base font-bold text-slate-900">Was gelöscht wird</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Dein Konto: Pseudonym, Vorname, Nachname, E-Mail, Passwort, Google-Kennung.</li>
-          <li>Deine Nachrichten, Reaktionen, Stimmen, Antworten auf Pläne, Fahrten und die Ausgaben, die du bezahlt hast.</li>
+          <li>Deine Nachrichten, Reaktionen, Stimmen, Antworten auf Events, Fahrten und die Ausgaben, die du bezahlt hast.</li>
           <li>Die Benachrichtigungskennungen deiner Telefone.</li>
         </ul>
       </section>
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">Was erhalten bleibt</h2>
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>Die Kreise und Pläne, die du erstellt hast, gehen an das älteste Mitglied, damit die anderen nicht
+          <li>Die Kreise und Events, die du erstellt hast, gehen an das älteste Mitglied, damit die anderen nicht
             benachteiligt werden. Gibt es niemanden sonst, werden sie gelöscht.</li>
-          <li>Die Fotos, die du in einem Plan geteilt hast, bleiben für seine Teilnehmenden bis zum Ende des Plans sichtbar
+          <li>Die Fotos, die du in einem Event geteilt hast, bleiben für seine Teilnehmenden bis zum Ende des Events sichtbar
             und werden dann mit ihm gelöscht.</li>
         </ul>
       </section>
@@ -137,16 +137,16 @@ const CONTENT: Record<Lang, ReactNode> = {
         <h2 className="text-base font-bold text-slate-900">Cosa viene eliminato</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Il tuo account: pseudonimo, nome, cognome, email, password, identificativo Google.</li>
-          <li>I tuoi messaggi, reazioni, voti, risposte ai Plan, passaggi in car pooling e le spese che hai pagato.</li>
+          <li>I tuoi messaggi, reazioni, voti, risposte agli eventi, passaggi in car pooling e le spese che hai pagato.</li>
           <li>Gli identificativi di notifica dei tuoi telefoni.</li>
         </ul>
       </section>
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">Cosa viene conservato</h2>
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>I Cerchi e i Plan che hai creato passano al membro più anziano, per non penalizzare gli altri. Se non c’è
+          <li>I Cerchi e gli eventi che hai creato passano al membro più anziano, per non penalizzare gli altri. Se non c’è
             nessun altro, vengono eliminati.</li>
-          <li>Le foto che hai condiviso in un Plan restano visibili ai suoi partecipanti fino alla fine del Plan, poi sono
+          <li>Le foto che hai condiviso in un evento restano visibili ai suoi partecipanti fino alla fine dell’evento, poi sono
             eliminate con esso.</li>
         </ul>
       </section>
@@ -184,16 +184,16 @@ const CONTENT: Record<Lang, ReactNode> = {
         <h2 className="text-base font-bold text-slate-900">What is deleted</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Your account: username, first name, last name, email, password, Google ID.</li>
-          <li>Your messages, reactions, votes, replies to Plans, car-sharing rides and the expenses you paid.</li>
+          <li>Your messages, reactions, votes, replies to events, car-sharing rides and the expenses you paid.</li>
           <li>Your phones’ notification identifiers.</li>
         </ul>
       </section>
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">What is kept</h2>
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>The Circles and Plans you created are handed over to the longest-standing member, so others aren’t affected.
+          <li>The Circles and events you created are handed over to the longest-standing member, so others aren’t affected.
             If there is nobody else, they are deleted.</li>
-          <li>The photos you shared in a Plan stay visible to its participants until the end of the Plan, then are deleted
+          <li>The photos you shared in an event stay visible to its participants until the end of the event, then are deleted
             with it.</li>
         </ul>
       </section>

@@ -19,7 +19,7 @@ import { MAX_TASK_DOCS, OTHER_FILE_MAX_BYTES, TASK_DOCS_SECTION, TASK_DOC_MAX_BY
 import { assignablePeople, notifyTask, TASKS_DISABLED_ERROR } from '../lib/tasks';
 
 const router = Router();
-const FILES_RESERVED_ERROR = 'Seuls le créateur du Plan et les organisateurs du Cercle ajoutent des photos et fichiers';
+const FILES_RESERVED_ERROR = 'Seuls le créateur de l’événement et les organisateurs du Cercle ajoutent des photos et fichiers';
 
 // Types affichables directement par /view (images classiques, PDF) ; SVG exclu (peut contenir du script)
 const SAFE_INLINE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif', 'image/avif', 'application/pdf']);
@@ -53,7 +53,7 @@ router.post('/plans/:planId', uploadOne, async (req: AuthRequest, res) => {
     if (!req.file) { res.status(400).json({ error: 'Fichier manquant' }); return; }
 
     const plan = await prisma.plan.findUnique({ where: { id: req.params.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     const access = await getPlanAccess(req.userId!, plan.id);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
@@ -72,7 +72,7 @@ router.post('/plans/:planId', uploadOne, async (req: AuthRequest, res) => {
     if (viaTasks && !docType) { res.status(400).json({ error: 'Formats acceptés : PDF, Word, Excel, PowerPoint, LibreOffice, texte et photos' }); return; }
     const taskGroupId = viaTasks && typeof req.query.groupId === 'string' && req.query.groupId ? req.query.groupId : null;
     if (taskGroupId && !(await prisma.planTaskGroup.findFirst({ where: { id: taskGroupId, planId: plan.id }, select: { id: true } }))) { res.status(400).json({ error: 'Lot introuvable' }); return; }
-    if (viaTasks && await prisma.attachment.count({ where: { planId: plan.id, section: TASK_DOCS_SECTION } }) >= MAX_TASK_DOCS) { res.status(400).json({ error: `${MAX_TASK_DOCS} documents au plus par Plan` }); return; }
+    if (viaTasks && await prisma.attachment.count({ where: { planId: plan.id, section: TASK_DOCS_SECTION } }) >= MAX_TASK_DOCS) { res.status(400).json({ error: `${MAX_TASK_DOCS} documents au plus par événement` }); return; }
     // « Photos et fichiers » décoché : seuls le créateur et les organisateurs ajoutent (affiche et documents de l'onglet Infos)
     const organizer = plan.creatorId === req.userId || await isCircleManager(req.userId!, plan.circleId);
     // Affiche du Plan (?via=affiche, flyer d'une soirée…) : une seule, en grand en haut de l'onglet Infos, nommée « affiche-… » ;
@@ -95,7 +95,7 @@ router.post('/plans/:planId', uploadOne, async (req: AuthRequest, res) => {
     if (currentTotal + req.file.size > PLAN_ATTACHMENTS_LIMIT) {
       const remainingMb = Math.max(0, (PLAN_ATTACHMENTS_LIMIT - currentTotal) / (1024 * 1024));
       res.status(400).json({
-        error: `Limite de 200 Mo de pièces jointes atteinte pour ce plan (il reste ${remainingMb.toFixed(1)} Mo).`,
+        error: `Limite de 200 Mo de pièces jointes atteinte pour cet événement (il reste ${remainingMb.toFixed(1)} Mo).`,
       });
       return;
     }
@@ -163,7 +163,7 @@ router.get('/:id/download-token', async (req: AuthRequest, res) => {
     if (!att) { res.status(404).json({ error: 'Pièce jointe introuvable' }); return; }
 
     const plan = await prisma.plan.findUnique({ where: { id: att.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     const access = await getPlanAccess(req.userId!, plan.id);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
@@ -183,7 +183,7 @@ router.get('/:id/download-token', async (req: AuthRequest, res) => {
 router.get('/plans/:planId/photos-token', async (req: AuthRequest, res) => {
   try {
     const plan = await prisma.plan.findUnique({ where: { id: req.params.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     const access = await getPlanAccess(req.userId!, plan.id);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
@@ -232,7 +232,7 @@ router.get('/plans/:planId/photos/download', async (req: AuthRequest, res) => {
           purpose?: string;
         };
         if (payload.purpose !== 'photos' || payload.planId !== req.params.planId) {
-          res.status(403).json({ error: 'Token invalide pour ce Plan' }); return;
+          res.status(403).json({ error: 'Token invalide pour cet événement' }); return;
         }
         req.userId = payload.userId;
       } catch {
@@ -242,7 +242,7 @@ router.get('/plans/:planId/photos/download', async (req: AuthRequest, res) => {
     if (!req.userId) { res.status(401).json({ error: 'Non authentifié' }); return; }
 
     const plan = await prisma.plan.findUnique({ where: { id: req.params.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     const access = await getPlanAccess(req.userId, plan.id);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
@@ -251,7 +251,7 @@ router.get('/plans/:planId/photos/download', async (req: AuthRequest, res) => {
       where: { planId: plan.id, mimeType: { startsWith: 'image/' }, matchOption: null, section: null, NOT: [{ name: { startsWith: 'match-' } }, { name: { startsWith: 'quiz-' } }] },
       orderBy: { createdAt: 'asc' },
     });
-    if (photos.length === 0) { res.status(404).json({ error: 'Aucune photo dans ce Plan' }); return; }
+    if (photos.length === 0) { res.status(404).json({ error: 'Aucune photo dans cet événement' }); return; }
 
     const zipName = `${plan.title.replace(/[/\\:*?"<>|]/g, '_')} - photos.zip`;
     const encoded = encodeURIComponent(zipName).replace(/'/g, '%27');
@@ -291,7 +291,7 @@ router.get('/plans/:planId/task-docs/download', async (req: AuthRequest, res) =>
     if (!req.userId && req.query.token) {
       try {
         const payload = jwt.verify(req.query.token as string, process.env.JWT_SECRET!) as { planId?: string; userId: string; purpose?: string };
-        if (payload.purpose !== 'task-docs' || payload.planId !== req.params.planId) { res.status(403).json({ error: 'Token invalide pour ce Plan' }); return; }
+        if (payload.purpose !== 'task-docs' || payload.planId !== req.params.planId) { res.status(403).json({ error: 'Token invalide pour cet événement' }); return; }
         req.userId = payload.userId;
       } catch {
         res.status(401).json({ error: 'Token expiré ou invalide' }); return;
@@ -301,7 +301,7 @@ router.get('/plans/:planId/task-docs/download', async (req: AuthRequest, res) =>
     const access = await getPlanAccess(req.userId, req.params.planId);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
     const plan = await prisma.plan.findUnique({ where: { id: access.plan.id }, select: { id: true, title: true } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
     const docs = await prisma.attachment.findMany({
       where: { planId: plan.id, section: TASK_DOCS_SECTION },
       include: { taskGroup: { select: { title: true } } },
@@ -336,7 +336,7 @@ router.get('/plans/:planId/task-docs/download', async (req: AuthRequest, res) =>
   }
 });
 
-// GET /api/attachments/:id/view?t=<jeton média>[&w=400] — affiche un fichier du Plan sans
+// GET /api/attachments/:id/view?t=<jeton média>[&w=400] — affiche un fichier de l’événement sans
 // jamais exposer son emplacement au navigateur. `w` : miniature (images seulement).
 router.get('/:id/view', async (req, res) => {
   try {
@@ -405,7 +405,7 @@ router.get('/:id/download', async (req: AuthRequest, res) => {
     if (!att) { res.status(404).json({ error: 'Pièce jointe introuvable' }); return; }
 
     const plan = await prisma.plan.findUnique({ where: { id: att.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     const access = await getPlanAccess(req.userId!, plan.id);
     if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
@@ -438,9 +438,9 @@ router.delete('/:id', async (req: AuthRequest, res) => {
     if (!att) { res.status(404).json({ error: 'Pièce jointe introuvable' }); return; }
 
     const plan = await prisma.plan.findUnique({ where: { id: att.planId } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
-    // La personne qui a mis le fichier (à tout moment) ou le créateur du Plan
+    // La personne qui a mis le fichier (à tout moment) ou le créateur de l’événement
     const canDelete = att.uploadedBy.toLowerCase() === (req.pseudo ?? '').toLowerCase() || plan.creatorId === req.userId || await isCircleManager(req.userId!, plan.circleId);
     if (!canDelete) { res.status(403).json({ error: 'Accès refusé' }); return; }
 

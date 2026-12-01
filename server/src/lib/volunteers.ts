@@ -11,7 +11,7 @@ import { notifyUser } from './push';
 export const SHIFT_TITLE_MAX = 100;
 export const SHIFT_NOTE_MAX = 300;
 export const SHIFT_NEEDED_MAX = 200;
-export const VOLUNTEERS_DISABLED_ERROR = 'Le planning n’est pas activé pour ce Plan';
+export const VOLUNTEERS_DISABLED_ERROR = 'Le planning n’est pas activé pour cet événement';
 
 export function volunteersEnabled(plan: { enabledFeatures: string[] }): boolean {
   return plan.enabledFeatures.includes('benevoles');

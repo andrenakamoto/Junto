@@ -91,9 +91,9 @@ const circleCount = (circleId: string) => prisma.timeCapsule.count({ where: { ci
 router.get('/plan/:planId', async (req: AuthRequest, res) => {
   const me = req.userId!;
   const access = await getPlanAccess(me, req.params.planId);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.planId }, select: { id: true, creatorId: true, circleId: true, eventDate: true, endDate: true, enabledFeatures: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const c = await prisma.timeCapsule.findUnique({ where: { planId: plan.id }, include: { plan: { select: { id: true, creatorId: true, circleId: true, endDate: true } } } });
   const manager = plan.creatorId === me || await isCircleManager(me, plan.circleId);
   if (!c) {
@@ -110,15 +110,15 @@ router.get('/plan/:planId', async (req: AuthRequest, res) => {
 router.post('/plan/:planId', async (req: AuthRequest, res) => {
   const me = req.userId!;
   const access = await getPlanAccess(me, req.params.planId);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.planId }, select: { id: true, title: true, creatorId: true, circleId: true, endDate: true, enabledFeatures: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (!plan.enabledFeatures.includes('capsule')) { res.status(403).json({ error: 'La capsule temporelle n’est pas activée pour ce Plan' }); return; }
-  if (plan.creatorId !== me && !(await isCircleManager(me, plan.circleId))) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (!plan.enabledFeatures.includes('capsule')) { res.status(403).json({ error: 'La capsule temporelle n’est pas activée pour cet événement' }); return; }
+  if (plan.creatorId !== me && !(await isCircleManager(me, plan.circleId))) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   const depositUntil = depositDeadline(plan.endDate);
   const openAt = parseOpenAt(req.body?.openAt, depositUntil);
   if (!openAt) { res.status(400).json({ error: 'Date d’ouverture invalide (après la fin des dépôts, dans l’année au plus)' }); return; }
-  if (await prisma.timeCapsule.findUnique({ where: { planId: plan.id }, select: { id: true } })) { res.status(409).json({ error: 'Ce Plan a déjà une capsule' }); return; }
+  if (await prisma.timeCapsule.findUnique({ where: { planId: plan.id }, select: { id: true } })) { res.status(409).json({ error: 'Cet événement a déjà une capsule' }); return; }
   if (await circleCount(plan.circleId) >= CAPSULES_PER_CIRCLE) { res.status(409).json({ error: 'Ce Cercle a déjà 5 capsules en cours : attends qu’une capsule soit ouverte et effacée' }); return; }
   if (await prisma.timeCapsule.count({ where: { createdById: me } }) >= CAPSULES_PER_CREATOR) { res.status(409).json({ error: 'Tu as déjà 10 capsules en cours' }); return; }
   const members = await prisma.planMember.findMany({ where: { planId: plan.id, rsvp: { not: 'out' }, user: { isLight: false } }, select: { userId: true } });
@@ -133,7 +133,7 @@ router.post('/plan/:planId', async (req: AuthRequest, res) => {
 router.put('/:id', async (req: AuthRequest, res) => {
   const c = await loadCapsule(req.params.id);
   if (!c || !(await canSee(req.userId!, c))) { res.status(404).json({ error: 'Capsule introuvable' }); return; }
-  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (capsuleStage(c) !== 'open_for_deposits') { res.status(409).json({ error: 'La capsule est déjà scellée' }); return; }
   const openAt = parseOpenAt(req.body?.openAt, c.depositUntil);
   if (!openAt) { res.status(400).json({ error: 'Date d’ouverture invalide (après la fin des dépôts, dans l’année au plus)' }); return; }
@@ -145,7 +145,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
 router.post('/:id/seal', async (req: AuthRequest, res) => {
   const c = await loadCapsule(req.params.id);
   if (!c || !(await canSee(req.userId!, c))) { res.status(404).json({ error: 'Capsule introuvable' }); return; }
-  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (capsuleStage(c) !== 'open_for_deposits') { res.status(409).json({ error: 'La capsule est déjà scellée' }); return; }
   await sealCapsule(req.app.get('io'), c.id);
   res.json({ ok: true });
@@ -155,7 +155,7 @@ router.post('/:id/seal', async (req: AuthRequest, res) => {
 router.delete('/:id', async (req: AuthRequest, res) => {
   const c = await loadCapsule(req.params.id);
   if (!c || !(await canSee(req.userId!, c))) { res.status(404).json({ error: 'Capsule introuvable' }); return; }
-  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!(await canManage(req.userId!, c))) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (capsuleStage(c) !== 'open_for_deposits') { res.status(409).json({ error: 'La capsule est déjà scellée' }); return; }
   await removeCapsuleFiles([c.id]);
   await prisma.timeCapsule.delete({ where: { id: c.id } });

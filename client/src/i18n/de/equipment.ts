@@ -1,10 +1,10 @@
 import type { Dict } from '../fr';
 
 const equipment: Dict['equipment'] = {
-  intro: 'Das für diesen Plan reservierte Material. Gib an, wann du es holst und wann du es zurückbringst.',
+  intro: 'Das für dieses Event reservierte Material. Gib an, wann du es holst und wann du es zurückbringst.',
   noInventory: 'Im Inventar ist noch kein Material.',
   noInventoryManager: 'Füge zuerst euer Material dem Inventar hinzu.',
-  personal: 'Kein Materialinventar für einen Plan «Nur ein Link».',
+  personal: 'Kein Materialinventar für ein Event «Nur ein Link».',
   empty: 'Noch kein Material reserviert.',
   add: 'Material reservieren',
   search: 'Material suchen',
@@ -56,8 +56,8 @@ const equipment: Dict['equipment'] = {
     menu: 'Materialinventar',
     title: 'Materialinventar',
     titleOrg: 'Material der Organisation',
-    help: 'Das gemeinsame Material, in den Plänen reserviert (Rubrik «Material»). Alle sehen, wo es ist.',
-    helpOrg: 'Gemeinsam für alle Kreise der Organisation, in den Plänen reserviert (Rubrik «Material»).',
+    help: 'Das gemeinsame Material, in den Events reserviert (Rubrik «Material»). Alle sehen, wo es ist.',
+    helpOrg: 'Gemeinsam für alle Kreise der Organisation, in den Events reserviert (Rubrik «Material»).',
     readOnly: 'Nur die Organisation ändert das Inventar.',
     add: 'Material hinzufügen',
     name: 'Name', namePlaceholder: 'z. B. Klapptische',

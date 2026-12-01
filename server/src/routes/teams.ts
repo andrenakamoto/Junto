@@ -16,7 +16,7 @@ const router = Router();
 
 async function load(req: AuthRequest, res: any) {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
   if (!plan || !teamsEnabled(plan)) { res.status(403).json({ error: TEAMS_DISABLED_ERROR }); return null; }
   const draw = await prisma.teamDraw.upsert({ where: { planId: plan.id }, create: { planId: plan.id }, update: {} });

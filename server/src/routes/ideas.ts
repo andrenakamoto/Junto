@@ -15,7 +15,7 @@ const PLAN_SELECT = { id: true, enabledFeatures: true } as const;
 
 async function writablePlan(req: AuthRequest, res: any, planId: string) {
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: PLAN_SELECT });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!ideasEnabled(plan)) { res.status(403).json({ error: IDEAS_DISABLED_ERROR }); return null; }
   return plan;
 }
@@ -43,7 +43,7 @@ const columnOf = async (planId: string, columnId: unknown) => {
 
 // GET /:id/ideas — thèmes et idées (lecture : tous ceux qui voient le Plan)
 router.get('/:id/ideas', async (req: AuthRequest, res) => {
-  if (!(await getPlanAccess(req.userId!, req.params.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!(await getPlanAccess(req.userId!, req.params.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const [columns, ideas] = await Promise.all([
     prisma.ideaColumn.findMany({ where: { planId: req.params.id }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, title: true } }),
     prisma.idea.findMany({ where: { planId: req.params.id }, orderBy: { createdAt: 'asc' }, select: { id: true, columnId: true, text: true, status: true, votes: true, color: true, taskId: true, taskIds: true, createdAt: true } }),

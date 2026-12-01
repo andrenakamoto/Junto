@@ -1,6 +1,6 @@
 import type { Dict } from '../fr';
 
-// Fornitori di un Plan e rubrica del Cerchio (SuppliersTab, SupplierBookModal)
+// Fornitori di un evento e rubrica del Cerchio (SuppliersTab, SupplierBookModal)
 const suppliers: Dict['suppliers'] = {
   summary_one: '{{count}} fornitore',
   summary_other: '{{count}} fornitori',
@@ -68,11 +68,11 @@ const suppliers: Dict['suppliers'] = {
     label: 'Chi vede preventivi, importi e documenti?',
     managers: 'Solo gli organizzatori',
     all: 'Tutti i partecipanti',
-    hint_managers: 'Li vedono solo chi ha creato il Plan e gli organizzatori del Cerchio.',
-    hint_all: 'Li vedono tutti i partecipanti del Plan; solo gli organizzatori possono modificarli.',
+    hint_managers: 'Li vedono solo chi ha creato l’evento e gli organizzatori del Cerchio.',
+    hint_all: 'Li vedono tutti i partecipanti dell’evento; solo gli organizzatori possono modificarli.',
   },
   money: {
-    visibleAll: 'Visibili a tutti i partecipanti del Plan',
+    visibleAll: 'Visibili a tutti i partecipanti dell’evento',
     title: 'Importi',
     onlyOrganisers: 'Visibili solo agli organizzatori',
     quote: 'Preventivo',
@@ -104,15 +104,15 @@ const suppliers: Dict['suppliers'] = {
     placeholder: 'Aggiungi un commento…',
     delete: 'Elimina il commento',
   },
-  remove: 'Rimuovi dal Plan',
-  removeConfirm: 'Rimuovere «{{name}}» da questo Plan? La scheda resta nella rubrica del Cerchio.',
+  remove: 'Rimuovi dall’evento',
+  removeConfirm: 'Rimuovere «{{name}}» da questo evento? La scheda resta nella rubrica del Cerchio.',
   picker: {
     title: 'Aggiungi un fornitore',
     search: 'Cerca nella rubrica…',
     fromBook: 'Rubrica del Cerchio',
     newOne: 'Nuovo fornitore',
     usedFor: 'Già usato per: {{list}}',
-    inPlan: 'Già in questo Plan',
+    inPlan: 'Già in questo evento',
     emptyBook: 'La rubrica del Cerchio è ancora vuota: crea il tuo primo fornitore.',
     create: 'Crea e aggiungi',
     newHint: 'Sarà salvato anche nella rubrica del Cerchio, per i prossimi eventi.',
@@ -120,8 +120,8 @@ const suppliers: Dict['suppliers'] = {
   book: {
     menu: 'Rubrica dei fornitori',
     title: 'Rubrica dei fornitori',
-    intro: 'I fornitori usati nei Plan del Cerchio, conservati da un evento all’altro.',
-    empty: 'Nessun fornitore per ora. Si aggiungono dalla sezione «Fornitori» di un Plan.',
+    intro: 'I fornitori usati negli eventi del Cerchio, conservati da un evento all’altro.',
+    empty: 'Nessun fornitore per ora. Si aggiungono dalla sezione «Fornitori» di un evento.',
     search: 'Cerca…',
     showArchived: 'Mostra gli archiviati',
     archived: 'Archiviato',

@@ -7,7 +7,7 @@ const landing: Dict['landing'] = {
   hero: {
     kicker: 'Free · no ads · hosted in Switzerland',
     title: "Less organising. More getting together.",
-    text: 'EvLY brings together everything you need to go out together: a clear Plan, everyone’s answer, the chat, expenses, travel… For your friends, your family, your club or your colleagues.',
+    text: 'EvLY brings together everything you need to go out together: a clear event, everyone’s answer, the chat, expenses, travel… For your friends, your family, your club or your colleagues.',
     cta: 'Create my free account',
     demo: 'See the demo',
     guests: 'Your guests can answer even without an account.',
@@ -42,7 +42,7 @@ const landing: Dict['landing'] = {
     before3: '7 or 8 pm?',
     before4: 'i can’t keep up 😩',
     unread: '143 unread messages',
-    afterTitle: 'An EvLY Plan',
+    afterTitle: 'An EvLY event',
     after1: '📅 Saturday 7 pm · At Julie’s',
     after2: '✅ 6 in · 1 maybe · 1 out',
     after3: '🍷 Tom brings the wine, Léa the dessert',
@@ -60,7 +60,7 @@ const landing: Dict['landing'] = {
   features: {
     title: 'Everything in one place',
     rsvp: { title: 'Who’s coming, finally clear', text: 'Everyone answers in one tap. Guests without an account too, from a simple link.' },
-    surprise: { title: 'Surprises stay surprises', text: 'A Plan can be hidden from the person being celebrated: no need for a second group.' },
+    surprise: { title: 'Surprises stay surprises', text: 'An event can be hidden from the person being celebrated: no need for a second group.' },
     money: { title: 'Expenses, sorted for you', text: 'Everyone adds what they paid, EvLY says who owes how much to whom.' },
     travel: { title: 'Getting there together', text: 'Car sharing and Swiss public transport timetables, right up to the last ride home.' },
     games: { title: 'Group games', text: 'Live quiz, Killer, trap word, decision wheel, Secret Santa.' },
@@ -90,9 +90,9 @@ const landing: Dict['landing'] = {
     q1: 'Is it really free?',
     a1: 'Yes. EvLY is free and ad-free, for you and for your guests.',
     q2: 'Do my friends need an account?',
-    a2: 'No. They can answer a Plan from a simple link, with their first name. An account gives them the chat, notifications and everything else.',
+    a2: 'No. They can answer an event from a simple link, with their first name. An account gives them the chat, notifications and everything else.',
     q3: 'Does it replace WhatsApp?',
-    a3: 'For organising your outings, yes: each outing has its Plan, with its chat, answers and info. No more details lost in a group that talks about everything.',
+    a3: 'For organising your outings, yes: each outing has its event, with its chat, answers and info. No more details lost in a group that talks about everything.',
     q4: 'On which devices?',
     a4: 'On iPhone, Android and the web (evly.ch), in French, German, Italian and English.',
     q5: 'What do you do with my data?',
@@ -101,7 +101,7 @@ const landing: Dict['landing'] = {
     a6: 'EvLY also handles general meetings, the volunteer schedule, committee tasks and the club’s equipment.',
   },
   final: {
-    title: 'Your next Plan starts here.',
+    title: 'Your next event starts here.',
     text: 'Create your account in a minute, then invite your friends with a simple link.',
   },
   footer: {
@@ -133,12 +133,12 @@ const landing: Dict['landing'] = {
       "chat16": "I can’t keep up 😩",
       "briefKicker": "At a glance",
       "briefTitle": "Everything that concerns you, at a glance",
-      "briefText": "No need to open the Plan or scroll back through the chat: “At a glance” gives you the essentials, just for you.",
+      "briefText": "No need to open the event or scroll back through the chat: “At a glance” gives you the essentials, just for you.",
       "briefP1": "When, where and who’s coming",
       "briefP2": "Your seat in the car, what’s still missing",
       "briefP3": "What you owe, and to whom",
       "briefP4": "A summary to copy, with a link to answer without an account",
-      "briefAlt": "“At a glance” screen of a Plan in EvLY",
+      "briefAlt": "“At a glance” screen of an event in EvLY",
       "rotPrefix": "No more 300 messages to find out who’s coming…",
       "rot1": "on Saturday",
       "rot2": "to Grandma’s birthday",
@@ -147,16 +147,16 @@ const landing: Dict['landing'] = {
       "rot5": "to Secret Santa",
       "tapHint": "Your turn! Tap “I’m in”",
       "you": "You",
-      "welcome": "Welcome to the Plan 🎉",
+      "welcome": "Welcome to the event 🎉",
       "again": "Start again",
       "storyKicker": "How it works",
-      "storyTitle": "From an overflowing group chat to a Plan that holds",
+      "storyTitle": "From an overflowing group chat to an event that holds",
       "s1": {
           "title": "The group chat overflows",
           "text": "“Where is it?”, “Who’s coming?”, “7 or 8 pm?”… The info gets lost in 143 messages."
       },
       "s2": {
-          "title": "You create a Plan",
+          "title": "You create an event",
           "text": "A title, a date, a place. In 30 seconds, everyone has the same info in the same place."
       },
       "s3": {
@@ -169,9 +169,9 @@ const landing: Dict['landing'] = {
       },
       "s5": {
           "title": "What about the next outing?",
-          "text": "Discover suggests events and outing ideas near you. One tap, and it’s a new Plan."
+          "text": "Discover suggests events and outing ideas near you. One tap, and it’s a new event."
       },
-      "created": "New Plan",
+      "created": "New event",
       "bringTitle": "Who brings what",
       "bring1": "Tom · the wine 🍷",
       "bring2": "Léa · dessert 🍰",

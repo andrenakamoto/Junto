@@ -15,7 +15,7 @@ export const MYSTERY_PLACE_MAX = 200;
 export const MYSTERY_GUESS_MAX = 150;
 export const MYSTERY_MAX_CLUES = 8;
 export const MYSTERY_MAX_ACCOMPLICES = 5;
-export const MYSTERY_DISABLED_ERROR = 'Le Plan mystère n’est pas activé pour ce Plan';
+export const MYSTERY_DISABLED_ERROR = 'L’événement mystère n’est pas activé pour cet événement';
 const HOUR = 3600e3;
 
 export const mysteryEnabled = (plan: { enabledFeatures: string[] }) => plan.enabledFeatures.includes(MYSTERY_FEATURE);

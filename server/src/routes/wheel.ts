@@ -18,9 +18,9 @@ const nameOf = (u?: { pseudo: string; firstName: string | null } | null) => (u ?
 async function loadPlan(req: AuthRequest, res: any, planId: string | undefined, write = false): Promise<PlanLite | null> {
   if (!planId) { res.status(404).json({ error: 'Introuvable' }); return null; }
   const access = await getPlanAccess(req.userId!, planId);
-  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, circleId: true, creatorId: true, disabledFeatures: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (write && plan.disabledFeatures.includes('votes')) { res.status(403).json({ error: FEATURE_DISABLED_ERROR }); return null; }
   return plan;
 }
@@ -135,7 +135,7 @@ router.post('/wheels/:wheelId/spin', async (req: AuthRequest, res) => {
 router.delete('/wheels/:wheelId', async (req: AuthRequest, res) => {
   const wheel = await prisma.wheel.findUnique({ where: { id: req.params.wheelId } });
   const plan = await loadPlan(req, res, wheel?.planId); if (!plan || !wheel) return;
-  if (wheel.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son créateur et au créateur du Plan' }); return; }
+  if (wheel.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son créateur et au créateur de l’événement' }); return; }
   await prisma.wheel.delete({ where: { id: wheel.id } });
   res.json({ ok: true });
 });

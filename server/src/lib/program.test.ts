@@ -5,7 +5,7 @@ const at = (hhmm: string) => new Date(`2026-12-04T${hhmm}:00Z`);
 const item = (id: string, durationMin: number, fixedStart: Date | null = null) => ({ id, durationMin, fixedStart });
 
 describe('scheduleItems', () => {
-  it('enchaîne les moments depuis le début du Plan', () => {
+  it('enchaîne les moments depuis le début de l’événement', () => {
     const s = scheduleItems([item('accueil', 30), item('discours', 15), item('apero', 45)], at('18:00'));
     expect(s.map(x => x.start?.toISOString().slice(11, 16))).toEqual(['18:00', '18:30', '18:45']);
     expect(s[2].end?.toISOString().slice(11, 16)).toBe('19:30');
@@ -14,7 +14,7 @@ describe('scheduleItems', () => {
     const s = scheduleItems([item('accueil', 30), item('repas', 90, at('20:00')), item('quiz', 30)], at('18:00'));
     expect(s.map(x => x.start?.toISOString().slice(11, 16))).toEqual(['18:00', '20:00', '21:30']);
   });
-  it('sans début de Plan ni heure fixe : pas d’heure', () => {
+  it('sans début d’événement ni heure fixe : pas d’heure', () => {
     expect(scheduleItems([item('a', 10)], null)[0].start).toBeNull();
   });
 });

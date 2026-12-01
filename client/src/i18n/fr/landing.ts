@@ -6,7 +6,7 @@ export default {
   hero: {
     kicker: 'Gratuit · sans pub · hébergé en Suisse',
     title: "On organise moins. On se voit plus.",
-    text: 'EvLY réunit tout ce qu’il faut pour sortir ensemble : un Plan clair, la réponse de chacun, le chat, les dépenses, les trajets… Pour tes amis, ta famille, ton club ou tes collègues.',
+    text: 'EvLY réunit tout ce qu’il faut pour sortir ensemble : un événement clair, la réponse de chacun, le chat, les dépenses, les trajets… Pour tes amis, ta famille, ton club ou tes collègues.',
     cta: 'Créer mon compte gratuit',
     demo: 'Voir la démo',
     guests: 'Tes invités répondent même sans compte.',
@@ -41,7 +41,7 @@ export default {
     before3: 'on dit 19h ou 20h ?',
     before4: 'je vois rien passer 😩',
     unread: '143 messages non lus',
-    afterTitle: 'Un Plan EvLY',
+    afterTitle: 'Un événement EvLY',
     after1: '📅 Samedi 19:00 · Chez Julie',
     after2: '✅ 6 in · 1 peut-être · 1 absent',
     after3: '🍷 Tom apporte le vin, Léa le dessert',
@@ -59,7 +59,7 @@ export default {
   features: {
     title: 'Tout au même endroit',
     rsvp: { title: 'Qui vient, enfin clair', text: 'Chacun répond en un geste. Les invités sans compte aussi, depuis un simple lien.' },
-    surprise: { title: 'Les surprises restent des surprises', text: 'Un Plan peut être caché à la personne fêtée : pas besoin d’un deuxième groupe.' },
+    surprise: { title: 'Les surprises restent des surprises', text: 'Un événement peut être caché à la personne fêtée : pas besoin d’un deuxième groupe.' },
     money: { title: 'Les comptes, faits pour vous', text: 'Chacun note ses dépenses, EvLY dit qui doit combien à qui.' },
     travel: { title: 'Y aller ensemble', text: 'Covoiturage et horaires des transports publics suisses, jusqu’au dernier retour de la nuit.' },
     games: { title: 'Des jeux de groupe', text: 'Quiz en direct, Killer, mot piège, roue de la décision, Secret Santa.' },
@@ -89,9 +89,9 @@ export default {
     q1: 'Est-ce vraiment gratuit ?',
     a1: 'Oui. EvLY est gratuit et sans publicité, pour toi comme pour tes invités.',
     q2: 'Mes amis doivent-ils créer un compte ?',
-    a2: 'Non. Ils peuvent répondre à un Plan depuis un simple lien, avec leur prénom. Un compte sert à profiter du chat, des notifications et de tout le reste.',
+    a2: 'Non. Ils peuvent répondre à un événement depuis un simple lien, avec leur prénom. Un compte sert à profiter du chat, des notifications et de tout le reste.',
     q3: 'Est-ce que ça remplace WhatsApp ?',
-    a3: 'Pour organiser vos sorties, oui : chaque sortie a son Plan, avec son chat, ses réponses et ses infos. Fini les infos noyées dans un groupe qui parle de tout.',
+    a3: 'Pour organiser vos sorties, oui : chaque sortie a son événement, avec son chat, ses réponses et ses infos. Fini les infos noyées dans un groupe qui parle de tout.',
     q4: 'Sur quels appareils ?',
     a4: 'Sur iPhone, sur Android et sur le web (evly.ch), en français, allemand, italien et anglais.',
     q5: 'Que faites-vous de mes données ?',
@@ -100,7 +100,7 @@ export default {
     a6: 'EvLY gère aussi les assemblées générales, le planning des bénévoles, les tâches du comité et le matériel du club.',
   },
   final: {
-    title: 'Ton prochain Plan commence ici.',
+    title: 'Ton prochain événement commence ici.',
     text: 'Crée ton compte en une minute, puis invite tes amis avec un simple lien.',
   },
   footer: {
@@ -132,12 +132,12 @@ export default {
       "chat16": "je vois rien passer 😩",
       "briefKicker": "En bref",
       "briefTitle": "Tout ce qui te concerne, en un coup d’œil",
-      "briefText": "Pas besoin d’ouvrir le Plan ni de relire le chat : « En bref » te dit l’essentiel, rien que pour toi.",
+      "briefText": "Pas besoin d’ouvrir l’événement ni de relire le chat : « En bref » te dit l’essentiel, rien que pour toi.",
       "briefP1": "Quand, où, et qui vient",
       "briefP2": "Ta place en voiture, ce qui manque encore",
       "briefP3": "Ce que tu dois, et à qui",
       "briefP4": "Un résumé à copier, avec un lien pour répondre sans compte",
-      "briefAlt": "Écran « En bref » d’un Plan dans EvLY",
+      "briefAlt": "Écran « En bref » d’un événement dans EvLY",
       "rotPrefix": "Fini les 300 messages pour savoir qui vient…",
       "rot1": "samedi",
       "rot2": "à l’anniversaire de Mamie",
@@ -146,16 +146,16 @@ export default {
       "rot5": "au Secret Santa",
       "tapHint": "À toi ! Touche « Je suis in »",
       "you": "Toi",
-      "welcome": "Bienvenue dans le Plan 🎉",
+      "welcome": "Bienvenue dans l’événement 🎉",
       "again": "Recommencer",
       "storyKicker": "Comment ça marche",
-      "storyTitle": "Du groupe qui déborde au Plan qui tient",
+      "storyTitle": "Du groupe qui déborde à l’événement qui tient",
       "s1": {
           "title": "Le groupe déborde",
           "text": "« C’est où ? », « Qui vient ? », « 19 h ou 20 h ? »… Les infos se perdent dans 143 messages."
       },
       "s2": {
-          "title": "Tu crées un Plan",
+          "title": "Tu crées un événement",
           "text": "Un titre, une date, un lieu. En 30 secondes, tout le monde a la même info au même endroit."
       },
       "s3": {
@@ -168,9 +168,9 @@ export default {
       },
       "s5": {
           "title": "Et la prochaine sortie ?",
-          "text": "Découvrir te propose les événements et les idées de sorties près de chez toi. Un geste, et c’est un nouveau Plan."
+          "text": "Découvrir te propose les événements et les idées de sorties près de chez toi. Un geste, et c’est un nouvel événement."
       },
-      "created": "Nouveau Plan",
+      "created": "Nouvel événement",
       "bringTitle": "Qui apporte quoi",
       "bring1": "Tom · le vin 🍷",
       "bring2": "Léa · le dessert 🍰",

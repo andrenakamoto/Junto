@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseInline, parseRichInput, parseRichText, richTextToHtml, stripFormatting, visibleLength } from './richText';
 
-describe('mise en forme des textes de Plan', () => {
+describe('mise en forme des textes d’événement', () => {
   it('gras et italique', () => {
     expect(parseInline('**Tenue** : _baskets_ propres')).toEqual([
       { text: 'Tenue', bold: true }, { text: ' : ' }, { text: 'baskets', italic: true }, { text: ' propres' },

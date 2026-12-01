@@ -17,7 +17,7 @@ const legal = {
   unsub: {
     title: 'Désinscription',
     loading: 'Chargement…',
-    digest: 'Tu ne recevras plus le résumé hebdomadaire de tes Plans par email.',
+    digest: 'Tu ne recevras plus le résumé hebdomadaire de tes événements par email.',
     cockpit: 'Tu ne recevras plus le résumé du lundi du cockpit de « {{org}} ».',
     button: 'Me désinscrire',
     done: 'C’est fait : tu es désinscrit(e).',

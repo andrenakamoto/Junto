@@ -10,7 +10,7 @@ export const IDEA_MERGED_MAX = 1000;
 export const COLUMN_TITLE_MAX = 60;
 export const MAX_IDEAS = 500;
 export const MAX_COLUMNS = 20;
-export const IDEAS_DISABLED_ERROR = 'Les idées ne sont pas activées pour ce Plan';
+export const IDEAS_DISABLED_ERROR = 'Les idées ne sont pas activées pour cet événement';
 
 export const IDEA_STATUSES = ['new', 'kept', 'dropped', 'explore'] as const;
 export const IDEA_COLORS = ['yellow', 'pink', 'blue', 'green', 'purple'] as const;

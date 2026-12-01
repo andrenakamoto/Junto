@@ -1,9 +1,9 @@
 // Matériel (components/plans/EquipmentTab.tsx, EquipmentBookModal.tsx)
 export default {
-  intro: 'Le matériel réservé pour ce Plan. Indique quand tu le prends, puis quand tu le rends.',
+  intro: 'Le matériel réservé pour cet événement. Indique quand tu le prends, puis quand tu le rends.',
   noInventory: 'Il n’y a pas encore de matériel dans l’inventaire.',
   noInventoryManager: 'Commence par ajouter votre matériel à l’inventaire.',
-  personal: 'Pas d’inventaire de matériel pour un Plan « Juste un lien ».',
+  personal: 'Pas d’inventaire de matériel pour un événement « Juste un lien ».',
   empty: 'Aucun matériel réservé pour l’instant.',
   add: 'Réserver du matériel',
   search: 'Chercher du matériel',
@@ -55,8 +55,8 @@ export default {
     menu: 'Inventaire du matériel',
     title: 'Inventaire du matériel',
     titleOrg: 'Matériel de l’Organisation',
-    help: 'Le matériel commun, réservé dans les Plans (rubrique « Matériel »). Chacun voit où il se trouve.',
-    helpOrg: 'Commun à tous les Cercles de l’Organisation, réservé dans les Plans (rubrique « Matériel »).',
+    help: 'Le matériel commun, réservé dans les événements (rubrique « Matériel »). Chacun voit où il se trouve.',
+    helpOrg: 'Commun à tous les Cercles de l’Organisation, réservé dans les événements (rubrique « Matériel »).',
     readOnly: 'Seule l’organisation modifie l’inventaire.',
     add: 'Ajouter du matériel',
     name: 'Nom', namePlaceholder: 'ex. Tables pliantes',

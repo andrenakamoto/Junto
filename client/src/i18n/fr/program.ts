@@ -1,4 +1,4 @@
-// Rubrique « Déroulé » d'un Plan (components/plans/ProgramTab.tsx)
+// Rubrique « Déroulé » d'un événement (components/plans/ProgramTab.tsx)
 const program = {
   add: 'Ajouter un moment',
   addAfter: 'Ajouter un moment après',
@@ -8,10 +8,10 @@ const program = {
   toShiftHint: 'Le moment devient un poste du Planning : chacun peut s’y inscrire et reçoit un rappel une heure avant.',
   summary_one: '{{count}} moment · de {{start}} à {{end}}',
   summary_other: '{{count}} moments · de {{start}} à {{end}}',
-  noStart: 'Indique une date de début au Plan, ou une heure fixe au premier moment, pour calculer les heures.',
+  noStart: 'Indique une date de début à l’événement, ou une heure fixe au premier moment, pour calculer les heures.',
   copy: 'Copier le programme',
   copied: 'Programme copié',
-  copyHint: 'Heures et titres seulement, à coller dans le Plan d’annonce des invités.',
+  copyHint: 'Heures et titres seulement, à coller dans l’événement d’annonce des invités.',
   pdf: 'Feuille de route',
   pdfFile: 'Feuille de route',
   pdfTitle: 'Feuille de route — {{title}}',
@@ -43,7 +43,7 @@ const program = {
     titleRequired: 'Écris le nom du moment.',
     duration: 'Durée (minutes)',
     fixed: 'Commence à une heure fixe',
-    fixedHint: 'Sinon, il commence à la fin du moment précédent (le premier : au début du Plan).',
+    fixedHint: 'Sinon, il commence à la fin du moment précédent (le premier : au début de l’événement).',
     place: 'Lieu ou salle',
     placePlaceholder: 'Ex. Grande salle, terrasse',
     assignees: 'Responsables',

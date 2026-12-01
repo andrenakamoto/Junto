@@ -24,7 +24,7 @@ describe('icsDate', () => {
 
 describe('icsEventTimes', () => {
   const at = (h: number, day = 10) => new Date(Date.UTC(2026, 9, day, h));
-  it('exporte la vraie date de fin du Plan', () => {
+  it('exporte la vraie date de fin de l’événement', () => {
     expect(icsEventTimes(at(17), at(23))).toEqual({ start: at(17), end: at(23) });
     expect(icsEventTimes(at(9), at(18, 11))).toEqual({ start: at(9), end: at(18, 11) });
   });
@@ -42,7 +42,7 @@ describe('shiftEventTimes', () => {
     const r = shiftEventTimes({ startsAt: new Date('2026-11-07T10:00:00Z'), endsAt: null }, plan);
     expect(r.end.toISOString()).toBe('2026-11-07T12:00:00.000Z');
   });
-  it('sans horaire : les heures du Plan', () => {
+  it('sans horaire : les heures de l’événement', () => {
     expect(shiftEventTimes({ startsAt: null, endsAt: null }, plan)).toEqual({ start: plan.eventDate, end: plan.endDate });
   });
 });

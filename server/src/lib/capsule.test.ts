@@ -4,7 +4,7 @@ import { capsuleExpiresAt, capsuleStage, depositDeadline, oneYearAfter, parseOpe
 const day = 24 * 3600e3;
 describe('capsule temporelle', () => {
   const now = new Date('2026-11-02T12:00:00Z');
-  it('dépôts jusqu’à 7 jours après la fin du Plan', () => {
+  it('dépôts jusqu’à 7 jours après la fin de l’événement', () => {
     expect(depositDeadline(new Date('2026-12-24T23:00:00Z'), now).toISOString()).toBe('2026-12-31T23:00:00.000Z');
     // Plan déjà terminé : 7 jours à partir de maintenant
     expect(depositDeadline(new Date('2026-10-01T00:00:00Z'), now).getTime()).toBe(now.getTime() + 7 * day);
@@ -18,7 +18,7 @@ describe('capsule temporelle', () => {
     expect(parseOpenAt({ evil: true }, until)).toBeNull();
     expect(parseOpenAt('pas une date', until)).toBeNull();
   });
-  it('« dans 1 an » : un an après le début du Plan', () => {
+  it('« dans 1 an » : un an après le début de l’événement', () => {
     const start = new Date('2026-12-24T18:00:00Z');
     const until = depositDeadline(new Date('2026-12-24T23:00:00Z'), now);
     const d = oneYearAfter(start, until);

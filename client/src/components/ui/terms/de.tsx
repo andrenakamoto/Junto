@@ -7,7 +7,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>EvLY («der Dienst») ist eine App zur Organisation von Anlässen, herausgegeben in Genf («die Herausgeberin»).
         Sie ermöglicht Gruppen — Angehörigen, Freunden, Familien, Vereinen, Clubs, Teams oder Unternehmen —, sich in
-        privaten Gruppen («Kreise») zu treffen und sich rund um Anlässe («Pläne») zu organisieren: Antworten der
+        privaten Gruppen («Kreise») zu treffen und sich rund um Anlässe («Events») zu organisieren: Antworten der
         Teilnehmenden, Umfragen und Abstimmungen, Chat, Fahrgemeinschaften, Teilen von Dateien und Ausgaben,
         Einsatzplanung von Helfenden, Geschenkkasse, Spiele, Auslosungen und Durchführung von Versammlungen.</P>
       <P>Diese Bedingungen gelten für jede Nutzung des Dienstes, auf der Website evly.ch wie in den Apps für iPhone und
@@ -27,7 +27,7 @@ const sections: TermsSection[] = [
       <P>Um ein Konto zu erstellen, gibst du ein <strong>Pseudonym</strong>, deinen <strong>Vornamen</strong>, eine{' '}
         <strong>E-Mail-Adresse</strong> — die du über den erhaltenen Link bestätigst — und ein Passwort an; der Nachname
         ist freiwillig. Du kannst dich auch mit einem Google-Konto registrieren. Die Angaben müssen zutreffen: Dein
-        Pseudonym und dein Vorname sind für die Mitglieder der Kreise und Pläne sichtbar, denen du beitrittst; dein
+        Pseudonym und dein Vorname sind für die Mitglieder der Kreise und Events sichtbar, denen du beitrittst; dein
         Nachname ist nur für dich sichtbar, ausser im Protokoll einer Versammlung deines Kreises (siehe «Versammlungen
         und Abstimmungen»).</P>
       <P>Du bist allein für die Vertraulichkeit deiner Zugangsdaten und für alle Handlungen über dein Konto
@@ -40,14 +40,14 @@ const sections: TermsSection[] = [
     title: 'Kreise, Rollen und Gäste',
     body: <>
       <P>Die Person, die einen Kreis erstellt (der «Ersteller»), legt dessen Regeln fest: Aufnahme neuer Mitglieder,
-        Erstellen von Plänen und Umfragen, Löschen des Kreises. Sie kann <strong>Organisatoren</strong> ernennen, die
+        Erstellen von Events und Umfragen, Löschen des Kreises. Sie kann <strong>Organisatoren</strong> ernennen, die
         die Verwaltung des Kreises teilen. Verlässt der Ersteller den Kreis oder löscht er sein Konto, geht der Kreis an
         ein anderes Mitglied (oder wird gelöscht, wenn er das einzige war).</P>
-      <P>Ein Mitglied kann eine externe Person über einen Link zu <strong>einem einzigen Plan</strong> einladen: Diese
-        Person sieht diesen Plan, aber sonst nichts vom Kreis. Ein Plan oder eine Umfrage kann auch vor bestimmten
+      <P>Ein Mitglied kann eine externe Person über einen Link zu <strong>einem einzigen Event</strong> einladen: Diese
+        Person sieht dieses Event, aber sonst nichts vom Kreis. Ein Event oder eine Umfrage kann auch vor bestimmten
         Mitgliedern verborgen werden («Überraschungsplan»). Du bist für die Personen, die du einlädst, und für das
         Teilen der Einladungslinks verantwortlich.</P>
-      <P>Eine eingeladene Person kann <strong>ohne Konto</strong>, nur mit ihrem Vornamen, auf einen Plan antworten;
+      <P>Eine eingeladene Person kann <strong>ohne Konto</strong>, nur mit ihrem Vornamen, auf ein Event antworten;
         dasselbe gilt für die Person, die einen Ausflug ohne Konto organisiert («Einen Ausflug organisieren»). Diese
         Personen akzeptieren mit der Nutzung des Dienstes die vorliegenden Bedingungen.</P>
     </>,
@@ -57,7 +57,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>Wird ein Kreis von einer Organisation genutzt, erklärt die Person, die ihn erstellt, mit deren Zustimmung zu
         handeln. <strong>Die Organisation ist allein verantwortlich für ihre Nutzung des Dienstes</strong> mit ihren
-        Mitgliedern, Helfenden, Mitarbeitenden oder Gästen: Inhalt ihrer Pläne, Wahl der Einstellungen, getroffene
+        Mitgliedern, Helfenden, Mitarbeitenden oder Gästen: Inhalt ihrer Events, Wahl der Einstellungen, getroffene
         Entscheidungen, versandte Mitteilungen sowie Einhaltung ihrer Statuten, Reglemente und des Gesetzes.</P>
       <P>Für die Daten ihrer Mitglieder, die sie mit dem Dienst bearbeitet (Personen einladen, eine Präsenzliste oder
         ein Protokoll erstellen, Dokumente aufbewahren), bestimmt die Organisation die Zwecke und haftet für deren
@@ -86,7 +86,7 @@ const sections: TermsSection[] = [
     title: 'Rolle der Herausgeberin und Inhalte der Nutzenden',
     body: <>
       <P>Die Herausgeberin stellt ein technisches Werkzeug bereit und <strong>speichert die von den Nutzenden
-        veröffentlichten Inhalte</strong> (Nachrichten, Pläne, Fotos, Dateien, Abstimmungen…), ohne sie zu erstellen,
+        veröffentlichten Inhalte</strong> (Nachrichten, Events, Fotos, Dateien, Abstimmungen…), ohne sie zu erstellen,
         auszuwählen oder im Voraus zu kontrollieren. Sie ist nicht allgemein verpflichtet, diese Inhalte zu überwachen
         oder nach rechtswidrigen Tätigkeiten zu forschen.</P>
       <P>Du bleibst Eigentümer/in der Inhalte, die du veröffentlichst, räumst der Herausgeberin aber eine nicht
@@ -94,7 +94,7 @@ const sections: TermsSection[] = [
         dies für den Betrieb des Dienstes nötig ist. Du bist allein für diese Inhalte verantwortlich und garantierst,
         die nötigen Rechte zu besitzen, um sie zu teilen.</P>
       <P>Die Herausgeberin kann, ohne dazu verpflichtet zu sein und ohne Vorankündigung, jeden Inhalt entfernen,
-        jeden Plan oder Kreis löschen oder jedes Konto einschränken, das sie als Verstoss gegen diese Bedingungen oder
+        jedes Event oder Kreis löschen oder jedes Konto einschränken, das sie als Verstoss gegen diese Bedingungen oder
         das Gesetz erachtet, oder auf Verlangen einer Behörde.</P>
     </>,
   },
@@ -102,8 +102,8 @@ const sections: TermsSection[] = [
     title: 'Über den Dienst organisierte Anlässe',
     body: <>
       <P>EvLY ist ein Koordinationswerkzeug: Es erleichtert die Organisation realer Treffen und Anlässe, aber{' '}
-        <strong>die Herausgeberin ist weder Veranstalterin noch Beteiligte noch Garantin eines Plans</strong>. Sie
-        überprüft weder Personen noch Orte noch vorgeschlagene Aktivitäten. Wer einem Plan beitritt, akzeptiert dessen
+        <strong>die Herausgeberin ist weder Veranstalterin noch Beteiligte noch Garantin eines Events</strong>. Sie
+        überprüft weder Personen noch Orte noch vorgeschlagene Aktivitäten. Wer einem Event beitritt, akzeptiert dessen
         Beschreibung in eigener Verantwortung.</P>
       <P><strong>Jede Person nimmt auf eigenes Risiko an den Anlässen teil.</strong> Die Herausgeberin lehnt jede
         Haftung für den Ablauf der über EvLY organisierten Anlässe ab, insbesondere — ohne Einschränkung — für Unfälle,
@@ -131,7 +131,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Fahrgemeinschaften',
-    body: <P>Die Funktion Fahrgemeinschaft ermöglicht es den Teilnehmenden eines Plans lediglich, miteinander in
+    body: <P>Die Funktion Fahrgemeinschaft ermöglicht es den Teilnehmenden eines Events lediglich, miteinander in
       Kontakt zu treten. <strong>Die Herausgeberin ist keine Transportunternehmerin</strong> und greift nicht in die
       Fahrten ein: Jede fahrende Person bleibt allein verantwortlich für ihr Fahrzeug, ihren Führerausweis, ihre
       Versicherung, die Einhaltung der Verkehrsregeln und die mit den Mitfahrenden vereinbarten Bedingungen; diese
@@ -192,7 +192,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Aufbewahrung und Verlust von Daten',
-    body: <P>EvLY ist kein Archivierungswerkzeug. Pläne werden <strong>24 Stunden nach ihrem Enddatum automatisch und endgültig
+    body: <P>EvLY ist kein Archivierungswerkzeug. Events werden <strong>24 Stunden nach ihrem Enddatum automatisch und endgültig
       gelöscht</strong> (in diesen 24 Stunden nur zum Ansehen), mit ihrem Chat, ihren Fotos, Dateien, Abstimmungen und Ausgaben; Terminumfragen bei ihrem
       Ablauf (höchstens 30 Tage). Es liegt an dir, rechtzeitig herunterzuladen, was du behalten möchtest (Fotos,
       Zusammenfassung, Protokoll, Dokumente). Die Herausgeberin garantiert keine Datensicherung und{' '}
@@ -209,8 +209,8 @@ const sections: TermsSection[] = [
         Benachrichtigungen) haben im unbedingt nötigen Umfang Zugang dazu.</P>
       <P>Einzelheiten zu diesen Bearbeitungen, deinen Rechten und den Aufbewahrungsfristen findest du in der{' '}
         <PrivacyLink>Datenschutzerklärung</PrivacyLink>, die massgebend ist. Du kannst dein Konto und deine Daten
-        jederzeit über das Menü löschen («Mein Konto löschen»). Die Kreise und Pläne, die du erstellt hast, gehen dann
-        an andere Mitglieder, und geteilte Inhalte bleiben bis zu ihrer Löschung in den Plänen. Gewisse Daten können
+        jederzeit über das Menü löschen («Mein Konto löschen»). Die Kreise und Events, die du erstellt hast, gehen dann
+        an andere Mitglieder, und geteilte Inhalte bleiben bis zu ihrer Löschung in den Events. Gewisse Daten können
         darüber hinaus aufbewahrt werden, wenn eine gesetzliche Pflicht oder ein berechtigtes Interesse besteht (z. B.
         Betrugsbekämpfung).</P>
     </>,
@@ -279,7 +279,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Sperrung und Kündigung',
-    body: <P>Die Herausgeberin kann ein Konto, einen Kreis oder einen Plan nach eigenem Ermessen und ohne
+    body: <P>Die Herausgeberin kann ein Konto, einen Kreis oder ein Event nach eigenem Ermessen und ohne
       Vorankündigung sperren oder löschen, bei Verstoss gegen diese Bedingungen, bei schädlichem Verhalten gegenüber dem
       Dienst oder seinen Mitgliedern oder aus jedem anderen berechtigten Grund. Du kannst die Nutzung des Dienstes
       jederzeit beenden und dein Konto löschen.</P>,

@@ -30,12 +30,12 @@ export function parseRecurrenceInput(recurrenceIn: unknown, untilIn: unknown, ev
   const recurrence = parseRecurrence(recurrenceIn ?? null);
   if (recurrence === undefined) return { error: 'Répétition invalide' };
   if (!recurrence) return { recurrence: null, recurrenceUntil: null };
-  if (!eventDate || isNaN(eventDate.getTime())) return { error: 'Un Plan qui se répète a besoin d’une date et d’une heure' };
+  if (!eventDate || isNaN(eventDate.getTime())) return { error: 'Un événement qui se répète a besoin d’une date et d’une heure' };
   let recurrenceUntil: Date | null = null;
   if (untilIn) {
     recurrenceUntil = new Date(String(untilIn));
     if (isNaN(recurrenceUntil.getTime())) return { error: 'Date de fin de la répétition invalide' };
-    if (recurrenceUntil <= eventDate) return { error: 'La répétition doit se terminer après la date du Plan' };
+    if (recurrenceUntil <= eventDate) return { error: 'La répétition doit se terminer après la date de l’événement' };
   }
   return { recurrence, recurrenceUntil };
 }
@@ -145,7 +145,7 @@ export async function spawnRecurringPlans(app: any, createPlanInCircle: CreatePl
     });
     for (const p of due) {
       const id = await createNextOccurrence(app, p.id, createPlanInCircle).catch(e => { console.error('[recurrence]', p.id, e); return null; });
-      if (id) console.log(`[recurrence] Plan suivant créé : ${id}`);
+      if (id) console.log(`[recurrence] événement suivant créé : ${id}`);
     }
   } catch (e) {
     console.error('[recurrence] Erreur:', e);

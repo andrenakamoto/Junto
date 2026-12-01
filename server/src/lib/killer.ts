@@ -8,7 +8,7 @@ import { isCircleManager } from './circleRoles';
 // Le dernier en jeu gagne. Règle d'or : avant la fin, personne ne voit la mission d'un autre.
 
 export const KILLER_FEATURE = 'killer';
-export const KILLER_DISABLED_ERROR = 'Le Killer n’est pas activé pour ce Plan';
+export const KILLER_DISABLED_ERROR = 'Le Killer n’est pas activé pour cet événement';
 export const KILLER_ITEM_MAX = 60;
 export const KILLER_LIST_MAX = 30;
 

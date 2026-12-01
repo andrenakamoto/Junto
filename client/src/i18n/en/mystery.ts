@@ -1,6 +1,6 @@
 import type { Dict } from '../fr';
 
-// Plan mystère (components/plans/MysteryTab.tsx)
+// event mystère (components/plans/MysteryTab.tsx)
 const mystery: Dict['mystery'] = {
   "setup": {
     "title": "Set up the mystery",
@@ -8,7 +8,7 @@ const mystery: Dict['mystery'] = {
     "realTitle": "Real title (secret)",
     "realPlace": "Real place (secret)",
     "revealAt": "Final reveal",
-    "revealHint": "The real title and place appear for everyone at this time, at the latest when the Plan starts.",
+    "revealHint": "The real title and place appear for everyone at this time, at the latest when the event starts.",
     "clues": "Clues",
     "cluesHint": "Each clue is revealed on its own at its time, with a notification.",
     "addClue": "Add a clue",

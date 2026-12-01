@@ -9,10 +9,10 @@ const de: AssemblyHelpText = {
     {
       id: 'reglages', emoji: '⚙️', title: '1. Die Versammlung einstellen',
       body: <>
-        <p>Das <b>Datum des Plans</b> ist das der Versammlung. Wer den Plan erstellt hat und die Organisatorinnen und Organisatoren
+        <p>Das <b>Datum des Events</b> ist das der Versammlung. Wer das Event erstellt hat und die Organisatorinnen und Organisatoren
           des Kreises organisieren sie; sie sehen den Knopf <b>Einstellungen</b>:</p>
         <ul>
-          <li><b>Stimmberechtigte</b>: Alle Mitglieder des Kreises stimmen ab; wähle Passivmitglieder oder Mitglieder ohne Stimmrecht ab. Ist die Versammlung ein Plan <b>„Nur für…“</b> (Wer sieht diesen Plan?), gehören nur diese Personen zur Versammlung.</li>
+          <li><b>Stimmberechtigte</b>: Alle Mitglieder des Kreises stimmen ab; wähle Passivmitglieder oder Mitglieder ohne Stimmrecht ab. Ist die Versammlung ein Event <b>„Nur für…“</b> (Wer sieht dieses Event?), gehören nur diese Personen zur Versammlung.</li>
           <li><b>Quorum</b>: keines, eine Anzahl Stimmen oder ein Prozentsatz der Stimmberechtigten. Es wird während der Sitzung live berechnet.</li>
           <li><b>Vollmachten</b>: erlaubt oder nicht, und wie viele eine Person tragen darf.</li>
           <li><b>Hybride Versammlung</b>: Mitglieder können auch online teilnehmen und abstimmen.</li>
@@ -39,7 +39,7 @@ const de: AssemblyHelpText = {
     {
       id: 'convoquer', emoji: '📣', title: '3. Die Einladung senden',
       body: <>
-        <p><b>Einladung senden</b> schickt sie an <b>alle Mitglieder der Versammlung</b> (die des Kreises, ausser den Personen, vor denen der Plan verborgen ist): Mitteilung in der App und E-Mail mit Datum,
+        <p><b>Einladung senden</b> schickt sie an <b>alle Mitglieder der Versammlung</b> (die des Kreises, ausser den Personen, vor denen das Event verborgen ist): Mitteilung in der App und E-Mail mit Datum,
           Ort und Traktandenliste, unabhängig von ihren Mitteilungseinstellungen. Du erhältst eine Kopie.</p>
         <p>Ändert sich die Traktandenliste, kannst du sie erneut senden (höchstens alle 10 Minuten). Die Einladung über EvLY
           ersetzt nicht die Form, die eure Statuten vorschreiben.</p>
@@ -127,9 +127,9 @@ const de: AssemblyHelpText = {
           <li>Schliesse zuerst die laufende Abstimmung, dann <b>Versammlung schliessen</b>. Die Anwesenden werden benachrichtigt.</li>
           <li>Das <b>Protokoll</b> (PDF) enthält die Anwesenden (Vor- und Nachname), die Vollmachten, das Quorum, jeden Punkt mit
             Notizen, die Ergebnisse und die Gewählten, mit Unterschriftszeilen. Vor dem Schliessen ist es ein <b>Entwurf</b>.</li>
-          <li>Beim Schliessen wird das Protokoll per E-Mail an die Person geschickt, die den Plan erstellt hat. <b>Wieder eröffnen</b>
+          <li>Beim Schliessen wird das Protokoll per E-Mail an die Person geschickt, die das Event erstellt hat. <b>Wieder eröffnen</b>
             bleibt möglich, falls etwas vergessen ging.</li>
-          <li>Bewahre das Protokoll auf: Der Plan wird <b>24 Stunden nach seinem Ende</b> gelöscht. Lass es gegenlesen und
+          <li>Bewahre das Protokoll auf: Das Event wird <b>24 Stunden nach seinem Ende</b> gelöscht. Lass es gegenlesen und
             unterschreiben; massgebend sind die Statuten des Vereins.</li>
         </ul>
       </>,

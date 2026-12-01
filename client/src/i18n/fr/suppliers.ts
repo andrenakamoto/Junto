@@ -1,4 +1,4 @@
-// Fournisseurs d'un Plan et carnet du Cercle (SuppliersTab, SupplierBookModal)
+// Fournisseurs d'un événement et carnet du Cercle (SuppliersTab, SupplierBookModal)
 export default {
   summary_one: '{{count}} fournisseur',
   summary_other: '{{count}} fournisseurs',
@@ -66,11 +66,11 @@ export default {
     label: 'Qui voit les devis, montants et documents ?',
     managers: 'Organisateurs seulement',
     all: 'Tous les participants',
-    hint_managers: 'Seuls le créateur du Plan et les organisateurs du Cercle les voient.',
-    hint_all: 'Tous les participants du Plan les voient ; seuls les organisateurs les modifient.',
+    hint_managers: 'Seuls le créateur de l’événement et les organisateurs du Cercle les voient.',
+    hint_all: 'Tous les participants de l’événement les voient ; seuls les organisateurs les modifient.',
   },
   money: {
-    visibleAll: 'Visibles par tous les participants du Plan',
+    visibleAll: 'Visibles par tous les participants de l’événement',
     title: 'Montants',
     onlyOrganisers: 'Visibles seulement par les organisateurs',
     quote: 'Devis',
@@ -102,15 +102,15 @@ export default {
     placeholder: 'Ajouter un commentaire…',
     delete: 'Supprimer le commentaire',
   },
-  remove: 'Retirer du Plan',
-  removeConfirm: 'Retirer « {{name}} » de ce Plan ? La fiche reste dans le carnet du Cercle.',
+  remove: 'Retirer de l’événement',
+  removeConfirm: 'Retirer « {{name}} » de cet événement ? La fiche reste dans le carnet du Cercle.',
   picker: {
     title: 'Ajouter un fournisseur',
     search: 'Rechercher dans le carnet…',
     fromBook: 'Carnet du Cercle',
     newOne: 'Nouveau fournisseur',
     usedFor: 'Déjà utilisé pour : {{list}}',
-    inPlan: 'Déjà dans ce Plan',
+    inPlan: 'Déjà dans cet événement',
     emptyBook: 'Le carnet du Cercle est encore vide : crée ton premier fournisseur.',
     create: 'Créer et ajouter',
     newHint: 'Il sera aussi gardé dans le carnet du Cercle, pour les prochains événements.',
@@ -118,8 +118,8 @@ export default {
   book: {
     menu: 'Carnet des fournisseurs',
     title: 'Carnet des fournisseurs',
-    intro: 'Les fournisseurs utilisés dans les Plans du Cercle, gardés d’un événement à l’autre.',
-    empty: 'Aucun fournisseur pour l’instant. Ils s’ajoutent depuis la rubrique « Fournisseurs » d’un Plan.',
+    intro: 'Les fournisseurs utilisés dans les événements du Cercle, gardés d’un événement à l’autre.',
+    empty: 'Aucun fournisseur pour l’instant. Ils s’ajoutent depuis la rubrique « Fournisseurs » d’un événement.',
     search: 'Rechercher…',
     showArchived: 'Afficher les archivés',
     archived: 'Archivé',

@@ -3,15 +3,15 @@ import { comparePlans, sortCircles } from './planOrder';
 
 const p = (eventDate: string | null, endDate: string) => ({ eventDate, endDate });
 
-describe('ordre des Plans et des Cercles', () => {
-  it('Plans datés du plus proche au plus lointain, sans date à la fin', () => {
+describe('ordre des événements et des Cercles', () => {
+  it('Événements datés du plus proche au plus lointain, sans date à la fin', () => {
     const plans = [p(null, '2026-10-02'), p('2026-10-10', '2026-10-11'), p('2026-10-03', '2026-10-04'), p(null, '2026-10-01')];
     expect([...plans].sort(comparePlans)).toEqual([
       p('2026-10-03', '2026-10-04'), p('2026-10-10', '2026-10-11'), p(null, '2026-10-01'), p(null, '2026-10-02'),
     ]);
   });
 
-  it('Cercles selon leur prochain Plan, ceux sans Plan à la fin dans le même ordre', () => {
+  it('Cercles selon leur prochain événement, ceux sans événement à la fin dans le même ordre', () => {
     const circles = [
       { name: 'sans plan A', plans: [] },
       { name: 'plus tard', plans: [p('2026-10-20', '2026-10-21')] },
@@ -26,12 +26,12 @@ describe('ordre des Plans et des Cercles', () => {
 import { compareByActivity, planLastActivity, sortCirclesByActivity } from './planOrder';
 
 describe('ordre par dernière activité', () => {
-  it('activité d’un Plan : création ou dernière rubrique modifiée', () => {
+  it('activité d’un événement : création ou dernière rubrique modifiée', () => {
     expect(planLastActivity({ createdAt: '2026-10-01T10:00:00Z' }).toISOString()).toBe('2026-10-01T10:00:00.000Z');
     expect(planLastActivity({ createdAt: '2026-10-01T10:00:00Z', activities: [{ at: '2026-10-05T08:00:00Z' }, { at: '2026-10-03T08:00:00Z' }] }).toISOString()).toBe('2026-10-05T08:00:00.000Z');
   });
 
-  it('Plans : le plus récemment modifié d’abord, puis le plus proche', () => {
+  it('Événements : le plus récemment modifié d’abord, puis le plus proche', () => {
     const plans = [
       { id: 'ancien', lastActivityAt: '2026-10-01', eventDate: '2026-10-02', endDate: '2026-10-03' },
       { id: 'recent', lastActivityAt: '2026-10-07', eventDate: '2026-12-01', endDate: '2026-12-02' },

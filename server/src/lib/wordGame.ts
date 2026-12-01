@@ -15,7 +15,7 @@ import { notifyUser } from './push';
 // Règle d'or : avant la fin, chacun ne voit que sa propre mission ; le classement, lui, est public.
 
 export const WORD_FEATURE = 'mot_piege';
-export const WORD_DISABLED_ERROR = 'Le mot piège n’est pas activé pour ce Plan';
+export const WORD_DISABLED_ERROR = 'Le mot piège n’est pas activé pour cet événement';
 export const WORD_MODES = ['points', 'elimination'] as const;
 export type WordMode = typeof WORD_MODES[number];
 export const WORD_LEVELS = ['facile', 'moyen', 'difficile'] as const;

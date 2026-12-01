@@ -7,7 +7,7 @@ const landing: Dict['landing'] = {
   hero: {
     kicker: 'Gratis · ohne Werbung · in der Schweiz gehostet',
     title: "Weniger organisieren. Mehr zusammen sein.",
-    text: 'EvLY vereint alles, was es zum gemeinsamen Ausgehen braucht: einen klaren Plan, die Antwort aller, den Chat, die Ausgaben, die Fahrten … Für deine Freunde, deine Familie, deinen Verein oder deine Arbeitskollegen.',
+    text: 'EvLY vereint alles, was es zum gemeinsamen Ausgehen braucht: ein klares Event, die Antwort aller, den Chat, die Ausgaben, die Fahrten … Für deine Freunde, deine Familie, deinen Verein oder deine Arbeitskollegen.',
     cta: 'Gratis-Konto erstellen',
     demo: 'Demo ansehen',
     guests: 'Deine Gäste antworten sogar ohne Konto.',
@@ -42,7 +42,7 @@ const landing: Dict['landing'] = {
     before3: 'sagen wir 19 oder 20 Uhr?',
     before4: 'ich blick nicht mehr durch 😩',
     unread: '143 ungelesene Nachrichten',
-    afterTitle: 'Ein EvLY-Plan',
+    afterTitle: 'Ein EvLY-Event',
     after1: '📅 Samstag 19:00 · Bei Julie',
     after2: '✅ 6 dabei · 1 vielleicht · 1 abwesend',
     after3: '🍷 Tom bringt den Wein, Léa das Dessert',
@@ -60,7 +60,7 @@ const landing: Dict['landing'] = {
   features: {
     title: 'Alles an einem Ort',
     rsvp: { title: 'Wer kommt, endlich klar', text: 'Alle antworten mit einem Tipp. Auch Gäste ohne Konto, über einen einfachen Link.' },
-    surprise: { title: 'Überraschungen bleiben Überraschungen', text: 'Ein Plan lässt sich vor dem Geburtstagskind verstecken: keine zweite Gruppe nötig.' },
+    surprise: { title: 'Überraschungen bleiben Überraschungen', text: 'Ein Event lässt sich vor dem Geburtstagskind verstecken: keine zweite Gruppe nötig.' },
     money: { title: 'Die Abrechnung, für euch erledigt', text: 'Alle tragen ihre Ausgaben ein, EvLY sagt, wer wem wie viel schuldet.' },
     travel: { title: 'Gemeinsam hinfahren', text: 'Fahrgemeinschaften und Fahrpläne des Schweizer ÖV, bis zur letzten Heimfahrt in der Nacht.' },
     games: { title: 'Gruppenspiele', text: 'Live-Quiz, Killer, Fallwort, Glücksrad, Wichteln.' },
@@ -90,9 +90,9 @@ const landing: Dict['landing'] = {
     q1: 'Ist es wirklich gratis?',
     a1: 'Ja. EvLY ist gratis und werbefrei, für dich wie für deine Gäste.',
     q2: 'Müssen meine Freunde ein Konto erstellen?',
-    a2: 'Nein. Sie können über einen einfachen Link mit ihrem Vornamen auf einen Plan antworten. Mit einem Konto haben sie den Chat, die Benachrichtigungen und alles andere.',
+    a2: 'Nein. Sie können über einen einfachen Link mit ihrem Vornamen auf ein Event antworten. Mit einem Konto haben sie den Chat, die Benachrichtigungen und alles andere.',
     q3: 'Ersetzt das WhatsApp?',
-    a3: 'Zum Organisieren eurer Ausflüge, ja: Jeder Ausflug hat seinen Plan, mit Chat, Antworten und Infos. Schluss mit Infos, die in einer Gruppe untergehen, in der über alles geredet wird.',
+    a3: 'Zum Organisieren eurer Ausflüge, ja: Jeder Ausflug hat sein Event, mit Chat, Antworten und Infos. Schluss mit Infos, die in einer Gruppe untergehen, in der über alles geredet wird.',
     q4: 'Auf welchen Geräten?',
     a4: 'Auf iPhone, Android und im Web (evly.ch), auf Französisch, Deutsch, Italienisch und Englisch.',
     q5: 'Was macht ihr mit meinen Daten?',
@@ -101,7 +101,7 @@ const landing: Dict['landing'] = {
     a6: 'EvLY kann auch Generalversammlungen, den Einsatzplan der Helfenden, die Aufgaben des Vorstands und das Material des Vereins.',
   },
   final: {
-    title: 'Dein nächster Plan beginnt hier.',
+    title: 'Dein nächstes Event beginnt hier.',
     text: 'Erstelle dein Konto in einer Minute und lade deine Freunde mit einem einfachen Link ein.',
   },
   footer: {
@@ -133,12 +133,12 @@ const landing: Dict['landing'] = {
       "chat16": "ich blick nicht mehr durch 😩",
       "briefKicker": "Kurz & bündig",
       "briefTitle": "Alles, was dich betrifft, auf einen Blick",
-      "briefText": "Keinen Plan öffnen, keinen Chat nachlesen: «Kurz & bündig» zeigt dir das Wichtigste, nur für dich.",
+      "briefText": "Kein Event öffnen, keinen Chat nachlesen: «Kurz & bündig» zeigt dir das Wichtigste, nur für dich.",
       "briefP1": "Wann, wo und wer kommt",
       "briefP2": "Dein Platz im Auto, was noch fehlt",
       "briefP3": "Was du schuldest und wem",
       "briefP4": "Eine Übersicht zum Kopieren, mit Link zum Antworten ohne Konto",
-      "briefAlt": "Ansicht «Kurz & bündig» eines Plans in EvLY",
+      "briefAlt": "Ansicht «Kurz & bündig» eines Events in EvLY",
       "rotPrefix": "Schluss mit 300 Nachrichten, um zu wissen, wer kommt…",
       "rot1": "am Samstag",
       "rot2": "zu Omas Geburtstag",
@@ -147,16 +147,16 @@ const landing: Dict['landing'] = {
       "rot5": "zum Secret Santa",
       "tapHint": "Du bist dran! Tippe auf «Ich bin dabei»",
       "you": "Du",
-      "welcome": "Willkommen im Plan 🎉",
+      "welcome": "Willkommen im Event 🎉",
       "again": "Nochmal",
       "storyKicker": "So funktioniert’s",
-      "storyTitle": "Vom überquellenden Gruppenchat zum Plan, der steht",
+      "storyTitle": "Vom überquellenden Gruppenchat zum Event, der steht",
       "s1": {
           "title": "Die Gruppe läuft über",
           "text": "«Wo ist das?», «Wer kommt?», «19 oder 20 Uhr?»… Die Infos gehen in 143 Nachrichten unter."
       },
       "s2": {
-          "title": "Du erstellst einen Plan",
+          "title": "Du erstellst ein Event",
           "text": "Ein Titel, ein Datum, ein Ort. In 30 Sekunden haben alle dieselbe Info am selben Ort."
       },
       "s3": {
@@ -169,9 +169,9 @@ const landing: Dict['landing'] = {
       },
       "s5": {
           "title": "Und der nächste Ausflug?",
-          "text": "Entdecken schlägt dir Veranstaltungen und Ausflugsideen in deiner Nähe vor. Ein Tipp, und schon ist es ein neuer Plan."
+          "text": "Entdecken schlägt dir Veranstaltungen und Ausflugsideen in deiner Nähe vor. Ein Tipp, und schon ist es ein neues Event."
       },
-      "created": "Neuer Plan",
+      "created": "Neues Event",
       "bringTitle": "Wer bringt was",
       "bring1": "Tom · den Wein 🍷",
       "bring2": "Léa · das Dessert 🍰",

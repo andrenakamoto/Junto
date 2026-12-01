@@ -9,10 +9,10 @@ const it: AssemblyHelpText = {
     {
       id: 'reglages', emoji: '⚙️', title: '1. Impostare l’assemblea',
       body: <>
-        <p>La <b>data del Plan</b> è quella dell’assemblea. Chi ha creato il Plan e chi organizza il Cerchio la gestiscono;
+        <p>La <b>data dell’evento</b> è quella dell’assemblea. Chi ha creato l’evento e chi organizza il Cerchio la gestiscono;
           vedono il pulsante <b>Impostazioni</b>:</p>
         <ul>
-          <li><b>Membri con diritto di voto</b>: votano tutti i membri del Cerchio; togli la spunta ai membri passivi o senza diritto di voto. Se l’assemblea è un Plan <b>«Riservato a…»</b> (Chi vede questo Plan?), solo queste persone fanno parte dell’assemblea.</li>
+          <li><b>Membri con diritto di voto</b>: votano tutti i membri del Cerchio; togli la spunta ai membri passivi o senza diritto di voto. Se l’assemblea è un evento <b>«Riservato a…»</b> (Chi vede questo evento?), solo queste persone fanno parte dell’assemblea.</li>
           <li><b>Quorum</b>: nessuno, un numero di voti o una percentuale degli aventi diritto. Si calcola in diretta durante la seduta.</li>
           <li><b>Deleghe</b>: permesse o no, e quante ne può portare una stessa persona.</li>
           <li><b>Assemblea ibrida</b>: i membri possono anche partecipare e votare a distanza.</li>
@@ -39,7 +39,7 @@ const it: AssemblyHelpText = {
     {
       id: 'convoquer', emoji: '📣', title: '3. Inviare la convocazione',
       body: <>
-        <p><b>Invia la convocazione</b> la manda a <b>tutti i membri dell’assemblea</b> (quelli del Cerchio, tranne le persone a cui il Plan è nascosto): notifica nell’app ed email con data,
+        <p><b>Invia la convocazione</b> la manda a <b>tutti i membri dell’assemblea</b> (quelli del Cerchio, tranne le persone a cui l’evento è nascosto): notifica nell’app ed email con data,
           luogo e ordine del giorno, qualunque sia la loro impostazione delle notifiche. Ne ricevi una copia.</p>
         <p>Puoi rinviarla se l’ordine del giorno cambia (al massimo una volta ogni 10 minuti). La convocazione EvLY non
           sostituisce la forma prevista dal vostro statuto.</p>
@@ -127,9 +127,9 @@ const it: AssemblyHelpText = {
           <li>Chiudi prima la votazione in corso, poi <b>Chiudi l’assemblea</b>. I presenti vengono avvisati.</li>
           <li>Il <b>verbale</b> (PDF) riporta i presenti (nome e cognome), le deleghe, il quorum, ogni punto con le note, i risultati
             e gli eletti, con le righe per le firme. Prima della chiusura è una <b>bozza</b>.</li>
-          <li>Alla chiusura, il verbale viene inviato per email a chi ha creato il Plan. <b>Riapri</b> resta possibile in caso di
+          <li>Alla chiusura, il verbale viene inviato per email a chi ha creato l’evento. <b>Riapri</b> resta possibile in caso di
             dimenticanza.</li>
-          <li>Conserva il verbale: il Plan viene eliminato <b>24 ore dopo la sua data di fine</b>. Fallo rileggere e firmare; fa
+          <li>Conserva il verbale: l’evento viene eliminato <b>24 ore dopo la sua data di fine</b>. Fallo rileggere e firmare; fa
             fede lo statuto dell’associazione.</li>
         </ul>
       </>,

@@ -36,10 +36,10 @@ async function getMembership(planId: string, userId: string, active: boolean): P
     where: { userId_planId: { userId, planId } },
     include: { plan: { select: { id: true, title: true, circleId: true, disabledFeatures: true } } },
   });
-  if (!member) return { error: 'Tu dois rejoindre ce Plan pour accéder au covoiturage', status: 403 };
+  if (!member) return { error: 'Tu dois rejoindre cet événement pour accéder au covoiturage', status: 403 };
   if (active && member.plan.disabledFeatures.includes('trajets')) return { error: FEATURE_DISABLED_ERROR, status: 403 };
   if (active && member.rsvp === 'out') {
-    return { error: 'Tu es indiqué(e) absent(e) à ce Plan', status: 403 };
+    return { error: 'Tu es indiqué(e) absent(e) à cet événement', status: 403 };
   }
   return { plan: member.plan };
 }
@@ -103,7 +103,7 @@ router.post('/plan/:planId', async (req: AuthRequest, res) => {
     if ('error' in input) { res.status(400).json({ error: input.error }); return; }
 
     const existing = await prisma.ride.findUnique({ where: { planId_driverId: { planId, driverId: userId } } });
-    if (existing) { res.status(409).json({ error: 'Tu proposes déjà un trajet pour ce Plan' }); return; }
+    if (existing) { res.status(409).json({ error: 'Tu proposes déjà un trajet pour cet événement' }); return; }
 
     // Un conducteur n'est ni passager ni en recherche de place
     const [, , ride] = await prisma.$transaction([
@@ -142,7 +142,7 @@ router.post('/plan/:planId/request', async (req: AuthRequest, res) => {
       prisma.ride.findUnique({ where: { planId_driverId: { planId, driverId: userId } } }),
       prisma.ridePassenger.findUnique({ where: { planId_userId: { planId, userId } } }),
     ]);
-    if (isDriver) { res.status(409).json({ error: 'Tu proposes déjà un trajet pour ce Plan' }); return; }
+    if (isDriver) { res.status(409).json({ error: 'Tu proposes déjà un trajet pour cet événement' }); return; }
     if (isPassenger) { res.status(409).json({ error: 'Tu as déjà une place dans un trajet' }); return; }
 
     const request = await prisma.rideRequest.upsert({
@@ -249,7 +249,7 @@ router.post('/:rideId/join', async (req: AuthRequest, res) => {
 
     const isDriver = await prisma.ride.findUnique({ where: { planId_driverId: { planId: ride.planId, driverId: userId } } });
     if (isDriver) {
-      res.status(409).json({ error: 'Tu proposes déjà ton propre trajet pour ce Plan' }); return;
+      res.status(409).json({ error: 'Tu proposes déjà ton propre trajet pour cet événement' }); return;
     }
 
     let freedSeats = 1;

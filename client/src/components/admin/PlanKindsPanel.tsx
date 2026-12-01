@@ -19,14 +19,14 @@ export function PlanKindsPanel() {
     <section className="mb-8">
       <div className="flex items-center gap-2 mb-1">
         <Sparkles size={18} className="text-indigo-500" />
-        <h2 className="text-lg font-semibold text-slate-800">Types de Plans</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Types d’événements</h2>
         <select value={range} onChange={e => setRange(e.target.value as typeof range)} className="ml-auto text-sm border border-slate-200 rounded-lg px-2 py-1 bg-white">
           <option value="last30">Créés (30 jours)</option>
           <option value="total">Créés (depuis le début)</option>
           <option value="active">En cours</option>
         </select>
       </div>
-      <p className="text-xs text-slate-500 mb-3">Plans créés par type depuis le menu « Créer », comptés depuis le 24 octobre 2026 (les Plans plus anciens sont « standard »).</p>
+      <p className="text-xs text-slate-500 mb-3">Événements créés par type depuis le menu « Créer », comptés depuis le 24 octobre 2026 (les événements plus anciens sont « standard »).</p>
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
         {rows === null && <p className="text-sm text-slate-400">Chargement…</p>}
         {rows?.map(r => (

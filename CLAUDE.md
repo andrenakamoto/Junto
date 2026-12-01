@@ -658,7 +658,30 @@ Conséquences pratiques :
 ## Langues (i18n, 2026-10-10)
 
 EvLY existe en **français (langue d'origine, qui fait foi), allemand (tutoiement « du »), italien et anglais**.
-Vocabulaire : Cercle = Kreis / Cerchio / Circle ; **Plan reste « Plan »** partout. Panneau admin et SetupPage :
+Vocabulaire : Cercle = Kreis / Cerchio / Circle ; **événement** = Event (das Event) / evento / event.
+
+**« Plan » est devenu « événement » (2026-12-01, demande de l'utilisateur : « Plan » ne parlait pas à tout le monde).** Règles pour tout
+nouveau texte :
+- Dans les textes affichés, **jamais « Plan »** : « événement » en minuscule dans une phrase, « Événement » en début de phrase ou de libellé
+  (« un événement », « l’événement », « de l’événement », « cet événement », « nouvel événement ») ; allemand **das Event** (neutre : « ein neues
+  Event », « dieses Event », pronom « es »), pluriel « Events » ; italien **l’evento / gli eventi** (« dell’evento », « nell’evento ») ; anglais
+  « an event ». **« Planning » (la fonction) ne change pas**, ni « plan de salle », « plan du site », « Plan des Geländes » (sens ordinaire).
+- Menu « Créer » : **« Événement simple »** (de « Einfaches Event », it « Evento semplice », en « Simple event » ; avant « Plan standard ») et
+  **« Partir d’un modèle »** (de « Mit einer Vorlage starten », it « Partire da un modello », en « Start from a template » ; avant « Plan
+  spécifique ») ; « Plan mystère » → « Événement mystère », « Plan surprise » → « Événement surprise », « Tous mes plans » → « Tous mes
+  événements ».
+- **Seul le texte affiché a changé** : code, routes, modèles Prisma, clés de traduction (`plan.…`), paramètres `{{plan}}` / `{plan}` et onglets
+  gardent `plan` / `Plan` (comme `circle` pour Cercle). Dans ce fichier, « Plan » désigne toujours cet objet.
+- Fait partout : dictionnaires des 4 langues, guide, conditions, confidentialité, aide de l’assemblée, pages publiques (suppression du compte,
+  sécurité des enfants), panneau admin, page d’accueil, fiche Découvrir (`decouvrir-i18n.mjs`), démo (`seed.js`, `data.json`, `demo-i18n.py`,
+  `i18n.json`), serveur (messages d’erreur et notifications — **clés françaises des tables `src/i18n/*.ts` changées en même temps que le code** —,
+  emails, push, aperçus, PDF), noms des canaux de notification Android (`lib/push.ts` du client), textes d’autorisation iOS (`Info.plist` et
+  `*.lproj/InfoPlist.strings`, dossier `ios/` non commité), compte de démo des vérificateurs (`demoAccount.ts`). Cercle personnel des
+  nouveaux comptes : « Mes événements » (les Cercles déjà créés gardent « Mes Plans »).
+- Contrôle : aucun `\bPlans?\b` / `Pläne` dans les chaînes du code ni dans le texte JSX (hors types et identifiants) ; « Planning » compté
+  avant / après (39 / 39).
+- Pas encore refait : brochures PDF, captures et textes des stores, vidéos. Les apps ≤ 1.0.64 affichent encore « Plan » (textes embarqués) ;
+  serveur et site sont à jour dès la mise en ligne. Panneau admin et SetupPage :
 français seulement. **Toute nouvelle fonction ou tout nouveau texte s'écrit dans les 4 langues.**
 
 - **Client** : i18next + react-i18next. Dictionnaires `client/src/i18n/fr/*.ts` (un fichier par domaine, réunis
@@ -2777,8 +2800,7 @@ Demande de l'utilisateur après une vidéo sur les règles des apps (résiliatio
 - **Formulaire incomplet** (2026-10-20) : jamais de bouton qui « ne fait rien ». Un champ manquant affiche un
   message en rouge (`common.required.*` dans les dictionnaires, ou un texte d'explication sous un bouton grisé), et
   l'erreur du serveur s'affiche aussi (`catch` → `err.response.data.error`).
-- Respecter le vocabulaire métier : Cercle, Plan, Membre, Créateur (jamais
-  traduire ces termes).
+- Respecter le vocabulaire métier : Cercle, événement (« Plan » dans le code), Membre, Créateur.
 - Ne pas committer/pusher sans confirmation explicite. Une fois confirmé,
   préférer plusieurs commits courts et cohérents (un par feature/fix) avec
   suffixe Co-Authored-By, plutôt qu'un seul gros commit.

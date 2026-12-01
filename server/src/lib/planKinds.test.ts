@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parsePlanKind, zurichEndOfDay } from './planKinds';
 
-describe('Types de Plan', () => {
+describe('Types d’événement', () => {
   it('n’accepte que les types connus', () => {
     expect(parsePlanKind('pere_noel')).toBe('pere_noel');
     expect(parsePlanKind('autre')).toBeNull();

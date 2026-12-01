@@ -27,7 +27,7 @@ const CONTENT: Record<Lang, ReactNode> = {
             images, vidéos, textes, liens ou fichiers.</li>
           <li>La sollicitation, la manipulation ou la mise en relation d'un mineur à des fins sexuelles
             (pédopiégeage), ainsi que toute sexualisation de mineurs.</li>
-          <li>Le partage, la promotion ou la demande de tels contenus, y compris dans les chats privés des Plans
+          <li>Le partage, la promotion ou la demande de tels contenus, y compris dans les chats privés des événements
             et des sondages.</li>
         </ul>
       </section>
@@ -79,7 +79,7 @@ const CONTENT: Record<Lang, ReactNode> = {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Jeder Inhalt mit sexuellem Missbrauch oder sexueller Ausbeutung von Kindern (CSAM / CSAE), in welcher Form auch immer: Bilder, Videos, Texte, Links oder Dateien.</li>
           <li>Das Ansprechen, Manipulieren oder Vermitteln einer minderjährigen Person zu sexuellen Zwecken (Grooming) sowie jede Sexualisierung von Minderjährigen.</li>
-          <li>Das Teilen, Bewerben oder Anfordern solcher Inhalte, auch in den privaten Chats der Pläne und Umfragen.</li>
+          <li>Das Teilen, Bewerben oder Anfordern solcher Inhalte, auch in den privaten Chats der Events und Umfragen.</li>
         </ul>
       </section>
       <section className="space-y-2">
@@ -114,7 +114,7 @@ const CONTENT: Record<Lang, ReactNode> = {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Qualsiasi contenuto di abuso o sfruttamento sessuale di minori (CSAM / CSAE), in qualsiasi forma: immagini, video, testi, link o file.</li>
           <li>L’adescamento, la manipolazione o la messa in contatto di un minore a fini sessuali (grooming), nonché qualsiasi sessualizzazione di minori.</li>
-          <li>La condivisione, la promozione o la richiesta di tali contenuti, anche nelle chat private dei Plan e dei sondaggi.</li>
+          <li>La condivisione, la promozione o la richiesta di tali contenuti, anche nelle chat private degli eventi e dei sondaggi.</li>
         </ul>
       </section>
       <section className="space-y-2">
@@ -149,7 +149,7 @@ const CONTENT: Record<Lang, ReactNode> = {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Any child sexual abuse or exploitation content (CSAM / CSAE), in any form: images, videos, texts, links or files.</li>
           <li>Soliciting, manipulating or connecting with a minor for sexual purposes (grooming), and any sexualisation of minors.</li>
-          <li>Sharing, promoting or requesting such content, including in the private chats of Plans and polls.</li>
+          <li>Sharing, promoting or requesting such content, including in the private chats of events and polls.</li>
         </ul>
       </section>
       <section className="space-y-2">

@@ -1,6 +1,6 @@
 import type { Dict } from '../fr';
 
-// Suppliers of a Plan and the Circle's supplier book (SuppliersTab, SupplierBookModal)
+// Suppliers of an event and the Circle's supplier book (SuppliersTab, SupplierBookModal)
 const suppliers: Dict['suppliers'] = {
   summary_one: '{{count}} supplier',
   summary_other: '{{count}} suppliers',
@@ -68,11 +68,11 @@ const suppliers: Dict['suppliers'] = {
     label: 'Who sees quotes, amounts and documents?',
     managers: 'Organisers only',
     all: 'All participants',
-    hint_managers: 'Only the Plan’s creator and the Circle’s organisers can see them.',
-    hint_all: 'All of the Plan’s participants can see them; only organisers can change them.',
+    hint_managers: 'Only the event’s creator and the Circle’s organisers can see them.',
+    hint_all: 'All of the event’s participants can see them; only organisers can change them.',
   },
   money: {
-    visibleAll: 'Visible to all of the Plan’s participants',
+    visibleAll: 'Visible to all of the event’s participants',
     title: 'Amounts',
     onlyOrganisers: 'Only visible to the organisers',
     quote: 'Quote',
@@ -104,15 +104,15 @@ const suppliers: Dict['suppliers'] = {
     placeholder: 'Add a comment…',
     delete: 'Delete the comment',
   },
-  remove: 'Remove from the Plan',
-  removeConfirm: 'Remove “{{name}}” from this Plan? It stays in the Circle’s supplier book.',
+  remove: 'Remove from the event',
+  removeConfirm: 'Remove “{{name}}” from this event? It stays in the Circle’s supplier book.',
   picker: {
     title: 'Add a supplier',
     search: 'Search the book…',
     fromBook: 'Circle’s supplier book',
     newOne: 'New supplier',
     usedFor: 'Already used for: {{list}}',
-    inPlan: 'Already in this Plan',
+    inPlan: 'Already in this event',
     emptyBook: 'The Circle’s supplier book is still empty: create your first supplier.',
     create: 'Create and add',
     newHint: 'It will also be kept in the Circle’s supplier book, for the next events.',
@@ -120,8 +120,8 @@ const suppliers: Dict['suppliers'] = {
   book: {
     menu: 'Supplier book',
     title: 'Supplier book',
-    intro: 'The suppliers used in the Circle’s Plans, kept from one event to the next.',
-    empty: 'No suppliers yet. They are added from the “Suppliers” section of a Plan.',
+    intro: 'The suppliers used in the Circle’s events, kept from one event to the next.',
+    empty: 'No suppliers yet. They are added from the “Suppliers” section of an event.',
     search: 'Search…',
     showArchived: 'Show archived',
     archived: 'Archived',

@@ -15,7 +15,7 @@ describe('Y aller avec un Cercle', () => {
     expect(canProposeToCircles({ membersVisibility: 'managers', allowCirclePlans: true, endDate: future }, now)).toBe(true);
   });
 
-  it('refuse un Plan ordinaire, un partage coupé ou un événement terminé', () => {
+  it('refuse un événement ordinaire, un partage coupé ou un événement terminé', () => {
     expect(canProposeToCircles({ membersVisibility: 'all', allowCirclePlans: true, endDate: future }, now)).toBe(false);
     expect(canProposeToCircles({ membersVisibility: 'managers', allowCirclePlans: false, endDate: future }, now)).toBe(false);
     expect(canProposeToCircles({ membersVisibility: 'managers', allowCirclePlans: true, endDate: past }, now)).toBe(false);

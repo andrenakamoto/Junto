@@ -1,10 +1,10 @@
-// Paramètres avancés, fonctions du Plan, répétition, suggestions
+// Paramètres avancés, fonctions de l’événement, répétition, suggestions
 export default {
   tools: {
     label: "Outils du Cercle",
     suppliers: { label: "Carnet des fournisseurs", hint: "Traiteur, salle, location… gardés d’un événement à l’autre" },
     equipment: { label: "Inventaire du matériel", hint: "Ce que le Cercle possède, qui l’a emprunté, ce qui est réservé" },
-    note: "Ils apparaissent dans le menu ⋯ du Cercle. Ils s’activent aussi d’eux-mêmes quand un Plan les utilise.",
+    note: "Ils apparaissent dans le menu ⋯ du Cercle. Ils s’activent aussi d’eux-mêmes quand un événement les utilise.",
   },
   dispo: {
     label: "« Je suis dispo »",
@@ -16,14 +16,14 @@ export default {
       label: "Désactivé",
       hint: "Pas de « Je suis dispo » dans ce Cercle",
     },
-    threshold: "Proposer un Plan dès",
+    threshold: "Proposer un événement dès",
     thresholdValue: "{{count}} personnes dispo",
   },
   chatMode: {
     label: "Discussion du Cercle",
     open: { label: "Ouverte", hint: "Tout le monde écrit" },
     announce: { label: "Annonces", hint: "Seuls le créateur et les organisateurs écrivent, les autres réagissent" },
-    off: { label: "Désactivée", hint: "Pas de discussion, seulement les Plans" },
+    off: { label: "Désactivée", hint: "Pas de discussion, seulement les événements" },
   },
   deletion: {
     vote: { label: 'Vote à la majorité', hint: 'La moitié des membres doit voter la suppression' },
@@ -35,21 +35,21 @@ export default {
     open: { label: 'Entrée libre', hint: 'Le code suffit pour entrer' },
   },
   planCreation: {
-    all: { label: 'Tous les membres', hint: 'Chaque membre peut créer des Plans' },
-    creator: { label: 'Créateur et organisateurs', hint: 'Seuls eux créent des Plans' },
+    all: { label: 'Tous les membres', hint: 'Chaque membre peut créer des événements' },
+    creator: { label: 'Créateur et organisateurs', hint: 'Seuls eux créent des événements' },
   },
   pollCreation: {
     all: { label: 'Tous les membres', hint: 'Chaque membre peut proposer des dates' },
     creator: { label: 'Créateur et organisateurs', hint: 'Seuls eux lancent des sondages de dates' },
   },
   edit: {
-    creator: { label: 'Créateur seul', hint: 'Seul le créateur modifie le Plan' },
+    creator: { label: 'Créateur seul', hint: 'Seul le créateur modifie l’événement' },
     all: { label: 'Tous les participants', hint: 'Les participants peuvent changer les dates et le lieu (titre et description restent au créateur)' },
   },
   guestInvite: {
-    all: { label: 'Tous les participants', hint: 'Chaque participant peut partager le lien du Plan à des personnes hors du Cercle' },
-    managers: { label: 'Le créateur et les organisateurs', hint: 'Seule l’organisation partage le lien du Plan ; les participants invitent seulement des membres du Cercle' },
-    none: { label: 'Personne', hint: 'Le Plan reste entre membres du Cercle (les inscriptions de Découvrir restent possibles)' },
+    all: { label: 'Tous les participants', hint: 'Chaque participant peut partager le lien de l’événement à des personnes hors du Cercle' },
+    managers: { label: 'Le créateur et les organisateurs', hint: 'Seule l’organisation partage le lien de l’événement ; les participants invitent seulement des membres du Cercle' },
+    none: { label: 'Personne', hint: 'L’événement reste entre membres du Cercle (les inscriptions de Découvrir restent possibles)' },
   },
   filesMode: {
     all: { label: 'Tous les participants', hint: 'Chacun peut ajouter des photos et des documents, et en envoyer dans le chat' },
@@ -57,7 +57,7 @@ export default {
   },
   membersVisibility: {
     all: { label: 'Tous les participants', hint: 'Chacun voit qui vient et combien de personnes participent' },
-    managers: { label: 'Le créateur et les organisateurs', hint: 'Les participants ne voient que leur propre réponse (et les places restantes si le Plan est limité)' },
+    managers: { label: 'Le créateur et les organisateurs', hint: 'Les participants ne voient que leur propre réponse (et les places restantes si l’événement est limité)' },
   },
   annonce: {
     title: 'Mode annonce',
@@ -65,7 +65,7 @@ export default {
   },
   circlePlans: {
     label: 'Les membres peuvent y aller avec un Cercle',
-    hint: 'Chaque membre peut créer un Plan dans un de ses Cercles pour venir avec ses amis ; chacun s’inscrit à l’événement par son lien.',
+    hint: 'Chaque membre peut créer un événement dans un de ses Cercles pour venir avec ses amis ; chacun s’inscrit à l’événement par son lien.',
   },
   importantInfo: {
     creator: { label: 'Créateur seul', hint: 'Seul le créateur modifie les informations importantes' },
@@ -90,7 +90,7 @@ export default {
     equipes: 'Tirage des équipes et tournoi',
     cagnotte: 'Cagnotte cadeau',
     capsule: 'Capsule temporelle',
-    mystere: "Plan mystère",
+    mystere: "Événement mystère",
     assemblee: 'Assemblée (ordre du jour, votes, PV)',
   },
   enableAll: 'Tout activer',
@@ -117,7 +117,7 @@ export default {
     assemblee: { label: 'Assemblée', hint: 'Ordre du jour, procurations, votes, procès-verbal' },
     cagnotte: { label: 'Cagnotte cadeau', hint: 'Un cadeau commun, idées et votes' },
     capsule: { label: 'Capsule temporelle', hint: 'Souvenirs scellés, ouverts jusqu’à un an plus tard' },
-    mystere: { label: "Plan mystère", hint: "Destination secrète, indices au compte-gouttes" },
+    mystere: { label: "Événement mystère", hint: "Destination secrète, indices au compte-gouttes" },
     pere_noel: { label: 'Père Noël secret (Secret Santa)', hint: 'Tirage au sort et cadeaux anonymes' },
     quiz: { label: 'Quiz', hint: 'Questions en direct, classement' },
     killer: { label: 'Killer', hint: 'Une cible, un objet, un lieu' },
@@ -148,19 +148,19 @@ export default {
     },
   },
   advanced: 'Paramètres avancés',
-  deletionOfPlan: 'Suppression du Plan',
+  deletionOfPlan: 'Suppression de l’événement',
   deletionOfCircle: 'Suppression du Cercle',
   editField: 'Modification des dates et du lieu',
   membersField: 'Qui voit les participants',
   filesField: 'Qui ajoute des photos et fichiers',
   guestInviteField: 'Qui invite des personnes extérieures',
   importantInfoField: 'Modification des informations importantes',
-  planCreationField: 'Création des Plans',
+  planCreationField: 'Création des événements',
   pollCreationField: 'Création des sondages de dates',
   admissionField: 'Admission des nouveaux membres',
-  featuresField: 'Fonctions du Plan',
+  featuresField: 'Fonctions de l’événement',
   featuresHint: 'Infos et Membres sont toujours actifs. Décocher masque une fonction sans effacer ses données.',
   enabled_one: '· {{count}} activée',
   enabled_other: '· {{count}} activées',
-  potSurprise: '🎁 Pour une surprise, pense à cacher ce Plan à la personne fêtée (« Qui voit ce Plan ? » › « Cacher à… », « C’est une surprise »).',
+  potSurprise: '🎁 Pour une surprise, pense à cacher cet événement à la personne fêtée (« Qui voit cet événement ? » › « Cacher à… », « C’est une surprise »).',
 };

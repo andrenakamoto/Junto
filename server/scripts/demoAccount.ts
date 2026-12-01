@@ -182,10 +182,10 @@ async function main() {
   await call('lea_rochat', 'POST', `/circle-chat/messages/${tomMsg.id}/reactions`, { emoji: '👍' });
   await post('lea_rochat', amis.id, 'Jeudi c’est parfait 🙌');
   await post('pierre_dubois', amis.id, '@camille_evly tu viens aussi ?');
-  await post('julie_morel', amis.id, 'Je crée un Plan dès qu’on a choisi le film 😉');
+  await post('julie_morel', amis.id, 'Je crée un événement dès qu’on a choisi le film 😉');
   const cotisation = await post('pierre_dubois', velo.id, '📣 La cotisation 2027 est ouverte : 50 CHF à verser avant fin novembre. Merci à tous !');
   for (const who of ['camille_evly', 'tom_favre'] as Who[]) await call(who, 'POST', `/circle-chat/messages/${cotisation.id}/reactions`, { emoji: '👍' });
-  await post('pierre_dubois', velo.id, 'Nouveau parcours gravel pour dimanche, tous les détails sont dans le Plan 🚴');
+  await post('pierre_dubois', velo.id, 'Nouveau parcours gravel pour dimanche, tous les détails sont dans l’événement 🚴');
 
   console.log('Démo prête : pseudo camille_evly (ou info@evly.ch) — mot de passe : DEMO_PASSWORD');
 }

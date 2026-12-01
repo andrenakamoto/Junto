@@ -311,7 +311,7 @@ router.get('/reports', async (_req, res) => {
       id: r.id, kind: r.kind, messageId: r.messageId, createdAt: r.createdAt, reason: r.reason,
       content: decryptMessage(r.content),
       reporter: r.reporter.pseudo, author: r.author,
-      where: plan ? `Plan « ${plan.title} » (${plan.circle.name})` : poll ? `Sondage « ${poll.question} » (${poll.circle.name})` : circleMsg ? `Discussion du Cercle « ${circleMsg.circle.name} »` : r.kind === 'circle' ? 'Message déjà effacé (7 jours)' : 'Plan ou sondage supprimé',
+      where: plan ? `Événement « ${plan.title} » (${plan.circle.name})` : poll ? `Sondage « ${poll.question} » (${poll.circle.name})` : circleMsg ? `Discussion du Cercle « ${circleMsg.circle.name} »` : r.kind === 'circle' ? 'Message déjà effacé (7 jours)' : 'Événement ou sondage supprimé',
     };
   }));
 });

@@ -39,7 +39,7 @@ export function parseEnabledFeatures(v: unknown): string[] | undefined {
   return [...new Set(v.filter((f): f is string => typeof f === 'string' && (OPTIONAL_FEATURES as readonly string[]).includes(f)))];
 }
 
-export const FEATURE_DISABLED_ERROR = 'Cette fonction est désactivée pour ce Plan';
+export const FEATURE_DISABLED_ERROR = 'Cette fonction est désactivée pour cet événement';
 
 // Vérification côté serveur (le client masque déjà la fonction, mais on ne s'y fie pas)
 export async function isFeatureDisabled(planId: string, feature: PlanFeature): Promise<boolean> {
@@ -98,7 +98,7 @@ export function parseChatMode(v: unknown): string | undefined {
   return typeof v === 'string' && (CHAT_MODES as readonly string[]).includes(v) ? v : undefined;
 }
 
-export const PLAN_CREATION_RESERVED_ERROR = 'Dans ce Cercle, seuls le créateur et les organisateurs peuvent créer des Plans';
+export const PLAN_CREATION_RESERVED_ERROR = 'Dans ce Cercle, seuls le créateur et les organisateurs peuvent créer des événements';
 export const POLL_CREATION_RESERVED_ERROR = 'Dans ce Cercle, seuls le créateur et les organisateurs peuvent lancer des sondages de dates';
 
 // Outils du menu du Cercle (2026-11-14) : un Plan qui active « Fournisseurs » ou « Matériel » les affiche aussi dans son Cercle

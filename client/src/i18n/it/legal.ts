@@ -17,7 +17,7 @@ const legal: Dict['legal'] = {
   unsub: {
     title: 'Annullamento dell’iscrizione',
     loading: 'Caricamento…',
-    digest: 'Non riceverai più il riepilogo settimanale dei tuoi Plan per email.',
+    digest: 'Non riceverai più il riepilogo settimanale dei tuoi eventi per email.',
     cockpit: 'Non riceverai più il riepilogo del lunedì del cockpit di «{{org}}».',
     button: 'Annulla l’iscrizione',
     done: 'Fatto: la tua iscrizione è annullata.',

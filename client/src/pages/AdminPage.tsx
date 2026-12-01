@@ -270,7 +270,7 @@ export function AdminPage() {
           <StatCard icon={UserCheck} label="Utilisateurs approuvés" value={stats.approved} highlight />
           <StatCard icon={UserPlus} label="Inscriptions (7j)" value={stats.newUsersLast7Days ?? 0} />
           <StatCard icon={CircleDot} label="Cercles créés" value={stats.totalCircles} />
-          <StatCard icon={Calendar} label="Plans actifs" value={stats.activePlans} />
+          <StatCard icon={Calendar} label="Événements actifs" value={stats.activePlans} />
           <StatCard icon={MessageSquare} label="Messages (7j)" value={stats.messagesLast7Days} />
           <StatCard icon={Activity} label="Membres actifs (7j)" value={stats.activeUsersLast7Days} />
           <StatCard icon={Images} label="Albums actifs" value={stats.albums?.active ?? 0} />
@@ -279,8 +279,8 @@ export function AdminPage() {
         <p className="-mt-6 mb-8 text-xs text-slate-500">
           Utilisateurs approuvés : comptes qui peuvent utiliser EvLY (sans les administrateurs ni les réponses sans compte).
           Membres actifs : personnes qui ont utilisé EvLY ces 7 derniers jours. Messages : envoyés ces 7 derniers
-          jours dans les chats des Plans et des sondages, même si le Plan a été supprimé depuis. Comptés depuis
-          le 29 septembre 2026. Personnes sans compte en cours (réponses à un Plan ou sorties organisées
+          jours dans les chats des événements et des sondages, même si l’événement a été supprimé depuis. Comptés depuis
+          le 29 septembre 2026. Personnes sans compte en cours (réponses à un événement ou sorties organisées
           sans s'inscrire) : <strong>{stats.lightGuests ?? 0}</strong>. Albums actifs : albums souvenirs encore ouverts (effacés 7 jours
           après la soirée) ; la taille indiquée est celle des photos (place exacte sur le disque, miniatures comprises : Stockage).
         </p>
@@ -467,7 +467,7 @@ export function AdminPage() {
                     )}
                     {u.status === 'approved' && (
                       <button onClick={() => toggleDiscover(u)}
-                        title={u.canPublishDiscover ? 'Retirer l’autorisation : ses annonces publiées depuis ses Plans disparaissent de Découvrir' : 'Autoriser ce compte à publier ses Plans (en Mode annonce) dans Découvrir'}
+                        title={u.canPublishDiscover ? 'Retirer l’autorisation : ses annonces publiées depuis ses événements disparaissent de Découvrir' : 'Autoriser ce compte à publier ses événements (en Mode annonce) dans Découvrir'}
                         className={`${btn} border ${u.canPublishDiscover ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`}>
                         <Compass size={13} />{u.canPublishDiscover ? 'Publie dans Découvrir ✓' : 'Autoriser Découvrir'}
                       </button>

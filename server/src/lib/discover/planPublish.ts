@@ -34,9 +34,9 @@ export function publishBlocker(plan: PublishablePlan): PublishBlocker | null {
   return null;
 }
 const BLOCKER_ERRORS: Record<PublishBlocker, string> = {
-  annonce: 'Active d’abord le Mode annonce du Plan (Modifier › Fonctions)',
-  date: 'Le Plan doit avoir une date de début',
-  ended: 'Ce Plan est terminé',
+  annonce: 'Active d’abord le Mode annonce de l’événement (Modifier › Fonctions)',
+  date: 'L’événement doit avoir une date de début',
+  ended: 'Cet événement est terminé',
 };
 
 function fields(plan: { title: string; location: string | null; eventDate: Date | null; endDate: Date }) {
@@ -51,7 +51,7 @@ export async function publishPlan(planId: string, region: unknown, category: unk
   if (!isRegion(region)) return { error: 'Région invalide' };
   if (!isCategory(category)) return { error: 'Catégorie invalide' };
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
-  if (!plan) return { error: 'Plan introuvable' };
+  if (!plan) return { error: 'Événement introuvable' };
   const blocker = publishBlocker(plan);
   if (blocker) return { error: BLOCKER_ERRORS[blocker] };
   const source = await prisma.discoverSource.findUnique({ where: { key: PLAN_SOURCE_KEY }, select: { id: true } });

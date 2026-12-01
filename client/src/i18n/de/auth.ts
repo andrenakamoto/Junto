@@ -1,7 +1,7 @@
 import type { Dict } from '../fr';
 
 const auth: Dict['auth'] = {
-  // Démo : choix d'un exemple par type de Plan (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
+  // Démo : choix d'un exemple par type des Event (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
   demoChooser: {
     title: 'Was möchtest du entdecken?',
     sub: 'Wähle ein Beispiel: Du landest direkt darin, ohne Konto und ohne etwas zu installieren.',
@@ -109,19 +109,19 @@ const auth: Dict['auth'] = {
     invited: 'Du bist eingeladen!',
     incomplete: 'Dieser Einladungslink ist unvollständig.',
     invalid: 'Dieser Einladungslink ist nicht mehr gültig',
-    removeConfirm: 'Deine Antwort zurückziehen? Dein Vorname wird aus diesem Plan gelöscht.',
+    removeConfirm: 'Deine Antwort zurückziehen? Dein Vorname wird aus diesem Event gelöscht.',
     goToEvly: 'Zu EvLY',
     yourAnswer: 'Deine Antwort',
     yourAnswerName: 'Deine Antwort, {{name}}',
     whoComes: 'Wer kommt',
     you: ' (du)',
     maybeTag: ' · vielleicht',
-    full: 'Dieser Plan ist voll.',
+    full: 'Dieses Event ist voll.',
     yourFirstName: 'Dein Vorname',
     firstNamePlaceholder: 'Damit die anderen wissen, wer kommt',
-    noAccount: 'Kein Konto nötig: Nur dein Vorname wird gespeichert und am Ende des Plans gelöscht. Mit deiner Antwort akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy>.',
+    noAccount: 'Kein Konto nötig: Nur dein Vorname wird gespeichert und am Ende des Events gelöscht. Mit deiner Antwort akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy>.',
     enjoyFully: 'Lust, alles mitzubekommen?',
-    chat: 'Der Chat des Plans',
+    chat: 'Der Chat des Events',
     rides: 'Die Fahrgemeinschaft',
     photos: 'Die Fotos',
     reminders: 'Die Erinnerungen',
@@ -135,9 +135,9 @@ const auth: Dict['auth'] = {
     participants_one: '{{count}} Teilnehmer/in',
     participants_other: '{{count}} Teilnehmende',
     maybeCount: ' · {{count}} vielleicht',
-    onlyThisPlan: 'Du trittst <b>nur diesem Plan</b> bei: seinem Chat, seinen Infos, den Fahrten und den Fotos. Einem Plan beizutreten heisst, Ja zu sagen zu dem, was dort vorgeschlagen wird.',
-    openPlan: 'Plan öffnen',
-    joinPlan: 'Diesem Plan beitreten',
+    onlyThisPlan: 'Du trittst <b>nur diesem Event</b> bei: seinem Chat, seinen Infos, den Fahrten und den Fotos. Einem Event beizutreten heisst, Ja zu sagen zu dem, was dort vorgeschlagen wird.',
+    openPlan: 'Event öffnen',
+    joinPlan: 'Diesem Event beitreten',
     ignore: 'Ignorieren',
   },
   organize: {
@@ -152,7 +152,7 @@ const auth: Dict['auth'] = {
     copied: 'Kopiert!',
     copy: 'Link kopieren',
     share: 'Teilen',
-    openPlan: 'Plan öffnen',
+    openPlan: 'Event öffnen',
     another: 'Einen weiteren Ausflug organisieren',
     what: 'Was?',
     whatPlaceholder: 'Raclette bei mir, Skitag, Apéro…',

@@ -10,7 +10,7 @@ const noel: Dict['noel'] = {
   demo: 'Vedi un esempio',
   stepsTitle: 'Come funziona',
   steps: {
-    s1: { title: 'Crea il Plan', text: 'La data dello scambio, il budget, ed è pronto.' },
+    s1: { title: 'Crea l’evento', text: 'La data dello scambio, il budget, ed è pronto.' },
     s2: { title: 'Invita con un link', text: 'Mandalo su WhatsApp a colleghi, famiglia o amici.' },
     s3: { title: 'Lancia l’estrazione', text: 'Ognuno scopre in segreto chi deve viziare. Nessuno estrae sé stesso.' },
   },

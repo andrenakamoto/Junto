@@ -300,7 +300,7 @@ function demoPerson(userId: string) {
 
 function plan(id: string) {
   const p = fixtures![`GET /plans/${id}`];
-  if (!p) throw new DemoError(404, 'Plan introuvable');
+  if (!p) throw new DemoError(404, 'Événement introuvable');
   return p;
 }
 
@@ -474,7 +474,7 @@ function createPlan(circleId: string, body: any) {
   const id = newId('plan');
   const member = { userId: me.id, planId: id, rsvp: 'in', joinedAt: now(), seen: {}, user: { ...meRef(), firstName: me.firstName }, isGuest: false };
   const base = {
-    id, title: String(body.title ?? '').trim() || 'Nouveau Plan', description: String(body.description ?? ''),
+    id, title: String(body.title ?? '').trim() || 'Nouvel événement', description: String(body.description ?? ''),
     eventDate: body.eventDate ?? null, endDate: body.endDate ?? new Date(Date.now() + 2 * 864e5).toISOString(),
     location: body.location || null, archived: false, createdAt: now(), reminderSentAt: null,
     maxParticipants: body.maxParticipants ? Number(body.maxParticipants) : null,

@@ -2,10 +2,10 @@
 // français → [allemand, italien, anglais]. {0}, {1}… = parties variables (elles-mêmes traduites si connues).
 export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   // Participants et activité d'un Plan (lib/planNotifications.ts)
-  '@{0} a rejoint le Plan': ['@{0} ist dem Plan beigetreten', '@{0} si è unito/a al Plan', '@{0} joined the Plan'],
+  '@{0} a rejoint l’événement': ['@{0} ist dem Event beigetreten', '@{0} si è unito/a all’evento', '@{0} joined the event'],
   '@{0} ne vient plus': ['@{0} kommt nicht mehr', '@{0} non viene più', '@{0} is no longer coming'],
-  '@{0} revient dans le Plan': ['@{0} ist wieder im Plan dabei', '@{0} torna nel Plan', '@{0} is back in the Plan'],
-  '{0} a modifié les infos du Plan': ['{0} hat die Infos des Plans geändert', '{0} ha modificato le info del Plan', '{0} edited the Plan’s info'],
+  '@{0} revient dans l’événement': ['@{0} ist wieder im Event dabei', '@{0} torna nell’evento', '@{0} is back in the event'],
+  '{0} a modifié les infos de l’événement': ['{0} hat die Infos des Events geändert', '{0} ha modificato le info dell’evento', '{0} edited the event’s info'],
   '{0} a mis à jour les informations importantes': ['{0} hat die wichtigen Infos aktualisiert', '{0} ha aggiornato le informazioni importanti', '{0} updated the important information'],
   '{0} a ajouté un élément à « Qui apporte quoi »': ['{0} hat etwas zu «Wer bringt was?» hinzugefügt', '{0} ha aggiunto un elemento a «Chi porta cosa?»', '{0} added an item to “Who brings what?”'],
   '{0} a mis à jour « Qui apporte quoi »': ['{0} hat «Wer bringt was?» aktualisiert', '{0} ha aggiornato «Chi porta cosa?»', '{0} updated “Who brings what?”'],
@@ -26,12 +26,12 @@ export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   '{0} a ajouté un poste au planning': ['{0} hat einen Einsatz zum Einsatzplan hinzugefügt', '{0} ha aggiunto un turno', '{0} added a shift to the schedule'],
   // Personne retirée d'un Plan (routes/plans.ts, DELETE /:id/members/:userId)
   '⏰ @{0} attend ta réponse': ['⏰ @{0} wartet auf deine Antwort', '⏰ @{0} aspetta la tua risposta', '⏰ @{0} is waiting for your answer'],
-  'Tu ne fais plus partie de ce Plan': ['Du nimmst nicht mehr an diesem Plan teil', 'Non fai più parte di questo Plan', 'You’re no longer part of this Plan'],
+  'Tu ne fais plus partie de cet événement': ['Du nimmst nicht mehr an diesem Event teil', 'Non fai più parte di questo evento', 'You’re no longer part of this event'],
   // Plan annulé (lib/planCancel.ts)
-  '🚫 Annulé cette fois-ci : le Plan suivant est déjà prévu': ['🚫 Diesmal abgesagt: Der nächste Plan ist schon geplant', '🚫 Annullato questa volta: il Plan successivo è già previsto', '🚫 Cancelled this time: the next Plan is already scheduled'],
-  '🚫 Plan annulé : le Cercle a été supprimé': ['🚫 Plan abgesagt: Der Kreis wurde gelöscht', '🚫 Plan annullato: il Cerchio è stato eliminato', '🚫 Plan cancelled: the Circle was deleted'],
-  '🚫 Plan annulé par @{0}': ['🚫 Plan von @{0} abgesagt', '🚫 Plan annullato da @{0}', '🚫 Plan cancelled by @{0}'],
-  '🚫 Plan supprimé par le vote des participants': ['🚫 Plan durch Abstimmung der Teilnehmenden gelöscht', '🚫 Plan eliminato con il voto dei partecipanti', '🚫 Plan deleted by the participants’ vote'],
+  '🚫 Annulé cette fois-ci : l’événement suivant est déjà prévu': ['🚫 Diesmal abgesagt: Das nächste Event ist schon geplant', '🚫 Annullato questa volta: l’evento successivo è già previsto', '🚫 Cancelled this time: the next event is already scheduled'],
+  '🚫 événement annulé : le Cercle a été supprimé': ['🚫 Event abgesagt: Der Kreis wurde gelöscht', '🚫 evento annullato: il Cerchio è stato eliminato', '🚫 event cancelled: the Circle was deleted'],
+  '🚫 événement annulé par @{0}': ['🚫 Event von @{0} abgesagt', '🚫 evento annullato da @{0}', '🚫 event cancelled by @{0}'],
+  '🚫 événement supprimé par le vote des participants': ['🚫 Event durch Abstimmung der Teilnehmenden gelöscht', '🚫 evento eliminato con il voto dei partecipanti', '🚫 event deleted by the participants’ vote'],
   // Covoiturage
   '@{0} ne vient plus : son trajet est annulé': ['@{0} kommt nicht mehr: Die Fahrt ist abgesagt', '@{0} non viene più: il suo passaggio è annullato', '@{0} is no longer coming: their ride is cancelled'],
   '@{0} ne vient plus : une place se libère': ['@{0} kommt nicht mehr: Ein Platz wird frei', '@{0} non viene più: si libera un posto', '@{0} is no longer coming: a seat is free'],
@@ -127,8 +127,8 @@ export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   '❤️ Il ne manque plus que toi pour le match « {0} »': ['❤️ Beim Match «{0}» fehlst nur noch du', '❤️ Manchi solo tu per il match «{0}»', '❤️ Only you are missing for the match “{0}”'],
   '🎡 {0} La roue a choisi : {1} !': ['🎡 {0} Das Rad hat gewählt: {1}!', '🎡 {0} La ruota ha scelto: {1}!', '🎡 {0} The wheel picked: {1}!'],
   // Assemblée
-  '📣 Convocation : {0} — ordre du jour et documents dans le Plan': ['📣 Einladung: {0} — Traktanden und Dokumente im Plan', '📣 Convocazione: {0} — ordine del giorno e documenti nel Plan', '📣 Notice: {0} — agenda and documents in the Plan'],
-  '📣 Convocation — ordre du jour et documents dans le Plan': ['📣 Einladung — Traktanden und Dokumente im Plan', '📣 Convocazione — ordine del giorno e documenti nel Plan', '📣 Notice — agenda and documents in the Plan'],
+  '📣 Convocation : {0} — ordre du jour et documents dans l’événement': ['📣 Einladung: {0} — Traktanden und Dokumente im Event', '📣 Convocazione: {0} — ordine del giorno e documenti nell’evento', '📣 Notice: {0} — agenda and documents in the event'],
+  '📣 Convocation — ordre du jour et documents dans l’événement': ['📣 Einladung — Traktanden und Dokumente im Event', '📣 Convocazione — ordine del giorno e documenti nell’evento', '📣 Notice — agenda and documents in the event'],
   '🤝 {0} te donne sa procuration : tu voteras aussi pour cette personne': ['🤝 {0} gibt dir die Vollmacht: Du stimmst auch für diese Person ab', '🤝 {0} ti dà la sua delega: voterai anche per questa persona', '🤝 {0} gives you their proxy: you’ll vote for them too'],
   '⚠️ Une procuration a été refusée par l’organisateur': ['⚠️ Eine Vollmacht wurde vom Organisator abgelehnt', '⚠️ Una delega è stata rifiutata dall’organizzatore', '⚠️ A proxy was refused by the organiser'],
   '🔔 L’assemblée est ouverte : pointe ta présence': ['🔔 Die Versammlung ist eröffnet: Trag dich als anwesend ein', '🔔 L’assemblea è aperta: registra la tua presenza', '🔔 The assembly is open: check in'],
@@ -156,7 +156,7 @@ export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   '🧠 Le quiz commence : viens jouer !': ['🧠 Das Quiz beginnt: Spiel mit!', '🧠 Il quiz inizia: vieni a giocare!', '🧠 The quiz is starting: come and play!'],
   '🏆 {0} remporte le quiz ! Découvre le classement': ['🏆 {0} gewinnt das Quiz! Entdecke die Rangliste', '🏆 {0} vince il quiz! Scopri la classifica', '🏆 {0} wins the quiz! See the leaderboard'],
   // Plan terminé (lib/planLifecycle.ts)
-  'Ce Plan sera supprimé dans 4 heures : pense à récupérer les photos et les documents.': ['Dieser Plan wird in 4 Stunden gelöscht: Denk daran, die Fotos und Dokumente zu sichern.', 'Questo Plan sarà eliminato tra 4 ore: ricordati di recuperare foto e documenti.', 'This Plan will be deleted in 4 hours: remember to save the photos and documents.'],
+  'Cet événement sera supprimé dans 4 heures : pense à récupérer les photos et les documents.': ['Dieses Event wird in 4 Stunden gelöscht: Denk daran, die Fotos und Dokumente zu sichern.', 'Questo evento sarà eliminato tra 4 ore: ricordati di recuperare foto e documenti.', 'This event will be deleted in 4 hours: remember to save the photos and documents.'],
   // Tâches (routes/tasks.ts, lib/tasks.ts)
   '@{0} t’a confié la tâche « {1} »': ['@{0} hat dir die Aufgabe «{1}» übertragen', '@{0} ti ha affidato il compito «{1}»', '@{0} gave you the task “{1}”'],
   '✅ @{0} a terminé la tâche « {1} »': ['✅ @{0} hat die Aufgabe «{1}» erledigt', '✅ @{0} ha completato il compito «{1}»', '✅ @{0} finished the task “{1}”'],

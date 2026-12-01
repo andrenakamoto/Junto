@@ -6,8 +6,8 @@ import { visitDay } from './pageVisits';
 export const PLAN_KINDS = ['surprise', 'pere_noel', 'assemblee', 'organisation', 'annonce', 'cours', 'jeux', 'voyage', 'mystere'] as const;
 export type PlanKind = typeof PLAN_KINDS[number];
 export const PLAN_KIND_LABELS: Record<PlanKind | 'standard', string> = {
-  standard: 'Plan standard', surprise: 'Surprise', pere_noel: 'Père Noël secret', assemblee: 'Assemblée générale',
-  organisation: 'Organisation à plusieurs', annonce: 'Annonce d’un événement', cours: 'Cours ou entraînement', jeux: 'Soirée jeux', voyage: 'Week-end ou voyage', mystere: 'Plan mystère',
+  standard: 'Événement standard', surprise: 'Surprise', pere_noel: 'Père Noël secret', assemblee: 'Assemblée générale',
+  organisation: 'Organisation à plusieurs', annonce: 'Annonce d’un événement', cours: 'Cours ou entraînement', jeux: 'Soirée jeux', voyage: 'Week-end ou voyage', mystere: 'Événement mystère',
 };
 
 export function parsePlanKind(v: unknown): PlanKind | null {

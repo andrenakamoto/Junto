@@ -20,7 +20,7 @@ const PLAN_SELECT = { id: true, title: true, circleId: true, creatorId: true, en
 
 async function writablePlan(req: AuthRequest, res: any, planId: string) {
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: PLAN_SELECT });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!programEnabled(plan)) { res.status(403).json({ error: PROGRAM_DISABLED_ERROR }); return null; }
   return plan;
 }
@@ -34,13 +34,13 @@ async function writableItem(req: AuthRequest, res: any) {
 
 async function checkPeople(planId: string, input: ProgramInput) {
   const people = new Set((await assignablePeople(planId)).map(p => p.id));
-  return input.assigneeIds.every(id => people.has(id)) ? null : 'Responsable introuvable dans ce Plan';
+  return input.assigneeIds.every(id => people.has(id)) ? null : 'Responsable introuvable dans cet événement';
 }
 
 // GET /:id/program — moments dans l'ordre, avec leurs heures calculées
 router.get('/:id/program', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { eventDate: true } });
   const [items, people] = await Promise.all([orderedItems(req.params.id), assignablePeople(req.params.id)]);
   res.json({
@@ -56,9 +56,9 @@ router.get('/:id/program', async (req: AuthRequest, res) => {
 
 // GET /:id/program/pdf — feuille de route (tous ceux qui voient le Plan)
 router.get('/:id/program/pdf', async (req: AuthRequest, res) => {
-  if (!(await getPlanAccess(req.userId!, req.params.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!(await getPlanAccess(req.userId!, req.params.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const pdf = await buildProgramPdf(req.params.id, requestLocale(req));
-  if (!pdf) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!pdf) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(pdf.filename)}`);
   res.send(pdf.buffer);

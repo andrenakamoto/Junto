@@ -1,7 +1,7 @@
 import type { Dict } from '../fr';
 
 const auth: Dict['auth'] = {
-  // Démo : choix d'un exemple par type de Plan (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
+  // Démo : choix d'un exemple par type de event (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
   demoChooser: {
     title: 'What would you like to discover?',
     sub: 'Pick an example: you go straight to it, no account and nothing to install.',
@@ -109,19 +109,19 @@ const auth: Dict['auth'] = {
     invited: 'You’re invited!',
     incomplete: 'This invitation link is incomplete.',
     invalid: 'This invitation link is no longer valid',
-    removeConfirm: 'Withdraw your reply? Your first name will be removed from this Plan.',
+    removeConfirm: 'Withdraw your reply? Your first name will be removed from this event.',
     goToEvly: 'Go to EvLY',
     yourAnswer: 'Your reply',
     yourAnswerName: 'Your reply, {{name}}',
     whoComes: 'Who’s coming',
     you: ' (you)',
     maybeTag: ' · maybe',
-    full: 'This Plan is full.',
+    full: 'This event is full.',
     yourFirstName: 'Your first name',
     firstNamePlaceholder: 'So the others know who’s coming',
-    noAccount: 'No account needed: only your first name is stored, and it’s erased at the end of the Plan. By replying, you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.',
+    noAccount: 'No account needed: only your first name is stored, and it’s erased at the end of the event. By replying, you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.',
     enjoyFully: 'Want to get the most out of it?',
-    chat: 'The Plan’s chat',
+    chat: 'The event’s chat',
     rides: 'Car sharing',
     photos: 'The photos',
     reminders: 'Reminders',
@@ -135,9 +135,9 @@ const auth: Dict['auth'] = {
     participants_one: '{{count}} participant',
     participants_other: '{{count}} participants',
     maybeCount: ' · {{count}} maybe',
-    onlyThisPlan: 'You’ll join <b>only this Plan</b>: its chat, its info, the rides and the photos. Joining a Plan means saying yes to what’s on offer.',
-    openPlan: 'Open the Plan',
-    joinPlan: 'Join this Plan',
+    onlyThisPlan: 'You’ll join <b>only this event</b>: its chat, its info, the rides and the photos. Joining an event means saying yes to what’s on offer.',
+    openPlan: 'Open the event',
+    joinPlan: 'Join this event',
     ignore: 'Ignore',
   },
   organize: {
@@ -152,7 +152,7 @@ const auth: Dict['auth'] = {
     copied: 'Copied!',
     copy: 'Copy the link',
     share: 'Share',
-    openPlan: 'Open the Plan',
+    openPlan: 'Open the event',
     another: 'Organise another outing',
     what: 'What?',
     whatPlaceholder: 'Raclette at mine, ski day, drinks…',

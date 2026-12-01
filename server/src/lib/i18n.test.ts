@@ -14,8 +14,8 @@ describe('langue', () => {
 
 describe('messages d’erreur', () => {
   it('traduit un message exact', () => {
-    expect(translateMessage('Plan introuvable', 'de')).toBe('Plan nicht gefunden');
-    expect(translateMessage('Plan introuvable', 'fr')).toBe('Plan introuvable');
+    expect(translateMessage('Événement introuvable', 'de')).toBe('Event nicht gefunden');
+    expect(translateMessage('Événement introuvable', 'fr')).toBe('Événement introuvable');
   });
   it('garde les parties variables', () => {
     expect(translateMessage('Informations importantes : 500 caractères maximum', 'en')).toBe('Important information: 500 characters at most');
@@ -36,7 +36,7 @@ describe('messages d’erreur', () => {
 
 describe('notifications', () => {
   it('traduit un aperçu et ses morceaux imbriqués', () => {
-    expect(translateMessage('@lea a rejoint le Plan', 'de')).toBe('@lea ist dem Plan beigetreten');
+    expect(translateMessage('@lea a rejoint l’événement', 'de')).toBe('@lea ist dem Event beigetreten');
     expect(translateMessage('🏆 Le tournoi commence (championnat) : découvre les matchs', 'en')).toBe('🏆 The tournament is starting (league): see the matches');
     expect(translateMessage('🗳️ Cotisation : Adopté — 5 oui, 1 non, 2 abstentions', 'it')).toBe('🗳️ Cotisation: Approvato — 5 sì, 1 no, 2 astensioni');
     expect(translateMessage('🎁 Tu participes à la cagnotte pour Léa ?', 'de')).toBe('🎁 Machst du bei der Geschenkkasse für Léa mit?');

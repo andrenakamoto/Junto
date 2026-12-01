@@ -14,7 +14,7 @@ export const PROGRAM_TEXT_MAX = 1000;
 export const PROGRAM_PLACE_MAX = 100;
 export const PROGRAM_MAX_ITEMS = 100;
 export const DURATION_MAX = 24 * 60;
-export const PROGRAM_DISABLED_ERROR = 'Le déroulé n’est pas activé pour ce Plan';
+export const PROGRAM_DISABLED_ERROR = 'Le déroulé n’est pas activé pour cet événement';
 export const PROGRAM_REMINDER_MS = 10 * 60 * 1000;
 
 export function programEnabled(plan: { enabledFeatures: string[] }): boolean {

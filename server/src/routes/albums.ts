@@ -188,10 +188,10 @@ router.use(requireAuth as any);
 
 const shapeOwn = (a: Album | { id: string; token: string; expiresAt: Date; title: string }, count: number) => ({ id: a.id, token: a.token, expiresAt: a.expiresAt, title: a.title, photoCount: count });
 
-// GET /api/albums/plan/:planId — l'album du Plan (carte de l'onglet Infos)
+// GET /api/albums/plan/:planId — l'album de l’événement (carte de l'onglet Infos)
 router.get('/plan/:planId', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.planId);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = access.plan;
   const manager = plan.creatorId === req.userId || await isCircleManager(req.userId!, plan.circleId);
   const a = await prisma.photoAlbum.findUnique({ where: { planId: plan.id } });
@@ -199,20 +199,20 @@ router.get('/plan/:planId', async (req: AuthRequest, res) => {
   res.json({ album: a ? shapeOwn(a, count) : null, canCreate: manager && !a, canManage: manager });
 });
 
-// POST /api/albums/plan/:planId — ouvrir l'album (créateur du Plan, organisateurs du Cercle)
+// POST /api/albums/plan/:planId — ouvrir l'album (créateur de l’événement, organisateurs du Cercle)
 router.post('/plan/:planId', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.planId);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: access.plan.id }, select: { id: true, title: true, circleId: true, creatorId: true, endDate: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (!(plan.creatorId === req.userId || await isCircleManager(req.userId!, plan.circleId))) { res.status(403).json({ error: 'Réservé au créateur du Plan et aux organisateurs du Cercle' }); return; }
-  if (await prisma.photoAlbum.findUnique({ where: { planId: plan.id }, select: { id: true } })) { res.status(409).json({ error: 'Ce Plan a déjà un album' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (!(plan.creatorId === req.userId || await isCircleManager(req.userId!, plan.circleId))) { res.status(403).json({ error: 'Réservé au créateur de l’événement et aux organisateurs du Cercle' }); return; }
+  if (await prisma.photoAlbum.findUnique({ where: { planId: plan.id }, select: { id: true } })) { res.status(409).json({ error: 'Cet événement a déjà un album' }); return; }
   const audienceIds = await planAudience(plan.id);
   const a = await prisma.photoAlbum.create({
     data: { planId: plan.id, circleId: plan.circleId, title: plan.title, token: newAlbumToken(), createdById: req.userId!, eventEnd: plan.endDate, expiresAt: expiresFor(plan.endDate), audienceIds },
   });
   res.json({ album: shapeOwn(a, 0) });
-  // Les participants sont prévenus (app + push), comme une activité du Plan (rubrique Infos)
+  // Les participants sont prévenus (app + push), comme une activité de l’événement (rubrique Infos)
   const io = req.app.get('io');
   for (const userId of audienceIds) if (userId !== req.userId) {
     notifyUser(io, userId, { type: 'plan_activity', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, tab: 'infos', preview: `📸 @${req.pseudo} a ouvert l’album souvenir : ajoute tes photos`, from: req.pseudo, actorId: req.userId });

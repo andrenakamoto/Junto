@@ -1,6 +1,6 @@
 // Notifications affichées dans l'app (bulle) et dans la cloche
 export default {
-  newPlanTitle: 'Nouveau plan — {{circle}}',
+  newPlanTitle: 'Nouvel événement — {{circle}}',
   newPlanBody: '@{{from}} a créé « {{plan}} »',
   newMessageTitle: 'Nouveau message — {{plan}}',
   messageBody: '@{{from}} : {{preview}}',
@@ -40,8 +40,8 @@ export default {
   suggestionBody: 'Merci pour ton idée ! Touche pour voir le suivi.',
   inviteTitle: 'Invitation — {{circle}}',
   inviteBody: '@{{from}} t’invite à rejoindre le Cercle',
-  cancelledTitle: 'Plan annulé — {{plan}}',
-  goneTitle: 'Plan fermé',
+  cancelledTitle: 'Événement annulé — {{plan}}',
+  goneTitle: 'Événement fermé',
   goneBody: '« {{plan}} » a été supprimé ou n’est plus accessible.',
   highlight: { new: 'Nouveau', newMessages: 'Nouveaux messages' },
   center: {
@@ -68,7 +68,7 @@ export default {
     members_other: '{{count}} membres',
     accept: 'Accepter',
     refuse: 'Refuser',
-    plansNews: 'Nouveautés dans tes Plans',
+    plansNews: 'Nouveautés dans tes événements',
     invitation: 'Invitation',
     newIn: 'Nouveau : {{sections}}',
     requests: 'Demandes pour rejoindre',

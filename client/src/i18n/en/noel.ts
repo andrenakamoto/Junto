@@ -10,7 +10,7 @@ const noel: Dict['noel'] = {
   demo: 'See an example',
   stepsTitle: 'How it works',
   steps: {
-    s1: { title: 'Create the Plan', text: 'The exchange date, the budget, and you’re set.' },
+    s1: { title: 'Create the event', text: 'The exchange date, the budget, and you’re set.' },
     s2: { title: 'Invite with one link', text: 'Send it on WhatsApp to your colleagues, family or friends.' },
     s3: { title: 'Run the draw', text: 'Everyone secretly finds out who they’re buying for. Nobody draws themselves.' },
   },

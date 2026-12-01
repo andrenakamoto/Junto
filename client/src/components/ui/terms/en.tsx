@@ -7,7 +7,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>EvLY (“the Service”) is an event organisation app published from Geneva (“the Publisher”). It lets groups —
         relatives, friends, families, associations, clubs, teams or companies — meet in private groups (“Circles”) and
-        organise around events (“Plans”): participants’ replies, polls and votes, chat, car sharing, sharing files and
+        organise around events (“Events”): participants’ replies, polls and votes, chat, car sharing, sharing files and
         expenses, volunteer schedules, gift pots, games, random draws and holding assemblies.</P>
       <P>These terms apply to any use of the Service, on the evly.ch website and in the iPhone and Android apps, with or
         without an account. Using the Service means accepting these terms.</P>
@@ -25,7 +25,7 @@ const sections: TermsSection[] = [
       <P>To create an account, you provide a <strong>username</strong>, your <strong>first name</strong>, an{' '}
         <strong>email address</strong> — which you confirm through the link you receive — and a password; your last
         name is optional. You can also sign up with a Google account. The information must be accurate: your username
-        and first name are visible to members of the Circles and Plans you join; your last name is only visible to you,
+        and first name are visible to members of the Circles and events you join; your last name is only visible to you,
         except in the minutes of an assembly of your Circle (see “Assemblies and votes”).</P>
       <P>You alone are responsible for keeping your login details confidential and for all actions taken from your
         account. If you suspect unauthorised access, change your password and write to <Mail /> without delay; the
@@ -36,14 +36,14 @@ const sections: TermsSection[] = [
   {
     title: 'Circles, roles and guests',
     body: <>
-      <P>The person who creates a Circle (the “Creator”) sets its rules: admission of new members, creation of Plans and
+      <P>The person who creates a Circle (the “Creator”) sets its rules: admission of new members, creation of events and
         polls, deletion of the Circle. They can appoint <strong>organisers</strong> to share the management of the
         Circle. When the Creator leaves the Circle or deletes their account, the Circle is handed over to another member
         (or deleted if they were the only one).</P>
-      <P>A member can invite an outside person to <strong>a single Plan</strong> through a link: that person sees that
-        Plan, but nothing else of the Circle. A Plan or poll can also be hidden from certain members (“Surprise Plan”).
+      <P>A member can invite an outside person to <strong>a single event</strong> through a link: that person sees that
+        Event, but nothing else of the Circle. An event or poll can also be hidden from certain members (“Surprise event”).
         You are responsible for the people you invite and for sharing invitation links.</P>
-      <P>An invited person can reply to a Plan <strong>without creating an account</strong>, with just their first
+      <P>An invited person can reply to an event <strong>without creating an account</strong>, with just their first
         name; the same applies to someone organising an outing without an account (“Organise an outing”). These people
         accept these terms by using the Service.</P>
     </>,
@@ -53,7 +53,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>When a Circle is used by an organisation, the person who creates it declares that they act with its
         agreement. <strong>The organisation alone is responsible for how it uses the Service</strong> with its members,
-        volunteers, staff or guests: content of its Plans, choice of settings, decisions taken, communications sent, and
+        volunteers, staff or guests: content of its events, choice of settings, decisions taken, communications sent, and
         compliance with its statutes, rules and the law.</P>
       <P>For the data of its members that it processes through the Service (inviting people, drawing up an attendance
         list or minutes, keeping documents), the organisation determines the purposes and is responsible for their
@@ -81,12 +81,12 @@ const sections: TermsSection[] = [
     title: 'Role of the Publisher and user content',
     body: <>
       <P>The Publisher provides a technical tool and <strong>hosts the content published by users</strong> (messages,
-        Plans, photos, files, votes…) without creating, selecting or checking it in advance. It has no general obligation
+        Events, photos, files, votes…) without creating, selecting or checking it in advance. It has no general obligation
         to monitor this content or to look for illegal activity.</P>
       <P>You remain the owner of the content you publish, but you grant the Publisher a non-exclusive, free, worldwide
         licence to host, display and transmit it to the extent necessary for the Service to work. You alone are
         responsible for this content and warrant that you hold the rights needed to share it.</P>
-      <P>The Publisher may, without being obliged to and without notice, remove any content, delete any Plan or Circle,
+      <P>The Publisher may, without being obliged to and without notice, remove any content, delete any event or Circle,
         or restrict any account that it considers contrary to these terms or the law, or at the request of an
         authority.</P>
     </>,
@@ -95,8 +95,8 @@ const sections: TermsSection[] = [
     title: 'Events organised through the Service',
     body: <>
       <P>EvLY is a coordination tool: it makes it easier to organise real meetings and events, but{' '}
-        <strong>the Publisher is not the organiser of, a party to, or a guarantor of any Plan</strong>. It does not check
-        people, places or proposed activities. Joining a Plan means the member accepts its description, at their own
+        <strong>the Publisher is not the organiser of, a party to, or a guarantor of any event</strong>. It does not check
+        people, places or proposed activities. Joining an event means the member accepts its description, at their own
         responsibility.</P>
       <P><strong>Everyone takes part in events at their own risk.</strong> The Publisher accepts no liability for how
         events organised through EvLY unfold, including — without limitation — accidents, injuries, property damage,
@@ -122,7 +122,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Car sharing',
-    body: <P>The car-sharing feature only lets a Plan’s participants get in touch. <strong>The Publisher is not a
+    body: <P>The car-sharing feature only lets an event’s participants get in touch. <strong>The Publisher is not a
       carrier</strong> and plays no part in the journeys: each driver remains solely responsible for their vehicle,
       licence, insurance, compliance with traffic rules and the terms agreed with their passengers, who travel at their
       own risk.</P>,
@@ -178,7 +178,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Data retention and loss',
-    body: <P>EvLY is not an archiving tool. Plans are <strong>deleted automatically and permanently 24 hours after
+    body: <P>EvLY is not an archiving tool. Events are <strong>deleted automatically and permanently 24 hours after
       their end date</strong> (read-only during those 24 hours), along with their chat, photos, files, votes and expenses; date polls are deleted when they expire
       (30 days at most). It is up to you to download in time anything you want to keep (photos, summary, minutes,
       documents). The Publisher does not guarantee data backup and <strong>is not liable for its loss</strong>, whether
@@ -193,8 +193,8 @@ const sections: TermsSection[] = [
         delivery, file storage, notifications) have access to it strictly as needed for their service.</P>
       <P>Details of this processing, your rights and retention periods are set out in the{' '}
         <PrivacyLink>privacy policy</PrivacyLink>, which prevails. You can delete your account and data at any time from
-        the menu (“Delete my account”). The Circles and Plans you created are then handed over to other members, and
-        shared content stays in the Plans until they are deleted. Some data may be kept longer where there is a legal
+        the menu (“Delete my account”). The Circles and events you created are then handed over to other members, and
+        shared content stays in the events until they are deleted. Some data may be kept longer where there is a legal
         obligation or a legitimate interest (e.g. fraud prevention).</P>
     </>,
   },
@@ -256,7 +256,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Suspension and termination',
-    body: <P>The Publisher may suspend or delete an account, Circle or Plan, at its sole discretion and without notice,
+    body: <P>The Publisher may suspend or delete an account, Circle or event, at its sole discretion and without notice,
       in the event of a breach of these terms, behaviour harmful to the Service or its members, or for any other
       legitimate reason. You can stop using the Service and delete your account at any time.</P>,
   },

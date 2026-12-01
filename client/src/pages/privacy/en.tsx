@@ -2,7 +2,7 @@ import { ProcessorTable, Section, type Processor, type PrivacyText } from './par
 
 // Privacy policy in English (translation; the French version prevails)
 const processors: Processor[] = [
-  { name: 'Infomaniak', role: "hosting of the server, the database (accounts, messages, Plans), the evly.ch website, photos, voice messages and files; sending emails; backups (Swiss Backup)", where: "Switzerland", safeguard: "no transfer abroad" },
+  { name: 'Infomaniak', role: "hosting of the server, the database (accounts, messages, events), the evly.ch website, photos, voice messages and files; sending emails; backups (Swiss Backup)", where: "Switzerland", safeguard: "no transfer abroad" },
   { name: 'Opentransportdata.swiss (OJP)', role: "public transport timetables (Rides section): only the chosen stops or addresses (coordinates) and the requested time are sent, from our server, without your identity", where: "Switzerland (official public transport platform, SBB on behalf of the FOT)", safeguard: "no personal data transmitted" },
   { name: 'OpenAgenda', role: "public agendas under an open licence (Discover section, for example the City of Geneva’s agenda): our server reads the events without sending anything about you", where: "France", safeguard: "no personal data transmitted" },
   { name: 'DATAtourisme', role: "festivals and events in nearby France (Ain, Haute-Savoie), under the Licence Ouverte (Discover section): our server reads the events without sending anything about you", where: "France", safeguard: "no personal data transmitted" },
@@ -34,7 +34,7 @@ const en: PrivacyText = {
           and, during a change of address, the new address awaiting confirmation (24 hours at most).</li>
         <li><strong>Replying to an invitation without an account</strong>: your first name and your reply (coming /
           maybe / not coming), plus an identifier kept in your browser to find your reply again. Erased at the end of the
-          Plan, or immediately with “Withdraw my reply”. If you later create an account or log in, your reply is linked
+          Event, or immediately with “Withdraw my reply”. If you later create an account or log in, your reply is linked
           to it.</li>
         <li><strong>Outing organised without an account</strong> (“Organise an outing”): your first name, your outing
           (title, date, place) and an identifier kept in your browser to follow the replies. Erased with the outing, the
@@ -53,9 +53,9 @@ const en: PrivacyText = {
           removed photo is deleted; your profile photo is also deleted with your account, a Circle's photo with the Circle. If
           someone reports a photo, the EvLY administrator sees it with the reason given, if any, and can remove it.</li>
         <li><strong>Circle discussions</strong> (if the Circle has turned them on): your messages, photos and reactions, visible to the
-          Circle's members. They are encrypted in the database like Plan messages and <strong>automatically deleted after 7 days</strong>,
+          Circle's members. They are encrypted in the database like event messages and <strong>automatically deleted after 7 days</strong>,
           photos included. In an <strong>Organisation</strong>’s Circles, messages are kept for <strong>3 months</strong> and photos for <strong>1 month</strong>.</li>
-        <li><strong>Organisations</strong> (associations with several levels): the Circles you belong to in the Organisation and your role in each. The Organisation’s administrators and leadership see members and their roles, and someone in the leadership can join any Circle; they then appear among its members and can read its Discussion. Your role determines what you can do and what you receive. The leadership and administration also have a <strong>cockpit</strong>: the Plans they can already see, join requests and <strong>figures per team</strong> (members, answers, activity), with no individual tracking; they can receive a summary of it by email every Monday. This information is deleted when you leave the Circle, or with your account. Admin appointments and removals, as well as departures and removals from the Organisation, are recorded in a <strong>history</strong> visible to the admins (who, when), kept as long as the Organisation exists.</li>
+        <li><strong>Organisations</strong> (associations with several levels): the Circles you belong to in the Organisation and your role in each. The Organisation’s administrators and leadership see members and their roles, and someone in the leadership can join any Circle; they then appear among its members and can read its Discussion. Your role determines what you can do and what you receive. The leadership and administration also have a <strong>cockpit</strong>: the events they can already see, join requests and <strong>figures per team</strong> (members, answers, activity), with no individual tracking; they can receive a summary of it by email every Monday. This information is deleted when you leave the Circle, or with your account. Admin appointments and removals, as well as departures and removals from the Organisation, are recorded in a <strong>history</strong> visible to the admins (who, when), kept as long as the Organisation exists.</li>
         <li><strong>“I’m free”</strong> (if the Circle has turned it on): the time you choose (now or tonight), the activity tags and the
           optional short note, visible to members of the Circles where you say you’re free. No location is stored. This information is
           <strong>automatically deleted</strong> at the end of the chosen time (3 hours, or 4 am for “tonight”).</li>
@@ -64,26 +64,26 @@ const en: PrivacyText = {
           them without sending anything about you. If you <strong>report a mistake</strong>, your message is emailed to the EvLY
           administrator. If you ask to be notified about <strong>“Post a public event”</strong>, your name, email and optional details
           (venue, town, message) are kept to contact you when it opens, then deleted at the latest two years later, or with your account.</li>
-        <li><strong>What you publish</strong>: messages and reactions, replies to Plans (yes / maybe / no), votes, Plan
+        <li><strong>What you publish</strong>: messages and reactions, replies to events (yes / maybe / no), votes, event
           information, photos, voice messages and files, car-sharing rides, participation in games (Secret Santa,
           Killer, trap word, teams and scores, quiz answers and points) and in a gift pot (amount, payment reported), expenses and
           repayments.</li>
-        <li><strong>Assemblies</strong> (a feature to turn on in a Plan): your attendance (in person or remote), the proxy
+        <li><strong>Assemblies</strong> (a feature to turn on in an event): your attendance (in person or remote), the proxy
           you give or receive, and your votes. With a <strong>secret ballot</strong>, EvLY records separately that you
           voted and the ballot itself, with no link between them: nobody, neither the organiser nor the EvLY
           administrator, can find out how you voted. With a show of hands, your vote appears in the results and the
           minutes. The <strong>minutes</strong> (PDF) show the <strong>first and last names</strong> of those present,
           people represented and candidates; they are downloaded by the organiser or the secretary and emailed to the
-          Plan’s creator when the assembly closes.</li>
-        <li><strong>Equipment</strong> (a Circle’s or an Organisation’s inventory, a feature turned on in a Plan): the items and where they are stored; for each booking, who took the equipment and when, and its condition on return (with a note). Kept with the inventory, even after the Plan ends, to know who still has it; your name is removed if you delete your account.</li>
-        <li><strong>Suppliers</strong> (a feature turned on in a Plan): the contact details of suppliers added by the team (name, contact person, phone, email, website, address, notes) are kept in the Circle's supplier book for as long as the Circle exists, or until an organiser deletes them from the book. What belongs to a single Plan (status, amounts, notes, encrypted comments, documents such as quotes and contracts) is deleted with the Plan; only a history line (event name, date, final status and total) stays in the book. Amounts and documents are only visible to the organisers, unless an organiser chooses to show them to all of the Plan’s participants.</li>
+          Event’s creator when the assembly closes.</li>
+        <li><strong>Equipment</strong> (a Circle’s or an Organisation’s inventory, a feature turned on in an event): the items and where they are stored; for each booking, who took the equipment and when, and its condition on return (with a note). Kept with the inventory, even after the event ends, to know who still has it; your name is removed if you delete your account.</li>
+        <li><strong>Suppliers</strong> (a feature turned on in an event): the contact details of suppliers added by the team (name, contact person, phone, email, website, address, notes) are kept in the Circle's supplier book for as long as the Circle exists, or until an organiser deletes them from the book. What belongs to a single event (status, amounts, notes, encrypted comments, documents such as quotes and contracts) is deleted with the event; only a history line (event name, date, final status and total) stays in the book. Amounts and documents are only visible to the organisers, unless an organiser chooses to show them to all of the event’s participants.</li>
         <li><strong>Technical data</strong>: your online status in your Circles, your login session (kept in your browser or app, valid for 30 days after you last use it; “Sign out of all devices”, in My profile, closes all the others), the date you last used EvLY (to the hour, to count active members), the date you viewed each tab of a
-          Plan (to flag what’s new, erased with the Plan) and the IP address recorded in the server logs for
+          Event (to flag what’s new, erased with the event) and the IP address recorded in the server logs for
           security.</li>
         <li><strong>Android and iPhone app notifications</strong>: if you allow them, your phone’s notification
-          identifier, erased when you log out. A notification only says who wrote and in which Plan, Circle or poll —
+          identifier, erased when you log out. A notification only says who wrote and in which event, Circle or poll —
           never the content of a message. You can turn them off at any time in your phone’s settings.</li>
-        <li><strong>Viewing without a network</strong>: so that you can see your Circles and Plans without a connection, the latest version of what you viewed (lists, Plan pages, latest chat messages, tasks, schedule, rides…) and the poster of your Plans in the next few days are kept on your device, in the app’s or browser’s private storage. Nothing is sent anywhere else. These copies are deleted when you log out, when you delete your account, and after 21 days at the latest.</li>
+        <li><strong>Viewing without a network</strong>: so that you can see your Circles and events without a connection, the latest version of what you viewed (lists, event pages, latest chat messages, tasks, schedule, rides…) and the poster of your events in the next few days are kept on your device, in the app’s or browser’s private storage. Nothing is sent anywhere else. These copies are deleted when you log out, when you delete your account, and after 21 days at the latest.</li>
       </ul>
       <p>We do not collect date of birth, location or address book.</p>
     </Section>
@@ -91,7 +91,7 @@ const en: PrivacyText = {
     <Section title="3. Why we use it">
       <p>
         Only to make EvLY work: letting you organise events with your Circles, sending you useful emails (account
-        confirmation, new Plans, reminders, mentions, a weekly summary you can turn off), and protecting the service
+        confirmation, new events, reminders, mentions, a weekly summary you can turn off), and protecting the service
         against abuse.
         <strong> No advertising, no selling of data, no profiling.</strong>
       </p>
@@ -100,21 +100,21 @@ const en: PrivacyText = {
     <Section title="4. Who sees what">
       <ul className="list-disc pl-5 space-y-1.5">
         <li>Other members see your <strong>username</strong> and <strong>first name</strong>. Your <strong>last name</strong> is visible to you and to the EvLY administrator (for support); members of your Circles also see it if you chose this in “My profile”, and in an <strong>Organisation</strong> its coordinators and leadership see it to manage members. It is never shown to outside guests or in Discover.</li>
-        <li>Members of a Circle see its Plans and members; the content of a Plan (chat, photos, expenses…) is reserved
+        <li>Members of a Circle see its events and members; the content of an event (chat, photos, expenses…) is reserved
           for the people who have joined it.</li>
-        <li>Someone invited to a single Plan only sees that Plan, nothing of the Circle.</li>
-        <li>Anyone with a Plan’s <strong>invitation link</strong> sees its title, date, place, description and number of
+        <li>Someone invited to a single event only sees that event, nothing of the Circle.</li>
+        <li>Anyone with an event’s <strong>invitation link</strong> sees its title, date, place, description and number of
           participants; participants’ first names only after replying. The link preview in messaging apps (WhatsApp…)
-          only shows the title, date, number of participants and the organiser’s first name. The Plan’s creator can renew
+          only shows the title, date, number of participants and the organiser’s first name. The event’s creator can renew
           the link at any time; the old one then stops working.</li>
-        <li>A Surprise Plan is invisible to the people it is hidden from.</li>
+        <li>A Surprise event is invisible to the people it is hidden from.</li>
         <li>Photos, voice messages and files are only accessible from EvLY, through temporary links reserved for
           members.</li>
-        <li>Your <strong>profile photo</strong> is visible to the people you share a Circle or a Plan with, and a Circle's
+        <li>Your <strong>profile photo</strong> is visible to the people you share a Circle or an event with, and a Circle's
           photo to its members. To load quickly, these two photos have a fixed, long address that cannot be guessed and is
           only given to those people.</li>
-        <li>Messages (Plan and poll chats) are <strong>encrypted in the database</strong>, with a key kept separately: a
-          copy of the database does not make them readable. Mention emails only say who mentioned you and in which Plan,
+        <li>Messages (Event and poll chats) are <strong>encrypted in the database</strong>, with a key kept separately: a
+          copy of the database does not make them readable. Mention emails only say who mentioned you and in which event,
           without the content of the message.</li>
         <li>They are, however, <strong>not end-to-end encrypted</strong>: EvLY’s technical administrator can access them,
           only when necessary for the service to work or stay secure.</li>
@@ -125,29 +125,29 @@ const en: PrivacyText = {
       <p>EvLY relies on the following providers, who process data on our behalf:</p>
       <ProcessorTable rows={processors} head={['Provider', 'Role', 'Country', 'Safeguard']} />
       <p>
-        Your data (account, messages, Plans, photos, files) is hosted in Switzerland by Infomaniak and does not leave Switzerland for storage. Only the services listed in the United States are still involved: Google and Apple to deliver notifications to phones (without the content of messages) and Google and Apple for sign-in with their account (if you choose it). Fonts are served from our own servers: opening the website does not send your IP address to Google. The United States does not generally offer a level of protection equivalent to Switzerland: these transfers are safeguarded either by the provider’s certification under the Swiss-U.S. Data Privacy Framework, recognised by the Federal Council since 15 September 2024, or by the standard contractual clauses, adapted to Swiss law, of its data processing agreement.
+        Your data (account, messages, events, photos, files) is hosted in Switzerland by Infomaniak and does not leave Switzerland for storage. Only the services listed in the United States are still involved: Google and Apple to deliver notifications to phones (without the content of messages) and Google and Apple for sign-in with their account (if you choose it). Fonts are served from our own servers: opening the website does not send your IP address to Google. The United States does not generally offer a level of protection equivalent to Switzerland: these transfers are safeguarded either by the provider’s certification under the Swiss-U.S. Data Privacy Framework, recognised by the Federal Council since 15 September 2024, or by the standard contractual clauses, adapted to Swiss law, of its data processing agreement.
       </p>
     </Section>
 
     <Section title="6. How long we keep it">
       <ul className="list-disc pl-5 space-y-1.5">
-        <li><strong>Plans</strong>: deleted automatically 24 hours after their end date (3 weeks at most after they start), with all
+        <li><strong>Events</strong>: deleted automatically 24 hours after their end date (3 weeks at most after they start), with all
           their content — messages, voice messages, photos, files, rides, expenses. If expenses were recorded, members
-          receive a summary by email just before. The Plan’s creator and the Circle’s organisers can keep a{' '}
+          receive a summary by email just before. The event’s creator and the Circle’s organisers can keep a{' '}
           <strong>PDF summary</strong> (info, participants with first name and username, waiting list, schedule, expenses and
           repayments, votes, results of the assembly and of finished games, Secret Santa after the reveal, gift pot with
           each person’s contribution; never the chat): by
           downloading it, or by email just before deletion if they turned on that option. The minutes of an assembly are
-          emailed to the Plan’s creator when it closes: it is then up to the association to keep them.</li>
-        <li><strong>Date polls</strong>: deleted as soon as they become a Plan (their chat carries over to the Plan),
+          emailed to the event’s creator when it closes: it is then up to the association to keep them.</li>
+        <li><strong>Date polls</strong>: deleted as soon as they become an event (their chat carries over to the event),
           otherwise automatically the day after the last suggested date, and at the latest 30 days after they were
           created, with their votes and chat.</li>
-        <li><strong>Memory albums</strong>: anyone with an album's link or QR code can view its photos, add some and download them, without an account. For each photo we keep the first name given, a random device identifier (stored in the browser, so people can remove their own photos and hearts can be counted) and, if the person was logged in, their account. Photos are remade by the server without their metadata (GPS position included). The album is deleted automatically 7 days after the party, even if the Plan is deleted earlier. Whoever added a photo can remove it at any time; the organisers (the Plan's creator, the Circle's organisers) can hide or remove any photo. Someone who appears in a photo and doesn't want to can ask the organisers or info@evly.ch to remove it.</li>
-        <li><strong>Time capsules</strong> (a feature to turn on in a Plan): the notes, photos and voice messages dropped in are kept until the opening date chosen by the Plan's creator (at most one year after the Plan), even after the Plan is deleted, then erased automatically 30 days after opening. Texts are encrypted, photos are remade without their metadata (GPS position included). Before opening, everyone sees only their own items and can remove them until the capsule is sealed; deleting your account erases your items.</li>
-        <li><strong>Suppliers</strong>: the Circle's supplier book is kept while the Circle exists (or until deleted from the book); a Plan's tracking, amounts and documents are deleted with the Plan.</li>
+        <li><strong>Memory albums</strong>: anyone with an album's link or QR code can view its photos, add some and download them, without an account. For each photo we keep the first name given, a random device identifier (stored in the browser, so people can remove their own photos and hearts can be counted) and, if the person was logged in, their account. Photos are remade by the server without their metadata (GPS position included). The album is deleted automatically 7 days after the party, even if the event is deleted earlier. Whoever added a photo can remove it at any time; the organisers (the event's creator, the Circle's organisers) can hide or remove any photo. Someone who appears in a photo and doesn't want to can ask the organisers or info@evly.ch to remove it.</li>
+        <li><strong>Time capsules</strong> (a feature to turn on in an event): the notes, photos and voice messages dropped in are kept until the opening date chosen by the event's creator (at most one year after the event), even after the event is deleted, then erased automatically 30 days after opening. Texts are encrypted, photos are remade without their metadata (GPS position included). Before opening, everyone sees only their own items and can remove them until the capsule is sealed; deleting your account erases your items.</li>
+        <li><strong>Suppliers</strong>: the Circle's supplier book is kept while the Circle exists (or until deleted from the book); an event's tracking, amounts and documents are deleted with the event.</li>
         <li><strong>Account</strong>: kept until you delete it.</li>
         <li><strong>Server logs</strong>: 7 days, then erased automatically.</li>
-        <li><strong>Backups</strong>: a copy of the database is made every night and kept 14 days on the server and 30 days on Swiss Backup (Infomaniak, Switzerland), together with a copy of photos and files. They are used only to restore EvLY after an outage; a deleted Plan may remain in them for up to 30 days.</li>
+        <li><strong>Backups</strong>: a copy of the database is made every night and kept 14 days on the server and 30 days on Swiss Backup (Infomaniak, Switzerland), together with a copy of photos and files. They are used only to restore EvLY after an outage; a deleted event may remain in them for up to 30 days.</li>
         <li><strong>Visits to the presentation page and the brochure, number of messages sent</strong>: daily totals only,
           containing no personal data.</li>
       </ul>
@@ -158,8 +158,8 @@ const en: PrivacyText = {
         <li><strong>Access</strong>: get a copy of your data by writing to info@evly.ch — reply within 30 days.</li>
         <li><strong>Correction</strong>: change your first and last name in “My profile”.</li>
         <li><strong>Deletion</strong>: delete your account at any time from “My profile” (“Delete my account”). Your personal
-          data is then erased; the Circles and Plans you created are handed over to other members, and the photos you
-          shared there remain visible to them until the end of the Plan.</li>
+          data is then erased; the Circles and events you created are handed over to other members, and the photos you
+          shared there remain visible to them until the end of the event.</li>
         <li><strong>Notifications</strong>: choose in “Notifications” whether to receive them by push, email or both, and
           turn off the weekly summary.</li>
         <li><strong>Complaint</strong>: you can contact the Federal Data Protection and Information Commissioner (FDPIC,
@@ -183,7 +183,7 @@ const en: PrivacyText = {
         The presentation page (evly.ch/decouvrir.html) and the PDF brochures (evly.ch/brochure and evly.ch/brochure-pro) count their visits
         anonymously: only a daily total is recorded, with no cookie, no IP address and no identifier. On the presentation
         page, people already logged in to EvLY are not counted. Likewise, a few sign-up steps (clicking “Create my
-        account” or “Organise an outing”, outing created or shared, registration, email confirmation, first Plan) are
+        account” or “Organise an outing”, outing created or shared, registration, email confirmation, first event) are
         counted as daily totals, without knowing who took them.
         If you arrive through a campaign link (for example evly.ch/pere-noel?src=instagram), the name of the source (Instagram,
         poster…) is kept for 30 days on your device only, and if you create an account, one sign-up is added to that source’s

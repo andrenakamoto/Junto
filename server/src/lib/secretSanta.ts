@@ -11,7 +11,7 @@ export const SANTA_FEATURE = 'pere_noel';
 export const WISH_MAX = 1000;
 export const BUDGET_MAX = 40;
 export const SANTA_MESSAGE_MAX = 1000;
-export const SANTA_DISABLED_ERROR = 'Le Père Noël secret n’est pas activé pour ce Plan';
+export const SANTA_DISABLED_ERROR = 'Le Père Noël secret n’est pas activé pour cet événement';
 
 export function santaEnabled(plan: { enabledFeatures: string[] }) {
   return plan.enabledFeatures.includes(SANTA_FEATURE);
@@ -22,7 +22,7 @@ export function santaEnabled(plan: { enabledFeatures: string[] }) {
 export function santaDateError(enabledFeatures: string[], eventDate: Date | null | undefined, endDate: Date): string | null {
   if (!enabledFeatures.includes(SANTA_FEATURE)) return null;
   if (!eventDate || isNaN(eventDate.getTime())) return 'Le Père Noël secret a besoin d’une date : celle de l’échange des cadeaux';
-  if (endDate <= eventDate) return 'La fin du Plan doit venir après l’échange des cadeaux';
+  if (endDate <= eventDate) return 'La fin de l’événement doit venir après l’échange des cadeaux';
   return null;
 }
 

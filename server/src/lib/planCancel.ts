@@ -8,10 +8,10 @@ import { notifyUser } from './push';
 export type CancelKind = 'deleted' | 'voted' | 'skipped' | 'circle';
 
 export function cancelPreview(kind: CancelKind, actorPseudo?: string | null): string {
-  if (kind === 'skipped') return '🚫 Annulé cette fois-ci : le Plan suivant est déjà prévu';
-  if (kind === 'circle') return '🚫 Plan annulé : le Cercle a été supprimé';
-  if (kind === 'deleted' && actorPseudo) return `🚫 Plan annulé par @${actorPseudo}`;
-  return '🚫 Plan supprimé par le vote des participants';
+  if (kind === 'skipped') return '🚫 Annulé cette fois-ci : l’événement suivant est déjà prévu';
+  if (kind === 'circle') return '🚫 événement annulé : le Cercle a été supprimé';
+  if (kind === 'deleted' && actorPseudo) return `🚫 événement annulé par @${actorPseudo}`;
+  return '🚫 événement supprimé par le vote des participants';
 }
 
 export async function prepareCancelNotice(planIds: string[], kind: CancelKind, actorId?: string | null): Promise<(io: any) => void> {

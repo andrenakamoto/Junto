@@ -24,7 +24,7 @@ const nameOf = (u?: { pseudo: string; firstName: string | null } | null) => (u ?
 
 async function loadPlan(req: AuthRequest, res: any, planId: string | undefined): Promise<PlanLite | null> {
   const access = planId ? await getPlanAccess(req.userId!, planId) : null;
-  if (!planId || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!planId || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
   if (!plan || !quizEnabled(plan)) { res.status(403).json({ error: QUIZ_DISABLED_ERROR }); return null; }
   return plan;

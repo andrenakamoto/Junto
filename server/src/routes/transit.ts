@@ -20,12 +20,12 @@ const fail = (status: number, error: string): Fail => ({ status, error });
 
 async function participant(userId: string, planId: string) {
   const access = await getPlanAccess(userId, planId);
-  if (!access?.canView) return fail(404, 'Plan introuvable');
+  if (!access?.canView) return fail(404, 'Événement introuvable');
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, eventDate: true, endDate: true, location: true, disabledFeatures: true, circleId: true } });
-  if (!plan) return fail(404, 'Plan introuvable');
-  if (plan.disabledFeatures.includes('trajets')) return fail(403, 'Les trajets ne sont pas activés pour ce Plan');
+  if (!plan) return fail(404, 'Événement introuvable');
+  if (plan.disabledFeatures.includes('trajets')) return fail(403, 'Les trajets ne sont pas activés pour cet événement');
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId, planId } } });
-  if (!member || member.rsvp === 'out') return fail(403, 'Réservé aux participants du Plan');
+  if (!member || member.rsvp === 'out') return fail(403, 'Réservé aux participants de l’événement');
   return { plan, member, status: 200, error: undefined as string | undefined };
 }
 

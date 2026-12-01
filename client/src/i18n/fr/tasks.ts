@@ -1,4 +1,4 @@
-// Rubrique « Tâches » d'un Plan (components/plans/TasksTab.tsx)
+// Rubrique « Tâches » d'un événement (components/plans/TasksTab.tsx)
 const tasks = {
   add: 'Ajouter une tâche',
   addInGroup: 'Tâche',
@@ -68,7 +68,7 @@ const tasks = {
     delete: 'Supprimer le document',
     deleteConfirm: 'Supprimer « {{name}} » ?',
     downloadAll: 'Tout télécharger (ZIP)',
-    expiry: 'Les documents sont effacés avec le Plan, 24 h après sa date de fin : pense à les télécharger.',
+    expiry: 'Les documents sont effacés avec l’événement, 24 h après sa date de fin : pense à les télécharger.',
     tooBig: '« {{name}} » dépasse 20 Mo.',
     uploadError: 'L’envoi n’a pas abouti, réessaie.',
     demo: 'Dans la démo, on ne peut pas ajouter de document.',
@@ -85,7 +85,7 @@ const tasks = {
     newGroup: '+ Nouveau lot…',
     newGroupRequired: 'Écris le nom du lot.',
     assignees: 'Responsables',
-    assigneesHint: 'Les personnes qui ont répondu « Je suis in » ou « Peut-être » au Plan.',
+    assigneesHint: 'Les personnes qui ont répondu « Je suis in » ou « Peut-être » à l’événement.',
     due: 'À faire avant le',
     duePlaceholder: 'Pas d’échéance',
     dueHint: 'Les responsables reçoivent un rappel deux jours avant.',

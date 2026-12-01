@@ -9,7 +9,7 @@ import type { WriteTarget } from './realtime';
 
 export const PLAN_GRACE_MS = 24 * 3600 * 1000;
 export const DELETION_NOTICE_MS = 4 * 3600 * 1000;
-export const PLAN_ENDED_ERROR = 'Ce Plan est terminé : il est en lecture seule jusqu’à sa suppression';
+export const PLAN_ENDED_ERROR = 'Cet événement est terminé : il est en lecture seule jusqu’à sa suppression';
 
 export const isPlanEnded = (endDate: Date, now = new Date()) => endDate.getTime() <= now.getTime();
 export const planDeletionAt = (endDate: Date) => new Date(endDate.getTime() + PLAN_GRACE_MS);
@@ -61,7 +61,7 @@ export async function sendDeletionNotices(io: any, notify: (io: any, userId: str
     const claimed = await prisma.plan.updateMany({ where: { id: plan.id, deletionNoticeSentAt: null }, data: { deletionNoticeSentAt: new Date() } });
     if (claimed.count === 0) continue;
     for (const m of plan.members) {
-      notify(io, m.userId, { type: 'plan_deleting', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, preview: 'Ce Plan sera supprimé dans 4 heures : pense à récupérer les photos et les documents.' });
+      notify(io, m.userId, { type: 'plan_deleting', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, preview: 'Cet événement sera supprimé dans 4 heures : pense à récupérer les photos et les documents.' });
     }
   }
 }

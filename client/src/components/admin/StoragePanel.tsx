@@ -37,7 +37,7 @@ export function StoragePanel() {
         </button>
       </h2>
       <p className="text-xs text-slate-500 mb-3">
-        Espace occupé sur le serveur. Les Plans (et leurs fichiers) sont effacés 24 h après leur fin, la discussion des Cercles
+        Espace occupé sur le serveur. Les événements (et leurs fichiers) sont effacés 24 h après leur fin, la discussion des Cercles
         après 7 jours : l'espace se libère tout seul. Au-delà de 70 % du disque, la barre passe à l'orange.
       </p>
       {!data ? (
@@ -55,7 +55,7 @@ export function StoragePanel() {
           )}
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
             <div className="p-3 rounded-lg bg-slate-50"><dt className="text-xs text-slate-500">Base de données</dt><dd className="font-semibold text-slate-800">{size(data.database)}</dd></div>
-            <div className="p-3 rounded-lg bg-slate-50"><dt className="text-xs text-slate-500">Fichiers des Plans</dt><dd className="font-semibold text-slate-800">{size(Math.max(0, data.files - data.photos - (data.capsules?.size ?? 0) - (data.albums?.size ?? 0)))}</dd>
+            <div className="p-3 rounded-lg bg-slate-50"><dt className="text-xs text-slate-500">Fichiers des événements</dt><dd className="font-semibold text-slate-800">{size(Math.max(0, data.files - data.photos - (data.capsules?.size ?? 0) - (data.albums?.size ?? 0)))}</dd>
               <dd className="text-[11px] text-slate-400">{data.attachments.count} fichier{data.attachments.count > 1 ? 's' : ''}</dd></div>
             <div className="p-3 rounded-lg bg-slate-50"><dt className="text-xs text-slate-500">Photos de profil, de Cercle et de discussion</dt><dd className="font-semibold text-slate-800">{size(data.photos)}</dd></div>
             {data.capsules && <div className="p-3 rounded-lg bg-slate-50"><dt className="text-xs text-slate-500">Capsules temporelles</dt><dd className="font-semibold text-slate-800">{size(data.capsules.size)}</dd>

@@ -27,7 +27,7 @@ router.put('/', async (req: AuthRequest, res) => {
   if ((!planId) === (!circleId) || typeof muted !== 'boolean') { res.status(400).json({ error: 'Requête invalide' }); return; }
   if (planId) {
     const access = await getPlanAccess(userId, String(planId));
-    if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   } else {
     const member = await prisma.circleMember.findUnique({ where: { userId_circleId: { userId, circleId: String(circleId) } } });
     if (!member) { res.status(404).json({ error: 'Cercle introuvable' }); return; }

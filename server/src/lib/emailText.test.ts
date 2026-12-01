@@ -8,10 +8,10 @@ describe('textes des emails', () => {
     expect(mail('en').s('firstJoin.subject', { who: 'Tom & Co', plan: 'Raclette' })).toBe('Tom & Co joined “Raclette”');
   });
   it('choisit le pluriel selon la langue', () => {
-    expect(mail('fr').s('digest.subject', { count: 1 })).toBe('Cette semaine sur EvLY — 1 Plan actif');
-    expect(mail('fr').s('digest.subject', { count: 0 })).toBe('Cette semaine sur EvLY — 0 Plan actif');
-    expect(mail('en').s('digest.subject', { count: 0 })).toBe('This week on EvLY — 0 active Plans');
-    expect(mail('de').s('digest.subject', { count: 3 })).toBe('Diese Woche auf EvLY — 3 aktive Pläne');
+    expect(mail('fr').s('digest.subject', { count: 1 })).toBe('Cette semaine sur EvLY — 1 événement actif');
+    expect(mail('fr').s('digest.subject', { count: 0 })).toBe('Cette semaine sur EvLY — 0 événement actif');
+    expect(mail('en').s('digest.subject', { count: 0 })).toBe('This week on EvLY — 0 active events');
+    expect(mail('de').s('digest.subject', { count: 3 })).toBe('Diese Woche auf EvLY — 3 aktive Events');
   });
   it('accepte du HTML déjà construit', () => {
     expect(mail('it').t('recap.why', { menu: { html: '<b>menu</b>' } })).toContain('<b>menu</b>');

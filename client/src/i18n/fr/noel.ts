@@ -10,7 +10,7 @@ const noel = {
   demo: 'Voir un exemple',
   stepsTitle: 'Comment ça marche',
   steps: {
-    s1: { title: 'Crée le Plan', text: 'La date de l’échange, le budget, et c’est prêt.' },
+    s1: { title: 'Crée l’événement', text: 'La date de l’échange, le budget, et c’est prêt.' },
     s2: { title: 'Invite en un lien', text: 'Envoie-le sur WhatsApp à tes collègues, ta famille ou tes amis.' },
     s3: { title: 'Lance le tirage', text: 'Chacun découvre en secret la personne qu’il gâte. Personne ne se tire soi-même.' },
   },
@@ -44,7 +44,7 @@ const noel = {
   bottomTitle: 'Prêt pour le tirage ?',
   bottomText: 'Deux minutes pour créer, un lien à envoyer, et Noël s’occupe du reste.',
   login: 'J’ai déjà un compte',
-  // Tableau de bord : où créer le Plan
+  // Tableau de bord : où créer l’événement
   chooseTitle: 'Où organiser ton Père Noël secret ?',
   chooseText: 'Dans un de tes Cercles, ou seul avec un lien à envoyer aux participants.',
   chooseLink: 'Avec un lien d’invitation',

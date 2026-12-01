@@ -126,7 +126,7 @@ async function respond(req: Request, res: Response) {
 
     if (existing) {
       // Revenir après « Je passe » demande une place libre (la liste d'attente des membres passe avant)
-      if (existing.rsvp === 'out' && rsvp !== 'out' && !(await hasFreeSpot(plan, undefined, partySize))) { res.status(409).json({ error: 'Ce Plan est complet' }); return; }
+      if (existing.rsvp === 'out' && rsvp !== 'out' && !(await hasFreeSpot(plan, undefined, partySize))) { res.status(409).json({ error: 'Cet événement est complet' }); return; }
       // Plus de personnes qu'avant : il faut la place
       if (existing.rsvp !== 'out' && rsvp !== 'out' && partySize > existing.partySize && plan.maxParticipants !== null
         && (await occupiedCount(plan.id, light!.id)) + partySize > plan.maxParticipants) {
@@ -145,7 +145,7 @@ async function respond(req: Request, res: Response) {
         if (rsvp === 'out' && existing.rsvp !== 'out') promoteFromWaitlist(req.app.get('io'), plan.id).catch(e => console.error('[waitlist invite]', e));
       }
     } else {
-      if (rsvp !== 'out' && !(await hasFreeSpot(plan, undefined, partySize))) { res.status(409).json({ error: plan.maxParticipants !== null && partySize > 1 ? 'Il ne reste pas assez de places' : 'Ce Plan est complet' }); return; }
+      if (rsvp !== 'out' && !(await hasFreeSpot(plan, undefined, partySize))) { res.status(409).json({ error: plan.maxParticipants !== null && partySize > 1 ? 'Il ne reste pas assez de places' : 'Cet événement est complet' }); return; }
       if (!light) {
         const firstName = cleanFirstName(req.body?.firstName);
         if (!firstName) { res.status(400).json({ error: 'Indique ton prénom (30 caractères maximum)' }); return; }

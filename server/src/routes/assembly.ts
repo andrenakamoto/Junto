@@ -32,10 +32,10 @@ const getAssembly = (planId: string) => prisma.assembly.findUnique({ where: { pl
 async function load(req: AuthRequest, res: any, planId: string | undefined, opts: { write?: boolean; manage?: boolean } = {}): Promise<Ctx | null> {
   const plan = planId ? await loadAssemblyPlan(planId) : null;
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!assemblyEnabled(plan)) { res.status(403).json({ error: ASSEMBLY_DISABLED_ERROR }); return null; }
   const manager = await canManageAssembly(req.userId!, plan);
-  if (opts.manage && !manager) { res.status(403).json({ error: 'Réservé au créateur du Plan et aux organisateurs du Cercle' }); return null; }
+  if (opts.manage && !manager) { res.status(403).json({ error: 'Réservé au créateur de l’événement et aux organisateurs du Cercle' }); return null; }
   if (opts.write && !access.isCircleMember) { res.status(403).json({ error: 'Réservé aux membres du Cercle' }); return null; }
   let assembly = await getAssembly(plan.id);
   if (!assembly) {
@@ -294,7 +294,7 @@ router.post('/:id/assembly/convoke', async (req: AuthRequest, res) => {
   res.json({ ok: true });
 
   const when = ctx.plan.eventDate ? zurichDate(ctx.plan.eventDate) : null;
-  await notifyMembers(req, ctx, `📣 Convocation${when ? ` : ${when}` : ''} — ordre du jour et documents dans le Plan`);
+  await notifyMembers(req, ctx, `📣 Convocation${when ? ` : ${when}` : ''} — ordre du jour et documents dans l’événement`);
   // Email : convocation officielle, à tous les membres du Cercle quel que soit leur réglage de notifications (et même pour
   // un Cercle en silence), avec une copie pour la personne qui convoque
   // Retours à la ligne gardés comme dans l'app (les clients mail ignorent ceux du texte brut)

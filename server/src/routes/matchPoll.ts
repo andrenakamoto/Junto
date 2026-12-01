@@ -25,9 +25,9 @@ type PlanLite = { id: string; title: string; circleId: string; creatorId: string
 async function loadPlan(req: AuthRequest, res: any, planId: string | undefined): Promise<PlanLite | null> {
   if (!planId) { res.status(404).json({ error: 'Introuvable' }); return null; }
   const access = await getPlanAccess(req.userId!, planId);
-  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView || !access.isPlanMember) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, circleId: true, creatorId: true, disabledFeatures: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   return plan;
 }
 
@@ -191,7 +191,7 @@ router.post('/matches/:matchId/options', async (req: AuthRequest, res) => {
 router.delete('/matches/options/:optionId', async (req: AuthRequest, res) => {
   const option = await prisma.matchOption.findUnique({ where: { id: req.params.optionId }, include: { match: true } });
   const plan = await loadPlan(req, res, option?.match.planId); if (!plan || !option) return;
-  if (option.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son auteur et au créateur du Plan' }); return; }
+  if (option.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son auteur et au créateur de l’événement' }); return; }
   await prisma.matchOption.delete({ where: { id: option.id } });
   if (option.attachmentId) await destroyPhotos([option.attachmentId]);
   if (option.match.chosenOptionId === option.id) await prisma.matchPoll.update({ where: { id: option.matchId }, data: { chosenOptionId: null } });
@@ -228,7 +228,7 @@ router.delete('/matches/options/:optionId/swipe', async (req: AuthRequest, res) 
 router.post('/matches/:matchId/close', async (req: AuthRequest, res) => {
   const match = await prisma.matchPoll.findUnique({ where: { id: req.params.matchId } });
   const plan = await loadPlan(req, res, match?.planId); if (!plan || !match || !writable(plan, res)) return;
-  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (match.closedAt) { res.status(400).json({ error: 'Ce match est terminé' }); return; }
   await finalizeMatch(req.app.get('io'), match.id, true);
   res.json({ ok: true });
@@ -256,7 +256,7 @@ async function applyWinner(req: AuthRequest, res: any, plan: PlanLite, match: { 
 router.post('/matches/:matchId/apply', async (req: AuthRequest, res) => {
   const match = await prisma.matchPoll.findUnique({ where: { id: req.params.matchId }, include: { options: true } });
   const plan = await loadPlan(req, res, match?.planId); if (!plan || !match || !writable(plan, res)) return;
-  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (!match.closedAt) { res.status(400).json({ error: 'Le match n’est pas terminé' }); return; }
   await applyWinner(req, res, plan, match);
 });
@@ -266,7 +266,7 @@ router.post('/matches/:matchId/choose', async (req: AuthRequest, res) => {
   await finalizeMatch(req.app.get('io'), String(req.params.matchId));
   const match = await prisma.matchPoll.findUnique({ where: { id: req.params.matchId }, include: { options: true } });
   const plan = await loadPlan(req, res, match?.planId); if (!plan || !match || !writable(plan, res)) return;
-  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (!match.closedAt) { res.status(400).json({ error: 'Le gagnant est la proposition qui a le plus de oui : il sera annoncé quand tout le monde aura joué' }); return; }
   if (req.body?.optionId !== match.chosenOptionId) { res.status(400).json({ error: 'Le gagnant est la proposition qui a le plus de oui' }); return; }
   await applyWinner(req, res, plan, match);
@@ -276,7 +276,7 @@ router.post('/matches/:matchId/choose', async (req: AuthRequest, res) => {
 router.delete('/matches/:matchId', async (req: AuthRequest, res) => {
   const match = await prisma.matchPoll.findUnique({ where: { id: req.params.matchId }, include: { options: { select: { attachmentId: true } } } });
   const plan = await loadPlan(req, res, match?.planId); if (!plan || !match) return;
-  if (match.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son créateur et au créateur du Plan' }); return; }
+  if (match.createdById !== req.userId && plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé à son créateur et au créateur de l’événement' }); return; }
   await prisma.matchPoll.delete({ where: { id: match.id } });
   await destroyPhotos(match.options.map(o => o.attachmentId).filter((x): x is string => !!x));
   res.json({ ok: true });

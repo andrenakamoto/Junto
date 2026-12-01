@@ -67,9 +67,9 @@ export async function deleteExpiredPlans() {
 
     for (const plan of expiredPlans) {
       // Récapitulatif PDF pour ceux qui l'ont demandé (avant la suppression : il lit le Plan)
-      await sendRecapBeforeDeletion(plan).catch(e => console.error('[recap] Plan', plan.id, e));
+      await sendRecapBeforeDeletion(plan).catch(e => console.error('[recap] événement', plan.id, e));
       // Album souvenir encore ouvert : son adresse aux participants « Je suis in » et « Peut-être » (2026-11-24)
-      await sendAlbumEndEmails(plan).catch(e => console.error('[album email] Plan', plan.id, e));
+      await sendAlbumEndEmails(plan).catch(e => console.error('[album email] événement', plan.id, e));
       if (plan.expenses.length > 0) {
         try {
           const memberIds = plan.members.map(m => m.userId);

@@ -16,7 +16,7 @@ const person = { select: { id: true, pseudo: true, firstName: true } } as const;
 
 async function loadPlan(req: AuthRequest, res: any) {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, location: true, creatorId: true, circleId: true, eventDate: true, endDate: true, enabledFeatures: true } });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   if (!mysteryEnabled(plan)) { res.status(403).json({ error: MYSTERY_DISABLED_ERROR }); return null; }
   // Seul le créateur du Plan prépare et connaît le mystère (2026-11-03 : plus les organisateurs du Cercle), avec ses complices
   const manager = plan.creatorId === req.userId;
@@ -45,14 +45,14 @@ router.get('/:id/mystery', async (req: AuthRequest, res) => {
 router.put('/:id/mystery', async (req: AuthRequest, res) => {
   const ctx = await loadPlan(req, res); if (!ctx) return;
   const { plan, manager } = ctx;
-  if (!manager) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!manager) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   const existing = await prisma.planMystery.findUnique({ where: { planId: plan.id } });
   if (existing?.revealedAt) { res.status(409).json({ error: 'Le mystère est déjà levé' }); return; }
   const realTitle = parseRealTitle(req.body?.realTitle);
   const realLocation = parseRealPlace(req.body?.realLocation);
   if (!realTitle || !realLocation) { res.status(400).json({ error: 'Indique le vrai titre et le vrai lieu' }); return; }
   const revealAt = req.body?.revealAt === undefined ? existing?.revealAt ?? defaultRevealAt(plan.eventDate, plan.endDate) : parseRevealAt(req.body.revealAt, plan.eventDate, plan.endDate);
-  if (!revealAt) { res.status(400).json({ error: 'Le dévoilement doit avoir lieu avant le début du Plan' }); return; }
+  if (!revealAt) { res.status(400).json({ error: 'Le dévoilement doit avoir lieu avant le début de l’événement' }); return; }
   const clues = req.body?.clues === undefined ? null : parseClues(req.body.clues, revealAt);
   if (req.body?.clues !== undefined && !clues) { res.status(400).json({ error: 'Indices invalides (8 au plus, avant le dévoilement)' }); return; }
 
@@ -91,7 +91,7 @@ router.put('/:id/mystery', async (req: AuthRequest, res) => {
 // DELETE /api/plans/:id/mystery — renoncer au mystère avant le dévoilement (le titre et le lieu publics restent)
 router.delete('/:id/mystery', async (req: AuthRequest, res) => {
   const ctx = await loadPlan(req, res); if (!ctx) return;
-  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   const m = await prisma.planMystery.findUnique({ where: { planId: ctx.plan.id }, select: { revealedAt: true } });
   if (m?.revealedAt) { res.status(409).json({ error: 'Le mystère est déjà levé' }); return; }
   await prisma.$transaction([
@@ -105,7 +105,7 @@ router.delete('/:id/mystery', async (req: AuthRequest, res) => {
 // POST /api/plans/:id/mystery/reveal — tout dévoiler maintenant (organisation)
 router.post('/:id/mystery/reveal', async (req: AuthRequest, res) => {
   const ctx = await loadPlan(req, res); if (!ctx) return;
-  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   if (!(await revealMystery(req.app.get('io'), ctx.plan.id))) { res.status(409).json({ error: 'Le mystère est déjà levé' }); return; }
   res.json(await view(ctx.plan.id, req.userId!, ctx.manager));
 });
@@ -113,7 +113,7 @@ router.post('/:id/mystery/reveal', async (req: AuthRequest, res) => {
 // POST /api/plans/:id/mystery/clues/:clueId/reveal — dévoiler un indice plus tôt (organisation)
 router.post('/:id/mystery/clues/:clueId/reveal', async (req: AuthRequest, res) => {
   const ctx = await loadPlan(req, res); if (!ctx) return;
-  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!ctx.manager) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   const clue = await prisma.planMysteryClue.findFirst({ where: { id: req.params.clueId, planId: ctx.plan.id }, select: { id: true } });
   if (!clue) { res.status(404).json({ error: 'Indice introuvable' }); return; }
   await revealClue(req.app.get('io'), clue.id);
@@ -124,11 +124,11 @@ router.post('/:id/mystery/clues/:clueId/reveal', async (req: AuthRequest, res) =
 router.put('/:id/mystery/guess', async (req: AuthRequest, res) => {
   const ctx = await loadPlan(req, res); if (!ctx) return;
   const m = await prisma.planMystery.findUnique({ where: { planId: ctx.plan.id } });
-  if (!m) { res.status(404).json({ error: 'Pas de mystère pour ce Plan' }); return; }
+  if (!m) { res.status(404).json({ error: 'Pas de mystère pour cet événement' }); return; }
   if (m.revealedAt) { res.status(409).json({ error: 'Le mystère est déjà levé' }); return; }
   if (ctx.manager || m.accompliceIds.includes(req.userId!)) { res.status(403).json({ error: 'Tu es dans la confidence : pas de pari' }); return; }
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId: req.userId!, planId: ctx.plan.id } }, select: { rsvp: true } });
-  if (!member) { res.status(403).json({ error: 'Rejoins le Plan pour parier' }); return; }
+  if (!member) { res.status(403).json({ error: 'Rejoins l’événement pour parier' }); return; }
   const text = parseGuess(req.body?.text);
   if (!text) { res.status(400).json({ error: 'Écris ton pari (150 caractères au plus)' }); return; }
   await prisma.planMysteryGuess.upsert({ where: { planId_userId: { planId: ctx.plan.id, userId: req.userId! } }, create: { planId: ctx.plan.id, userId: req.userId!, text }, update: { text } });

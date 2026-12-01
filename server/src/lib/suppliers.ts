@@ -17,7 +17,7 @@ import { daysUntil, parseDueDate, zurichDay } from './tasks';
 // - SupplierUse garde l'historique (« Déjà utilisé pour… ») après la suppression du Plan.
 
 export const SUPPLIERS_FEATURE = 'fournisseurs';
-export const SUPPLIERS_DISABLED_ERROR = 'Les fournisseurs ne sont pas activés pour ce Plan';
+export const SUPPLIERS_DISABLED_ERROR = 'Les fournisseurs ne sont pas activés pour cet événement';
 
 export const SUPPLIER_CATEGORIES = ['repas', 'boissons', 'salle', 'technique', 'location', 'animation', 'impression', 'transport', 'securite', 'autre'] as const;
 export type SupplierCategory = typeof SUPPLIER_CATEGORIES[number];

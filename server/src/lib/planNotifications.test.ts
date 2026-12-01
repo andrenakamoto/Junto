@@ -20,9 +20,9 @@ describe('rsvpChange', () => {
 });
 
 describe('notification de participation', () => {
-  it('ouvre le Plan et regroupe les arrivées / départs', () => {
+  it('ouvre l’événement et regroupe les arrivées / départs', () => {
     const c = pushContent({ type: 'plan_member', planId: 'p1', planTitle: 'Raclette', from: 'julie', preview: membershipText('join', 'julie') });
-    expect(c).toEqual({ title: 'Raclette', body: '@julie a rejoint le Plan', url: '/dashboard?planId=p1', group: 'members:p1' });
+    expect(c).toEqual({ title: 'Raclette', body: '@julie a rejoint l’événement', url: '/dashboard?planId=p1', group: 'members:p1' });
     expect(membershipText('leave', 'tom')).toBe('@tom ne vient plus');
   });
 });

@@ -21,7 +21,7 @@ const label = (p?: Person | null) => (p ? p.firstName ?? `@${p.pseudo}` : 'Quelq
 
 async function load(req: AuthRequest, res: any) {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return null; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return null; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
   if (!plan || !wordGameEnabled(plan)) { res.status(403).json({ error: WORD_DISABLED_ERROR }); return null; }
   let game = await prisma.wordGame.upsert({ where: { planId: plan.id }, create: { planId: plan.id }, update: {} });

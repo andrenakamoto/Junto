@@ -7,7 +7,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>EvLY («il Servizio») è un’applicazione per organizzare eventi, pubblicata da Ginevra («l’Editore»). Permette a
         gruppi — parenti, amici, famiglie, associazioni, club, squadre o aziende — di ritrovarsi in gruppi privati
-        («Cerchi») e di organizzarsi intorno a eventi («Plan»): risposte dei partecipanti, sondaggi e voti,
+        («Cerchi») e di organizzarsi intorno a eventi («Evento»): risposte dei partecipanti, sondaggi e voti,
         conversazione, car pooling, condivisione di file e di spese, turni di volontari, colletta, giochi, sorteggi e
         svolgimento di assemblee.</P>
       <P>Le presenti condizioni si applicano a ogni utilizzo del Servizio, sul sito evly.ch come nelle app per iPhone e
@@ -27,7 +27,7 @@ const sections: TermsSection[] = [
       <P>Per creare un account indichi uno <strong>pseudonimo</strong>, il tuo <strong>nome</strong>, un{' '}
         <strong>indirizzo email</strong> — che confermi tramite il link ricevuto — e una password; il cognome è
         facoltativo. Puoi anche iscriverti con un account Google. Le informazioni fornite devono essere esatte: il tuo
-        pseudonimo e il tuo nome sono visibili ai membri dei Cerchi e dei Plan a cui ti unisci; il tuo cognome è visibile
+        pseudonimo e il tuo nome sono visibili ai membri dei Cerchi e degli eventi a cui ti unisci; il tuo cognome è visibile
         solo a te, tranne nel verbale di un’assemblea del tuo Cerchio (vedi «Assemblee e voti»).</P>
       <P>Sei l’unico/a responsabile della riservatezza delle tue credenziali e di tutte le azioni effettuate dal tuo
         account. In caso di sospetto accesso non autorizzato, cambia la password e scrivi senza indugio a <Mail />;
@@ -39,13 +39,13 @@ const sections: TermsSection[] = [
     title: 'Cerchi, ruoli e ospiti',
     body: <>
       <P>La persona che crea un Cerchio (il «Creatore») ne stabilisce le regole: ammissione dei nuovi membri, creazione
-        dei Plan e dei sondaggi, eliminazione del Cerchio. Può nominare degli <strong>organizzatori</strong>, che ne
+        degli eventi e dei sondaggi, eliminazione del Cerchio. Può nominare degli <strong>organizzatori</strong>, che ne
         condividono la gestione. Quando il Creatore lascia il Cerchio o elimina il suo account, il Cerchio passa a un
         altro membro (o viene eliminato se era l’unico).</P>
-      <P>Un membro può invitare una persona esterna a <strong>un solo Plan</strong> tramite un link: questa persona vede
-        quel Plan, ma nient’altro del Cerchio. Un Plan o un sondaggio può anche essere nascosto ad alcuni membri («Plan a
+      <P>Un membro può invitare una persona esterna a <strong>un solo evento</strong> tramite un link: questa persona vede
+        quell’evento, ma nient’altro del Cerchio. Un evento o un sondaggio può anche essere nascosto ad alcuni membri («Evento a
         sorpresa»). Sei responsabile delle persone che inviti e della condivisione dei link d’invito.</P>
-      <P>Una persona invitata può rispondere a un Plan <strong>senza creare un account</strong>, con il solo nome; lo
+      <P>Una persona invitata può rispondere a un evento <strong>senza creare un account</strong>, con il solo nome; lo
         stesso vale per chi organizza un’uscita senza account («Organizza un’uscita»). Queste persone accettano le
         presenti condizioni utilizzando il Servizio.</P>
     </>,
@@ -55,7 +55,7 @@ const sections: TermsSection[] = [
     body: <>
       <P>Quando un Cerchio è usato da un’organizzazione, la persona che lo crea dichiara di agire con il suo consenso.{' '}
         <strong>L’organizzazione è la sola responsabile dell’uso che fa del Servizio</strong> con i suoi membri,
-        volontari, collaboratori o ospiti: contenuto dei suoi Plan, scelta delle impostazioni, decisioni prese,
+        volontari, collaboratori o ospiti: contenuto dei suoi eventi, scelta delle impostazioni, decisioni prese,
         comunicazioni inviate e rispetto dei suoi statuti, regolamenti e della legge.</P>
       <P>Per i dati dei suoi membri che tratta tramite il Servizio (invitare persone, redigere una lista delle presenze o
         un verbale, conservare documenti), l’organizzazione stabilisce le finalità e risponde della loro liceità, in
@@ -83,13 +83,13 @@ const sections: TermsSection[] = [
     title: 'Ruolo dell’Editore e contenuti degli utenti',
     body: <>
       <P>L’Editore fornisce uno strumento tecnico e <strong>ospita i contenuti pubblicati dagli utenti</strong>{' '}
-        (messaggi, Plan, foto, file, voti…) senza crearli, sceglierli né controllarli in anticipo. Non ha alcun obbligo
+        (messaggi, evento, foto, file, voti…) senza crearli, sceglierli né controllarli in anticipo. Non ha alcun obbligo
         generale di sorvegliare questi contenuti né di ricercare attività illecite.</P>
       <P>Resti proprietario/a dei contenuti che pubblichi, ma concedi all’Editore una licenza non esclusiva, gratuita e
         mondiale per ospitarli, mostrarli e trasmetterli nella misura necessaria al funzionamento del Servizio. Sei
         l’unico/a responsabile di questi contenuti e garantisci di detenere i diritti necessari per condividerli.</P>
       <P>L’Editore può, senza esservi obbligato e senza preavviso, rimuovere qualsiasi contenuto, eliminare qualsiasi
-        Plan o Cerchio o limitare qualsiasi account che ritenga contrario alle presenti condizioni o alla legge, oppure
+        Evento o Cerchio o limitare qualsiasi account che ritenga contrario alle presenti condizioni o alla legge, oppure
         su richiesta di un’autorità.</P>
     </>,
   },
@@ -97,8 +97,8 @@ const sections: TermsSection[] = [
     title: 'Eventi organizzati tramite il Servizio',
     body: <>
       <P>EvLY è uno strumento di coordinamento: facilita l’organizzazione di incontri ed eventi reali, ma{' '}
-        <strong>l’Editore non è né organizzatore, né parte, né garante di alcun Plan</strong>. Non verifica né le
-        persone, né i luoghi, né le attività proposte. Unirsi a un Plan significa accettarne la descrizione, sotto la
+        <strong>l’Editore non è né organizzatore, né parte, né garante di alcun evento</strong>. Non verifica né le
+        persone, né i luoghi, né le attività proposte. Unirsi a un evento significa accettarne la descrizione, sotto la
         propria responsabilità.</P>
       <P><strong>Ognuno partecipa agli eventi a proprio rischio.</strong> L’Editore declina ogni responsabilità per lo
         svolgimento degli eventi organizzati tramite EvLY, compresi — senza limitarsi a — incidenti, lesioni, danni
@@ -125,7 +125,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Car pooling',
-    body: <P>La funzione di car pooling permette soltanto ai partecipanti di un Plan di mettersi in contatto.{' '}
+    body: <P>La funzione di car pooling permette soltanto ai partecipanti di un evento di mettersi in contatto.{' '}
       <strong>L’Editore non è un vettore</strong> e non interviene nei viaggi: ogni conducente resta l’unico
       responsabile del suo veicolo, della sua patente, della sua assicurazione, del rispetto delle norme della
       circolazione e delle condizioni concordate con i passeggeri, che viaggiano a proprio rischio.</P>,
@@ -182,7 +182,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Conservazione e perdita di dati',
-    body: <P>EvLY non è uno strumento di archiviazione. I Plan sono <strong>eliminati automaticamente e definitivamente
+    body: <P>EvLY non è uno strumento di archiviazione. Gli eventi sono <strong>eliminati automaticamente e definitivamente
       24 ore dopo la loro data di fine</strong> (in sola lettura durante queste 24 ore), con la loro conversazione, le foto, i file, i voti e le spese; i sondaggi sulle
       date lo sono alla loro scadenza (al massimo 30 giorni). Spetta a te scaricare in tempo ciò che desideri conservare
       (foto, riepilogo, verbale, documenti). L’Editore non garantisce il salvataggio dei dati e{' '}
@@ -199,8 +199,8 @@ const sections: TermsSection[] = [
         alla loro prestazione.</P>
       <P>I dettagli di questi trattamenti, i tuoi diritti e le durate di conservazione figurano nell’{' '}
         <PrivacyLink>informativa sulla privacy</PrivacyLink>, che fa fede. Puoi eliminare il tuo account e i tuoi dati
-        in qualsiasi momento dal menu («Elimina il mio account»). I Cerchi e i Plan che hai creato passano allora ad
-        altri membri, e i contenuti condivisi restano nei Plan fino alla loro eliminazione. Alcuni dati possono essere
+        in qualsiasi momento dal menu («Elimina il mio account»). I Cerchi e gli eventi che hai creato passano allora ad
+        altri membri, e i contenuti condivisi restano negli eventi fino alla loro eliminazione. Alcuni dati possono essere
         conservati oltre in caso di obbligo legale o di interesse legittimo (es. lotta contro le frodi).</P>
     </>,
   },
@@ -266,7 +266,7 @@ const sections: TermsSection[] = [
   },
   {
     title: 'Sospensione e risoluzione',
-    body: <P>L’Editore può sospendere o eliminare un account, un Cerchio o un Plan, a sua esclusiva discrezione e senza
+    body: <P>L’Editore può sospendere o eliminare un account, un Cerchio o un evento, a sua esclusiva discrezione e senza
       preavviso, in caso di violazione delle presenti condizioni, di comportamento dannoso per il Servizio o per i suoi
       membri, o per qualsiasi altro motivo legittimo. Puoi in qualsiasi momento smettere di usare il Servizio ed
       eliminare il tuo account.</P>,

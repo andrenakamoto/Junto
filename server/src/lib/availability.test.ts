@@ -37,7 +37,7 @@ describe('parseAvailability', () => {
     expect(parseAvailability({ slot: 'now', note: 'x'.repeat(61) })).toBeNull();
   });
 
-  it('« Plan proposé dès » facultatif, entre 2 et 10', () => {
+  it('« Événement proposé dès » facultatif, entre 2 et 10', () => {
     expect(parseAvailability({ slot: 'now', minPeople: 2 })?.minPeople).toBe(2);
     expect(parseAvailability({ slot: 'now', minPeople: null })?.minPeople).toBeNull();
     expect(parseAvailability({ slot: 'now', minPeople: 1 })).toBeNull();

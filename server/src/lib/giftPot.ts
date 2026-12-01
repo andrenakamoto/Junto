@@ -7,7 +7,7 @@ import { isCircleManager } from './circleRoles';
 // Pour une surprise : cacher le Plan à la personne fêtée (Plan surprise).
 
 export const POT_FEATURE = 'cagnotte';
-export const POT_DISABLED_ERROR = 'La cagnotte n’est pas activée pour ce Plan';
+export const POT_DISABLED_ERROR = 'La cagnotte n’est pas activée pour cet événement';
 export const POT_CURRENCIES = ['CHF', 'EUR'] as const;
 export const AMOUNT_MAX = 100000;
 export const FOR_WHOM_MAX = 60;

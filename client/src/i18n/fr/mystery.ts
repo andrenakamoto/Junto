@@ -1,4 +1,4 @@
-// Plan mystère (components/plans/MysteryTab.tsx)
+// événement mystère (components/plans/MysteryTab.tsx)
 const mystery = {
   "setup": {
     "title": "Prépare le mystère",
@@ -6,7 +6,7 @@ const mystery = {
     "realTitle": "Vrai titre (secret)",
     "realPlace": "Vrai lieu (secret)",
     "revealAt": "Dévoilement final",
-    "revealHint": "Le vrai titre et le vrai lieu apparaissent pour tous à cette heure, au plus tard au début du Plan.",
+    "revealHint": "Le vrai titre et le vrai lieu apparaissent pour tous à cette heure, au plus tard au début de l’événement.",
     "clues": "Indices",
     "cluesHint": "Chaque indice se dévoile tout seul à son heure, avec une notification.",
     "addClue": "Ajouter un indice",

@@ -66,7 +66,7 @@ import assemblyRoutes from './assembly';
 import planSummaryRoutes from './planSummary';
 import { removeUserFromShifts } from '../lib/volunteers';
 const router = Router();
-const GUESTS_RESERVED_ERROR = 'Les invitations de personnes extérieures sont réservées au créateur du Plan et aux organisateurs du Cercle';
+const GUESTS_RESERVED_ERROR = 'Les invitations de personnes extérieures sont réservées au créateur de l’événement et aux organisateurs du Cercle';
 router.use(requireAuth as any);
 // Plan terminé (lib/planLifecycle.ts) : lecture seule pendant les 24 h qui précèdent sa suppression
 router.use(lockEndedPlans(resolvePlanWrite, planRouterLock));
@@ -209,7 +209,7 @@ router.get('/', async (req: AuthRequest, res) => {
 // les montrer, et tous pour les responsables et la direction d'une Organisation. Rien pour un invité extérieur ni si la liste est réservée.
 router.get('/:id/last-names', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access || access.isExcluded) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access || access.isExcluded) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!access.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
   if (access.isGuest) { res.json({}); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, circleId: true, creatorId: true, membersVisibility: true, circle: { select: { organisationId: true } } } });
@@ -227,7 +227,7 @@ router.get('/:id/last-names', async (req: AuthRequest, res) => {
 router.get('/:id', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
   if (!access || access.isExcluded) {
-    res.status(404).json({ error: 'Plan introuvable' });
+    res.status(404).json({ error: 'Événement introuvable' });
     return;
   }
   if (!access.canView) {
@@ -239,7 +239,7 @@ router.get('/:id', async (req: AuthRequest, res) => {
     include: planInclude,
   });
   if (!plan) {
-    res.status(404).json({ error: 'Plan introuvable' });
+    res.status(404).json({ error: 'Événement introuvable' });
     return;
   }
   const { extraCircles, circle, ...rest } = plan;
@@ -294,10 +294,10 @@ router.get('/:id', async (req: AuthRequest, res) => {
 // POST /:id/nudge — relancer les membres qui n'ont pas encore répondu (créateur du Plan et organisation, une fois par jour)
 router.post('/:id/nudge', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access || access.isExcluded || !access.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access || access.isExcluded || !access.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, lastNudgeAt: true, endDate: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (plan.creatorId !== req.userId && !await isCircleManager(req.userId!, plan.circleId)) { res.status(403).json({ error: 'Réservé au créateur du Plan et aux organisateurs du Cercle' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (plan.creatorId !== req.userId && !await isCircleManager(req.userId!, plan.circleId)) { res.status(403).json({ error: 'Réservé au créateur de l’événement et aux organisateurs du Cercle' }); return; }
   if (nextNudgeAt(plan.lastNudgeAt)) { res.status(429).json({ error: 'Déjà relancé aujourd’hui : réessaie demain' }); return; }
   const pending = await pendingMembers(plan);
   if (!pending.length) { res.status(400).json({ error: 'Tout le monde a déjà répondu' }); return; }
@@ -316,7 +316,7 @@ router.post('/:id/nudge', async (req: AuthRequest, res) => {
 // PUT /:id/discover { region, category } — publier le Plan dans Découvrir (ou changer région / catégorie)
 router.put('/:id/discover', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, circleId: true } });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!(await canPublishPlan(req.userId!, plan))) { res.status(403).json({ error: 'Accès refusé' }); return; }
   const r = await publishPlan(plan.id, req.body?.region, req.body?.category, req.userId!);
   if ('error' in r) { res.status(400).json({ error: r.error }); return; }
@@ -326,7 +326,7 @@ router.put('/:id/discover', async (req: AuthRequest, res) => {
 // DELETE /:id/discover — retirer le Plan de Découvrir
 router.delete('/:id/discover', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, circleId: true } });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!(await canPublishPlan(req.userId!, plan))) { res.status(403).json({ error: 'Accès refusé' }); return; }
   await unpublishPlan(plan.id);
   res.json({ ok: true });
@@ -335,13 +335,13 @@ router.delete('/:id/discover', async (req: AuthRequest, res) => {
 // GET /:id/recap — récapitulatif PDF du Plan (lib/planRecap.ts)
 router.get('/:id/recap', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!(await canDownloadRecap(req.userId!, access.plan))) {
-    res.status(403).json({ error: 'Le récapitulatif est réservé au créateur du Plan et aux organisateurs du Cercle' });
+    res.status(403).json({ error: 'Le récapitulatif est réservé au créateur de l’événement et aux organisateurs du Cercle' });
     return;
   }
   const pdf = await buildPlanRecapPdf(req.params.id, requestLocale(req));
-  if (!pdf) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!pdf) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(pdf.filename)}`);
   res.send(pdf.buffer);
@@ -376,8 +376,8 @@ const INVALID_INVITE = "Ce lien d'invitation n'est plus valide";
 router.post('/:id/guest-link', async (req: AuthRequest, res) => {
   try {
     const access = await getPlanAccess(req.userId!, req.params.id);
-    if (!access || access.isExcluded) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-    if (!access.isPlanMember && !(await isCircleManager(req.userId!, access.plan.circleId))) { res.status(403).json({ error: 'Rejoins ce Plan pour pouvoir inviter' }); return; }
+    if (!access || access.isExcluded) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+    if (!access.isPlanMember && !(await isCircleManager(req.userId!, access.plan.circleId))) { res.status(403).json({ error: 'Rejoins cet événement pour pouvoir inviter' }); return; }
     const rules = await prisma.plan.findUnique({ where: { id: access.plan.id }, select: { creatorId: true, circleId: true, guestInviteMode: true, visibility: true } });
     if (!rules || !(await canInviteGuests(req.userId!, rules))) { res.status(403).json({ error: GUESTS_RESERVED_ERROR }); return; }
     // Deux demandes en même temps (fenêtre « Inviter » ouverte juste après la création) : la seconde relit le lien créé
@@ -402,13 +402,13 @@ router.post('/:id/guest-link', async (req: AuthRequest, res) => {
 router.delete('/:id/members/:userId', async (req: AuthRequest, res) => {
   const planId = req.params.id, target = req.params.userId, io = req.app.get('io');
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, creatorId: true, circleId: true } });
-  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !(await getPlanAccess(req.userId!, plan.id))?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (plan.creatorId !== req.userId && !(await isCircleManager(req.userId!, plan.circleId))) { res.status(403).json({ error: 'Réservé au créateur et aux organisateurs du Cercle' }); return; }
   if (target === req.userId) { res.status(400).json({ error: 'Pour partir toi-même, réponds « Absent(e) »' }); return; }
-  if (target === plan.creatorId) { res.status(403).json({ error: 'Le créateur du Plan ne peut pas être retiré' }); return; }
+  if (target === plan.creatorId) { res.status(403).json({ error: 'Le créateur de l’événement ne peut pas être retiré' }); return; }
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId: target, planId } }, include: { user: { select: { pseudo: true } } } });
   const waiting = await prisma.planWaitlist.findUnique({ where: { planId_userId: { planId, userId: target } } }).catch(() => null);
-  if (!member && !waiting) { res.status(404).json({ error: 'Cette personne ne participe pas au Plan' }); return; }
+  if (!member && !waiting) { res.status(404).json({ error: 'Cette personne ne participe pas à l’événement' }); return; }
   if (member) {
     await removeUserFromRides(io, planId, target, member.user.pseudo).catch(e => console.error('[remove rides]', e));
     await removeFromPlanGames(planId, target);
@@ -420,7 +420,7 @@ router.delete('/:id/members/:userId', async (req: AuthRequest, res) => {
     prisma.planDeleteVote.deleteMany({ where: { planId, userId: target } }),
     prisma.planExclusion.upsert({ where: { planId_userId: { planId, userId: target } }, create: { planId, userId: target, removed: true }, update: { removed: true } }),
   ]);
-  notifyUser(io, target, { type: 'plan_gone', planTitle: plan.title, preview: 'Tu ne fais plus partie de ce Plan' });
+  notifyUser(io, target, { type: 'plan_gone', planTitle: plan.title, preview: 'Tu ne fais plus partie de cet événement' });
   io?.to(`user:${target}`).emit('plan-updated', { planId });
   res.json({ ok: true });
   promoteFromWaitlist(io, planId).catch(e => console.error('[waitlist remove]', e));
@@ -429,7 +429,7 @@ router.delete('/:id/members/:userId', async (req: AuthRequest, res) => {
 router.post('/:id/guest-link/reset', async (req: AuthRequest, res) => {
   try {
     const access = await getPlanAccess(req.userId!, req.params.id);
-    if (!access || access.isExcluded) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!access || access.isExcluded) { res.status(404).json({ error: 'Événement introuvable' }); return; }
     if (access.plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur' }); return; }
     const token = newGuestToken();
     await prisma.planGuestLink.upsert({
@@ -490,7 +490,7 @@ router.post('/guest-invite/:token/accept', async (req: AuthRequest, res) => {
     if (access.isPlanMember) { res.json({ planId: plan.id }); return; }
     // Une place libre, et personne de la liste d'attente avant (elle passe en premier)
     if (!(await hasFreeSpot(plan))) {
-      res.status(409).json({ error: 'Ce Plan est complet' }); return;
+      res.status(409).json({ error: 'Cet événement est complet' }); return;
     }
     await prisma.planMember.create({ data: { userId: req.userId!, planId: plan.id, rsvp: 'in' } });
     await markAllSeen(plan.id, req.userId!);
@@ -507,7 +507,7 @@ router.post('/guest-invite/:token/accept', async (req: AuthRequest, res) => {
 router.put('/:id', async (req: AuthRequest, res) => {
   try {
     const plan = await prisma.plan.findUnique({ where: { id: req.params.id } });
-    if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+    if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
     // Créateur : tout. Paramètre « tous les participants » : les membres du Plan (hors invités
     // externes) modifient seulement les dates et le lieu ; le reste garde sa valeur actuelle.
@@ -543,7 +543,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
     }
     const planStart = newEventDate && !isNaN(newEventDate.getTime()) ? newEventDate : new Date();
     if (newEndDate.getTime() - planStart.getTime() > MAX_PLAN_DURATION_MS) {
-      res.status(400).json({ error: 'Un Plan ne peut pas durer plus de 3 semaines' }); return;
+      res.status(400).json({ error: 'Un événement ne peut pas durer plus de 3 semaines' }); return;
     }
     let newMaxParticipants: number | null = null;
     if (maxParticipants !== undefined && maxParticipants !== null && maxParticipants !== '') {
@@ -593,7 +593,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
     if (!deletionMode || !disabledFeatures || !enabledFeatures || !editMode || !importantInfoMode || !membersVisibility || !filesMode || !guestInviteMode) { res.status(400).json({ error: 'Paramètres avancés invalides' }); return; }
     // L'Assemblée réunit les membres d'un seul Cercle : pas dans un Plan pour plusieurs Cercles
     if (enabledFeatures.includes('assemblee') && !plan.enabledFeatures.includes('assemblee') && (await planCircleIds(plan)).length > 1) {
-      res.status(400).json({ error: 'L’Assemblée n’est pas disponible dans un Plan pour plusieurs Cercles' }); return;
+      res.status(400).json({ error: 'L’Assemblée n’est pas disponible dans un événement pour plusieurs Cercles' }); return;
     }
     // Père Noël secret : la date du Plan est celle de l'échange, la fin vient après
     const santaError = santaDateError(enabledFeatures, newEventDate, newEndDate);
@@ -678,11 +678,11 @@ router.put('/:id', async (req: AuthRequest, res) => {
 router.post('/:id/waitlist', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, maxParticipants: true, endDate: true } });
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!plan || !access || access.isExcluded || !access.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !access || access.isExcluded || !access.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!access.isCircleMember) { res.status(403).json({ error: 'La liste d’attente est réservée aux membres du Cercle' }); return; }
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId: req.userId!, planId: plan.id } }, select: { rsvp: true } });
-  if (member && member.rsvp !== 'out') { res.status(409).json({ error: 'Tu participes déjà à ce Plan' }); return; }
-  if (await hasFreeSpot(plan, req.userId!)) { res.status(409).json({ error: 'Il reste de la place : rejoins directement le Plan', full: false }); return; }
+  if (member && member.rsvp !== 'out') { res.status(409).json({ error: 'Tu participes déjà à cet événement' }); return; }
+  if (await hasFreeSpot(plan, req.userId!)) { res.status(409).json({ error: 'Il reste de la place : rejoins directement l’événement', full: false }); return; }
   await prisma.planWaitlist.upsert({
     where: { planId_userId: { planId: plan.id, userId: req.userId! } },
     create: { planId: plan.id, userId: req.userId! }, update: {},
@@ -702,7 +702,7 @@ router.post('/:id/join', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id } });
   const access = await getPlanAccess(req.userId!, req.params.id);
   if (!plan || !access || access.isExcluded) {
-    res.status(404).json({ error: 'Plan introuvable' });
+    res.status(404).json({ error: 'Événement introuvable' });
     return;
   }
   // Les invités externes arrivent par le lien d'invitation, pas par ici
@@ -714,14 +714,14 @@ router.post('/:id/join', async (req: AuthRequest, res) => {
     where: { userId_planId: { userId: req.userId!, planId: req.params.id } },
   });
   if (existing) {
-    res.status(409).json({ error: 'Tu es déjà dans ce Plan' });
+    res.status(409).json({ error: 'Tu es déjà dans cet événement' });
     return;
   }
   // Réponse donnée en rejoignant (2026-11-03, « Tu viens ? ») ; sans rien, « Je suis in » comme avant (anciennes apps).
   // « Je passe » n'occupe pas de place et ne prévient personne.
   const rsvp = req.body?.rsvp === 'maybe' || req.body?.rsvp === 'out' ? req.body.rsvp as 'maybe' | 'out' : 'in';
   if (rsvp !== 'out' && !(await hasFreeSpot(plan, req.userId!))) {
-    res.status(409).json({ error: 'Ce Plan est complet', full: true });
+    res.status(409).json({ error: 'Cet événement est complet', full: true });
     return;
   }
   await prisma.planMember.create({ data: { userId: req.userId!, planId: req.params.id, rsvp } });
@@ -787,11 +787,11 @@ router.post('/:id/join', async (req: AuthRequest, res) => {
 router.put('/:id/party', async (req: AuthRequest, res) => {
   const targetId = typeof req.body?.userId === 'string' ? req.body.userId : req.userId!;
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, circleId: true, maxParticipants: true, companionsMax: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (targetId !== req.userId && plan.creatorId !== req.userId && !(await isCircleManager(req.userId!, plan.circleId))) {
-    res.status(403).json({ error: 'Seul le créateur du Plan peut le changer pour quelqu’un d’autre' }); return;
+    res.status(403).json({ error: 'Seul le créateur de l’événement peut le changer pour quelqu’un d’autre' }); return;
   }
-  if (plan.companionsMax === 0) { res.status(400).json({ error: 'Les accompagnants ne sont pas prévus pour ce Plan' }); return; }
+  if (plan.companionsMax === 0) { res.status(400).json({ error: 'Les accompagnants ne sont pas prévus pour cet événement' }); return; }
   const size = parsePartySize(req.body?.size, plan.companionsMax);
   if (size === null) { res.status(400).json({ error: `De 1 à ${plan.companionsMax + 1} personnes` }); return; }
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId: targetId, planId: plan.id } }, select: { rsvp: true, partySize: true } });
@@ -818,7 +818,7 @@ router.put('/:id/rsvp', async (req: AuthRequest, res) => {
     });
     // Revenir (de « Je passe » à « in » / « peut-être ») demande une place libre
     if (before?.rsvp === 'out' && rsvp !== 'out' && !(await hasFreeSpot(before.plan, req.userId!))) {
-      res.status(409).json({ error: 'Ce Plan est complet : inscris-toi sur la liste d’attente', full: true });
+      res.status(409).json({ error: 'Cet événement est complet : inscris-toi sur la liste d’attente', full: true });
       return;
     }
     const member = await prisma.planMember.update({
@@ -843,7 +843,7 @@ router.put('/:id/rsvp', async (req: AuthRequest, res) => {
     // Une place libérée : la première personne en attente la prend
     if (rsvp === 'out' && before && before.rsvp !== 'out') promoteFromWaitlist(req.app.get('io'), req.params.id).catch(e => console.error('[waitlist rsvp]', e));
   } catch {
-    res.status(404).json({ error: 'Tu n\'es pas membre de ce Plan' });
+    res.status(404).json({ error: 'Tu n\'es pas membre de cet événement' });
   }
 });
 
@@ -989,7 +989,7 @@ async function editableItem(req: AuthRequest, res: any) {
   const item = await prisma.bringItem.findUnique({ where: { id: req.params.itemId }, include: { plan: { select: { creatorId: true } } } });
   if (!item) { res.status(404).json({ error: 'Élément introuvable' }); return null; }
   if (item.createdById !== req.userId && item.plan.creatorId !== req.userId) {
-    res.status(403).json({ error: 'Seuls la personne qui l’a ajouté et le créateur du Plan peuvent le modifier' }); return null;
+    res.status(403).json({ error: 'Seuls la personne qui l’a ajouté et le créateur de l’événement peuvent le modifier' }); return null;
   }
   if (await isFeatureDisabled(item.planId, 'depenses')) { res.status(403).json({ error: FEATURE_DISABLED_ERROR }); return null; }
   return item;
@@ -1040,10 +1040,10 @@ router.put('/items/:itemId/claim', async (req: AuthRequest, res) => {
 // modification des dates et du lieu (editMode).
 router.put('/:id/important-info', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, importantInfo: true, importantInfoMode: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const allowed = plan.creatorId === req.userId
     || (plan.importantInfoMode === 'all' && await assertPlanMember(req.userId!, plan.id));
-  if (!allowed) { res.status(403).json({ error: 'Seul le créateur du Plan peut modifier ces informations' }); return; }
+  if (!allowed) { res.status(403).json({ error: 'Seul le créateur de l’événement peut modifier ces informations' }); return; }
   const importantInfo = parseImportantInfo(req.body?.importantInfo);
   if (importantInfo === undefined) { res.status(400).json({ error: `Informations importantes : ${IMPORTANT_INFO_MAX} caractères maximum` }); return; }
   if (importantInfo !== plan.importantInfo) {
@@ -1059,8 +1059,8 @@ router.put('/:id/important-info', async (req: AuthRequest, res) => {
 // la répétition (menu « Arrêter la répétition » : recurrence null)
 router.put('/:id/recurrence', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, eventDate: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
   const repeat = parseRecurrenceInput(req.body?.recurrence, req.body?.recurrenceUntil, plan.eventDate);
   if ('error' in repeat) { res.status(400).json({ error: repeat.error }); return; }
   await prisma.plan.update({ where: { id: plan.id }, data: repeat });
@@ -1071,9 +1071,9 @@ router.put('/:id/recurrence', async (req: AuthRequest, res) => {
 // est créé tout de suite, puis celui-ci est supprimé (photos comprises).
 router.post('/:id/skip', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, creatorId: true, recurrence: true, nextOccurrenceId: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur du Plan' }); return; }
-  if (!plan.recurrence || plan.nextOccurrenceId) { res.status(400).json({ error: 'Ce Plan ne se répète pas' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (plan.creatorId !== req.userId) { res.status(403).json({ error: 'Réservé au créateur de l’événement' }); return; }
+  if (!plan.recurrence || plan.nextOccurrenceId) { res.status(400).json({ error: 'Cet événement ne se répète pas' }); return; }
   const nextPlanId = await skipOccurrence(req.app, plan.id, createPlanInCircle);
   res.json({ nextPlanId });
 });
@@ -1087,14 +1087,14 @@ router.post('/:id/vote-delete', async (req: AuthRequest, res) => {
     where: { id: planId },
     include: { members: true, deleteVotes: true },
   });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
 
   const isMember = plan.members.some(m => m.userId === userId);
   if (!isMember) { res.status(403).json({ error: 'Accès refusé' }); return; }
 
   if (plan.deletionMode === 'creator') {
     // Paramètre avancé : le créateur supprime seul, sans vote
-    if (plan.creatorId !== userId) { res.status(403).json({ error: 'Seul le créateur peut supprimer ce Plan' }); return; }
+    if (plan.creatorId !== userId) { res.status(403).json({ error: 'Seul le créateur peut supprimer cet événement' }); return; }
     const notice = await prepareCancelNotice([planId], 'deleted', userId);
     await purgePlanFiles([planId]);
     await prisma.plan.delete({ where: { id: planId } });
@@ -1251,7 +1251,7 @@ router.post('/:id/reimbursements', async (req: AuthRequest, res) => {
   const currency = req.body.currency === undefined ? 'CHF' : parseCurrency(req.body.currency);
   if (!currency) { res.status(400).json({ error: 'Devise invalide (CHF ou EUR)' }); return; }
   if (!(await assertPlanMember(toUserId, req.params.id))) {
-    res.status(400).json({ error: 'Le destinataire doit être membre du Plan' });
+    res.status(400).json({ error: 'Le destinataire doit être membre de l’événement' });
     return;
   }
   const reimbursement = await prisma.reimbursement.create({
@@ -1263,7 +1263,7 @@ router.post('/:id/reimbursements', async (req: AuthRequest, res) => {
 // Export iCal (.ics) d'un Plan
 router.get('/:id/ical', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!(await assertPlanMember(req.userId!, req.params.id))) {
     res.status(403).json({ error: 'Accès refusé' });
     return;
@@ -1273,7 +1273,7 @@ router.get('/:id/ical', async (req: AuthRequest, res) => {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//EvLY//Plan//FR',
+    'PRODID:-//EvLY//événement//FR',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${plan.id}@estelle.fan`,

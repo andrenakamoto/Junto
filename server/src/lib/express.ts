@@ -13,7 +13,7 @@ import type { Locale } from './i18n';
 //   À l'inscription avec ce jeton, le même compte devient un compte normal ; à la connexion
 //   à un compte existant, ses Plans y sont transférés (absorbLightUser).
 
-export const PERSONAL_CIRCLE_NAME = 'Mes Plans';
+export const PERSONAL_CIRCLE_NAME = 'Mes événements';
 export const EXPRESS_TITLE_MAX = 100;
 
 function code(length = 6) {
@@ -23,10 +23,10 @@ function code(length = 6) {
 
 // Nom et description du Cercle personnel, dans la langue de l'organisateur au moment de sa création
 const PERSONAL_CIRCLE: Record<Locale, { name: string; description: string }> = {
-  fr: { name: PERSONAL_CIRCLE_NAME, description: 'Tes Plans partagés par lien' },
-  de: { name: 'Meine Pläne', description: 'Deine per Link geteilten Pläne' },
-  it: { name: 'I miei Plan', description: 'I tuoi Plan condivisi tramite link' },
-  en: { name: 'My Plans', description: 'Your Plans shared by link' },
+  fr: { name: PERSONAL_CIRCLE_NAME, description: 'Tes événements partagés par lien' },
+  de: { name: 'Meine Events', description: 'Deine per Link geteilten Events' },
+  it: { name: 'I miei eventi', description: 'I tuoi eventi condivisi tramite link' },
+  en: { name: 'My events', description: 'Your events shared by link' },
 };
 
 export async function getOrCreatePersonalCircle(userId: string, locale: Locale = 'fr') {

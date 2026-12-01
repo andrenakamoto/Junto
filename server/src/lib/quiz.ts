@@ -7,7 +7,7 @@ import { isCircleManager } from './circleRoles';
 // la bonne réponse qu'une fois la question close (tout le monde a répondu, ou temps écoulé).
 
 export const QUIZ_FEATURE = 'quiz';
-export const QUIZ_DISABLED_ERROR = 'Le quiz n’est pas activé pour ce Plan';
+export const QUIZ_DISABLED_ERROR = 'Le quiz n’est pas activé pour cet événement';
 export const QUESTION_MAX = 300;
 export const OPTION_MAX = 120;
 export const MAX_QUESTIONS = 50;

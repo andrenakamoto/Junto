@@ -17,7 +17,7 @@ const legal: Dict['legal'] = {
   unsub: {
     title: 'Unsubscribe',
     loading: 'Loading…',
-    digest: 'You will no longer receive the weekly summary of your Plans by email.',
+    digest: 'You will no longer receive the weekly summary of your events by email.',
     cockpit: 'You will no longer receive the Monday summary of the “{{org}}” cockpit.',
     button: 'Unsubscribe',
     done: 'Done: you are unsubscribed.',

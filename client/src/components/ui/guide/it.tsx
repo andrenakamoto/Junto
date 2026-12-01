@@ -8,25 +8,25 @@ const groups: Group[] = [
       {
         id: 'discussion', emoji: '💬', title: 'Discussione del Cerchio', summary: "Parlare tra un'uscita e l'altra, senza mescolare tutto",
         body: <>
-          <P>Ogni Cerchio può avere la sua <strong>Discussione</strong>: la scheda «💬 Discussione» in cima all'elenco dei Plan. Lì si parla di
+          <P>Ogni Cerchio può avere la sua <strong>Discussione</strong>: la scheda «💬 Discussione» in cima all'elenco degli eventi. Lì si parla di
             tutto ciò che non è ancora un'uscita («Qualcuno è libero sabato?»). I messaggi <strong>scompaiono dopo 7 giorni</strong> (in un’Organizzazione dopo 3 mesi, le foto dopo 1 mese):
-            ciò che conta va in un Plan.</P>
-          <P><strong>Fare un Plan</strong> sotto un messaggio apre «Crea un Plan» con quel messaggio come titolo. Reazioni, foto e menzioni
-            @pseudo come nella chat di un Plan.</P>
+            ciò che conta va in un evento.</P>
+          <P><strong>Fare un evento</strong> sotto un messaggio apre «Crea un evento» con quel messaggio come titolo. Reazioni, foto e menzioni
+            @pseudo come nella chat di un evento.</P>
           <P>Chi ha creato il Cerchio e gli organizzatori scelgono nelle impostazioni del Cerchio: <strong>Aperta</strong> (tutti scrivono),{' '}
             <strong>Annunci</strong> (scrivono solo loro, gli altri reagiscono) o <strong>Disattivata</strong>. Notifiche: un punto
             arancione e un push a ogni messaggio (in Notifiche puoi limitarle ai messaggi in cui sei menzionato/a).</P>
         </>,
       },
       {
-        id: 'vocabulaire', emoji: '🧭', title: 'Cerchio, Plan, Chat', summary: 'Le tre parole da conoscere',
+        id: 'vocabulaire', emoji: '🧭', title: 'Cerchio, evento, Chat', summary: 'Le tre parole da conoscere',
         body: <>
           <P>Un <strong>Cerchio</strong> è il tuo gruppo: amici, famiglia, colleghi, club, associazione. Un{' '}
-            <strong>Plan</strong> è un evento preciso in un Cerchio («Pizza venerdì?», «Tombola annuale»). Ogni Plan ha la
+            <strong>Evento</strong> è un evento preciso in un Cerchio («Pizza venerdì?», «Tombola annuale»). Ogni evento ha la
             sua <strong>Chat</strong> e le sue sezioni: un compleanno e un aperitivo non si mescolano mai.</P>
-          <P>A sinistra: <strong>«+ Crea»</strong> (un Plan, un sondaggio di date, un Cerchio o unirsi a un Cerchio), poi{' '}
-            <strong>«Tutti i miei plan»</strong> (per data, in elenco o in <strong>calendario</strong>), «Scopri» e i tuoi Cerchi.
-            Cerchi e Plan di un Cerchio sono ordinati per ultima attività.</P>
+          <P>A sinistra: <strong>«+ Crea»</strong> (un evento, un sondaggio di date, un Cerchio o unirsi a un Cerchio), poi{' '}
+            <strong>«Tutti i miei eventi»</strong> (per data, in elenco o in <strong>calendario</strong>), «Scopri» e i tuoi Cerchi.
+            Cerchi ed eventi di un Cerchio sono ordinati per ultima attività.</P>
         </>,
       },
       {
@@ -37,7 +37,7 @@ const groups: Group[] = [
             un membro può anche invitarti con pseudonimo o email: l’invito arriva nella campanella 🔔.</P>
           <P>A seconda del Cerchio, una richiesta è accettata dagli <strong>organizzatori</strong> (per impostazione
             predefinita), con un voto a maggioranza dei membri o subito. In modalità voto nessuno può rifiutare da solo.</P>
-          <P>La lista dei membri si apre toccando «N membri» sul Cerchio o il pulsante <strong>«Membri»</strong> in cima ai suoi Plan (le altre azioni del Cerchio sono nel menu ⋯): chi è online,
+          <P>La lista dei membri si apre toccando «N membri» sul Cerchio o il pulsante <strong>«Membri»</strong> in cima ai suoi eventi (le altre azioni del Cerchio sono nel menu ⋯): chi è online,
             ruoli, pulsante «Invita».</P>
         </>,
       },
@@ -46,7 +46,7 @@ const groups: Group[] = [
         body: <>
           <P>Il pulsante <strong>«Contatti»</strong> (nel menu ☰ in fondo all'elenco dei Cerchi) riunisce tutte le persone con cui
             condividi un Cerchio, con i Cerchi in comune. Cerca per nome o pseudo; toccando un Cerchio lo apri.</P>
-          <P>Toccando una persona si apre la sua <strong>scheda</strong>: Cerchi e Plan in arrivo in comune, <strong>«Fare un Plan»</strong>{' '}
+          <P>Toccando una persona si apre la sua <strong>scheda</strong>: Cerchi e evento in arrivo in comune, <strong>«Fare un evento»</strong>{' '}
             in un Cerchio in comune e <strong>«Invita»</strong> in uno dei tuoi altri Cerchi. La stessa scheda si apre toccando un avatar
             (membri, chat).</P>
           <P>In «Invita» di un Cerchio, <strong>«Tra i miei contatti»</strong> propone i membri dei tuoi altri Cerchi: selezionali e
@@ -57,57 +57,57 @@ const groups: Group[] = [
       {
         id: 'decouvrir', emoji: '🧭', title: 'Scopri', summary: 'Le uscite vicino a te, e andarci insieme',
         body: <>
-          <P>Il pulsante <strong>«Scopri»</strong> (accanto a «Tutti i miei plan») mostra gli eventi dei prossimi 14 giorni e delle
+          <P>Il pulsante <strong>«Scopri»</strong> (accanto a «Tutti i miei eventi») mostra gli eventi dei prossimi 14 giorni e delle
             <strong> idee per uscire</strong> (escape game, bowling, musei, ristoranti per cucina…) in tutta la <strong>Svizzera</strong> e nella <strong>Francia vicina</strong> (Ain, Alta Savoia).
-            Scegli il luogo (una città, un paese o «Vicino a me») e il raggio (10, 25 o 50 km), filtra per giorno o categoria, oppure cerca una parola («salsa», «concerto»…). Il pulsante <strong>«Mappa»</strong> mostra tutto sulla mappa di swisstopo; tocca uno spillo per vedere il luogo. Anche su un luogo, «Andarci con un Cerchio» propone un Plan (la data la scegli tu).</P>
-          <P>Su un evento, <strong>«Andarci con un Cerchio»</strong> apre un Plan già compilato (titolo, data, luogo, link) nel
+            Scegli il luogo (una città, un paese o «Vicino a me») e il raggio (10, 25 o 50 km), filtra per giorno o categoria, oppure cerca una parola («salsa», «concerto»…). Il pulsante <strong>«Mappa»</strong> mostra tutto sulla mappa di swisstopo; tocca uno spillo per vedere il luogo. Anche su un luogo, «Andarci con un Cerchio» propone un evento (la data la scegli tu).</P>
+          <P>Su un evento, <strong>«Andarci con un Cerchio»</strong> apre un evento già compilato (titolo, data, luogo, link) nel
             Cerchio che preferisci; <strong>«Più info»</strong> apre il sito dell’organizzatore o dell’agenda da cui proviene l’annuncio.</P>
           <P>Gli annunci provengono da agende pubbliche (per esempio quella della Città di Ginevra) e dal team di EvLY.
             <strong> Possono contenere errori</strong>: verifica sempre sul sito dell’organizzatore e usa «Segnala un errore» se
             qualcosa non va. Scopri è visibile anche senza account, su evly.ch/sorties.</P>
-          <P><strong>«Pubblica un evento pubblico»</strong> arriva presto per gli organizzatori: lascia i tuoi dati per essere avvisato. Gli account già autorizzati da EvLY pubblicano un Plan in <strong>modalità annuncio</strong> con <strong>«Pubblica in Scopri»</strong> (menu ⋮ o icona 🧭 del Plan): l'annuncio segue il Plan e ognuno può <strong>«Iscriversi»</strong> tramite il link d'invito.</P>
+          <P><strong>«Pubblica un evento pubblico»</strong> arriva presto per gli organizzatori: lascia i tuoi dati per essere avvisato. Gli account già autorizzati da EvLY pubblicano un evento in <strong>modalità annuncio</strong> con <strong>«Pubblica in Scopri»</strong> (menu ⋮ o icona 🧭 dell’evento): l'annuncio segue l’evento e ognuno può <strong>«Iscriversi»</strong> tramite il link d'invito.</P>
         </>,
       },
       {
-        id: 'dispo', emoji: '🟢', title: '«Sono libero/a»', summary: 'Dire che si è liberi, e farne un Plan',
+        id: 'dispo', emoji: '🟢', title: '«Sono libero/a»', summary: 'Dire che si è liberi, e farne un evento',
         body: <>
           <P>In un Cerchio, <strong>«Sono libero/a»</strong> (il pulsante verde, accanto a «Discussione»): <strong>adesso</strong> (per 3 ore) o{' '}
             <strong>stasera</strong>, se vuoi con un'attività (🍻 Aperitivo, 🍕 Mangiare, 🎬 Cinema…) e una parola. Puoi dirlo in più
             Cerchi alla volta. I membri ricevono una notifica e la scheda del Cerchio mostra «🟢 3 liberi».</P>
-          <P>Appena <strong>abbastanza persone sono libere</strong> (3 di default), <strong>«Lancia un Plan»</strong> propone un Plan
+          <P>Appena <strong>abbastanza persone sono libere</strong> (3 di default), <strong>«Lancia un evento»</strong> propone un evento
             pronto («Aperitivo stasera 🍻», ora proposta); poi le disponibilità si cancellano. Tutto sparisce anche da solo alla fine
             del momento scelto.</P>
-          <P>Nella finestra, <strong>«Plan proposto da»</strong> riprende il numero del Cerchio; puoi cambiarlo per la tua disponibilità (per esempio «da 2» se ti basta un incontro a due).</P>
+          <P>Nella finestra, <strong>«Evento proposto da»</strong> riprende il numero del Cerchio; puoi cambiarlo per la tua disponibilità (per esempio «da 2» se ti basta un incontro a due).</P>
           <P>La funzione è <strong>disattivata per impostazione predefinita</strong>: chi ha creato il Cerchio e gli organizzatori la attivano o la disattivano e scelgono il numero di persone nelle
             impostazioni del Cerchio. Per non ricevere più notifiche: Notifiche → «Chi è libero nei miei Cerchi».</P>
         </>,
       },
       {
-        id: 'plan', emoji: '📅', title: 'Creare e modificare un Plan', summary: 'Titolo, data, luogo, limite, funzioni',
+        id: 'plan', emoji: '📅', title: 'Creare e modificare un evento', summary: 'Titolo, data, luogo, limite, funzioni',
         body: <>
-          <P>Il modo più veloce: <strong>«+ Crea» › Plan standard</strong>, in cima all'elenco dei Cerchi. Compili il Plan, poi scegli
+          <P>Il modo più veloce: <strong>«+ Crea» › Evento semplice</strong>, in cima all'elenco dei Cerchi. Compili l’evento, poi scegli
             <strong>con chi</strong>: uno dei tuoi Cerchi, o <strong>«Solo un link»</strong> (inviti chi vuoi, anche senza l'app). Luogo
-            non ancora scelto? Spunta <strong>«Da definire»</strong> e aggiungilo più tardi. Una volta creato il Plan, tocca
-            <strong>«Invita»</strong> in alto nel Plan per inviare il link. Nel Plan, Passaggi, Voti e Spese compaiono solo se servono: altrimenti tocca <strong>«+ Aggiungi»</strong>.</P>
-          <P><strong>«Crea un Plan»</strong> in fondo alla lista dei Plan: titolo, descrizione, data, luogo, limite di
+            non ancora scelto? Spunta <strong>«Da definire»</strong> e aggiungilo più tardi. Una volta creato l’evento, tocca
+            <strong>«Invita»</strong> in alto nell’evento per inviare il link. Nell’evento, Passaggi, Voti e Spese compaiono solo se servono: altrimenti tocca <strong>«+ Aggiungi»</strong>.</P>
+          <P><strong>«Crea un evento»</strong> in fondo alla lista degli eventi: titolo, descrizione, data, luogo, limite di
             partecipanti, <strong>informazioni importanti</strong> (riquadro ben visibile). La <strong>data di fine è
-            obbligatoria</strong>: quel giorno il Plan viene eliminato (al massimo 3 settimane dopo l’inizio). I membri del
+            obbligatoria</strong>: quel giorno l’evento viene eliminato (al massimo 3 settimane dopo l’inizio). I membri del
             Cerchio vengono avvisati.</P>
-          <P>Il creatore modifica il suo Plan con la matita; può permettere a tutti di cambiare date e luogo, o le
+          <P>Il creatore modifica il suo evento con la matita; può permettere a tutti di cambiare date e luogo, o le
             informazioni importanti. Ogni modifica è conservata nella <strong>cronologia</strong>.</P>
-          <P>In <strong>«Impostazioni avanzate»</strong>, la lista <strong>«Funzioni del Plan»</strong> è ordinata per
+          <P>In <strong>«Impostazioni avanzate»</strong>, la lista <strong>«Funzioni dell’evento»</strong> è ordinata per
             categoria (Comunicare, Organizzare, Festeggiare e regalare, Giocare): togli la spunta a ciò che non ti serve e
             spunta le funzioni da attivare (turni, assemblea, colletta, giochi…). Modificabile in seguito con l’icona
-            impostazioni del Plan.</P>
+            impostazioni dell’evento.</P>
         </>,
       },
       {
-        id: 'types', emoji: '✨', title: 'Plan standard o Plan specifico', summary: 'Plan già impostati: sorpresa, Babbo Natale segreto, assemblea…',
+        id: 'types', emoji: '✨', title: 'Evento semplice o modello', summary: 'Modelli già impostati: sorpresa, Babbo Natale segreto, assemblea…',
         body: <>
-          <P>In un Cerchio, <strong>«Crea»</strong> propone <strong>Plan standard</strong> (un’uscita, un evento),
-            <strong> Plan specifico</strong> e <strong>Proponi delle date</strong>. Un Plan specifico è già impostato per il suo uso:</P>
-          <P>🎂 <strong>Sorpresa</strong> (scegli per chi: il Plan le è nascosto, colletta attivata) · 🎅 <strong>Babbo Natale segreto</strong>
-            (dal 24 al 31 dicembre; dopo lo scambio dei regali, la rivelazione chiude il Plan la sera stessa) · 🗳️ <strong>Assemblea</strong>
+          <P>In un Cerchio, <strong>«Crea»</strong> propone <strong>Evento semplice</strong> (l’essenziale in 30 secondi),
+            <strong> Partire da un modello</strong> e <strong>Proponi delle date</strong>. Un modello è già impostato per il suo uso:</P>
+          <P>🎂 <strong>Sorpresa</strong> (scegli per chi: l’evento le è nascosto, colletta attivata) · 🎅 <strong>Babbo Natale segreto</strong>
+            (dal 24 al 31 dicembre; dopo lo scambio dei regali, la rivelazione chiude l’evento la sera stessa) · 🗳️ <strong>Assemblea</strong>
             (creatore e organizzatori del Cerchio) · 📋 <strong>Organizzazione in gruppo</strong> (programma dei compiti) · 📣 <strong>Annuncio</strong>
             (modalità annuncio) · 🔁 <strong>Corso</strong> (ogni settimana, 1 h 30) · 🎲 <strong>Serata giochi</strong> (scegli i giochi) ·
             🧳 <strong>Weekend o viaggio</strong> (su più giorni).</P>
@@ -117,51 +117,51 @@ const groups: Group[] = [
       {
         id: 'repondre', emoji: '✋', title: 'Rispondere e lista d’attesa', summary: 'Ci sono · Forse · Assente',
         body: <>
-          <P>Unirsi a un Plan significa dare il proprio accordo: <strong>Ci sono</strong>, <strong>Forse</strong> o{' '}
+          <P>Unirsi a un evento significa dare il proprio accordo: <strong>Ci sono</strong>, <strong>Forse</strong> o{' '}
             <strong>Assente</strong>, visibile a tutti i partecipanti. Gli altri sono avvisati quando qualcuno arriva o si
             ritira.</P>
-          <P><strong>Lista d’attesa</strong>: un Plan con un limite è completo quando i «Ci sono» e i «Forse» lo
+          <P><strong>Lista d’attesa</strong>: un evento con un limite è completo quando i «Ci sono» e i «Forse» lo
             raggiungono. Iscriviti in attesa: appena si libera un posto, vieni iscritto/a automaticamente, in ordine, e
             avvisato/a. La tua posizione appare sulla scheda («In attesa n°2»).</P>
           <P><strong>Rubrica Membri</strong>: le risposte per gruppo (Ci sono, Forse, lista d’attesa, Assente) e i membri del Cerchio
             che <strong>non hanno ancora risposto</strong>; tocca un numero del riepilogo per vedere solo quel gruppo. Chi ha creato il
-            Plan e l’organizzazione possono <strong>sollecitare</strong> chi non ha risposto, una volta al giorno.</P>
+            Evento e l’organizzazione possono <strong>sollecitare</strong> chi non ha risposto, una volta al giorno.</P>
           <P><strong>Accompagnatori</strong>: sulla tua riga della rubrica Membri (o sotto le tue risposte in modalità annuncio, e nella
             pagina d’invito senza account) indica quanti sarete, te compreso/a (1 per impostazione). Il totale compare in cima alla rubrica,
-            e i posti di un Plan limitato contano tutti. Chi ha creato il Plan può correggerlo per qualcuno, cambiare il massimo (5
+            e i posti di un evento limitato contano tutti. Chi ha creato l’evento può correggerlo per qualcuno, cambiare il massimo (5
             accompagnatori per impostazione) o disattivare gli accompagnatori in «Partecipanti».</P>
         </>,
       },
       {
-        id: 'sondage-dates', emoji: '🗓️', title: 'Sondaggio date', summary: 'Trovare la data prima di creare il Plan',
+        id: 'sondage-dates', emoji: '🗓️', title: 'Sondaggio date', summary: 'Trovare la data prima di creare l’evento',
         body: <>
           <P>In un Cerchio, <strong>«Crea» › «Proponi delle date»</strong>: ognuno spunta tutte le date che gli vanno bene, oppure
-            «Non disponibile». Il sondaggio ha la sua chat. Quando emerge una data, <strong>«Crea il Plan»</strong> lo
-            trasforma in Plan (la conversazione segue). Chi l’ha creato può <strong>aggiungere delle date</strong> strada
+            «Non disponibile». Il sondaggio ha la sua chat. Quando emerge una data, <strong>«Crea l’evento»</strong> lo
+            trasforma in evento (la conversazione segue). Chi l’ha creato può <strong>aggiungere delle date</strong> strada
             facendo: chi ha già risposto viene avvisato.</P>
           <P>Termina il giorno dopo l’ultima data proposta, al massimo dopo 30 giorni; chi l’ha creato riceve un promemoria
             il giorno prima.</P>
         </>,
       },
       {
-        id: 'recurrent', emoji: '🔁', title: 'Plan ricorrenti', summary: 'Ogni settimana, ogni 2 settimane, ogni mese',
+        id: 'recurrent', emoji: '🔁', title: 'Evento ricorrenti', summary: 'Ogni settimana, ogni 2 settimane, ogni mese',
         body: <P>Alla creazione, scegli <strong>«Ripeti»</strong>: ogni settimana, ogni 2 settimane o ogni mese, con «Fino
-          al» facoltativo. Appena la data è passata, viene creato il Plan successivo con le stesse info e impostazioni, e le
-          risposte azzerate. Sondaggi, match e ruote vengono ripresi senza i voti: ognuno vota di nuovo. Menu del Plan: <strong>«Annulla questa volta»</strong> o <strong>«Interrompi la
+          al» facoltativo. Appena la data è passata, viene creato l’evento successivo con le stesse info e impostazioni, e le
+          risposte azzerate. Sondaggi, match e ruote vengono ripresi senza i voti: ognuno vota di nuovo. Menu dell’evento: <strong>«Annulla questa volta»</strong> o <strong>«Interrompi la
           ripetizione»</strong>.</P>,
       },
       {
-        id: 'surprise', emoji: '🤫', title: 'Chi vede questo Plan (sorpresa, riservato)', summary: 'Nascondere un Plan ad alcune persone o riservarlo ad alcune',
-        body: <P>In <strong>Altre opzioni › Partecipanti › Chi vede questo Plan?</strong>: <strong>«Nascondi a…»</strong> (per
-          queste persone il Plan non esiste: né lista, né notifica, né email) oppure <strong>«Riservato a…»</strong> (solo le
+        id: 'surprise', emoji: '🤫', title: 'Chi vede questo evento (sorpresa, riservato)', summary: 'Nascondere un evento ad alcune persone o riservarlo ad alcune',
+        body: <P>In <strong>Altre opzioni › Partecipanti › Chi vede questo evento?</strong>: <strong>«Nascondi a…»</strong> (per
+          queste persone l’evento non esiste: né lista, né notifica, né email) oppure <strong>«Riservato a…»</strong> (solo le
           persone scelte lo vedono, per esempio il comitato di un’associazione; chi entra nel Cerchio più tardi non lo vede
           nemmeno). Per un compleanno, spunta <strong>«È una sorpresa»</strong>: gli altri vedono un avviso «Shh, non dire
           niente!». Lo stesso vale per i sondaggi di date.</P>,
       },
       {
-        id: 'plusieurs-cercles', emoji: '🔗', title: 'Plan per più Cerchi', summary: 'Un solo Plan per più gruppi',
+        id: 'plusieurs-cercles', emoji: '🔗', title: 'Evento per più Cerchi', summary: 'Un solo evento per più gruppi',
         body: <P>Se sei creatore o organizzatore di più Cerchi (una scuola, un club con più gruppi), spunta
-          <strong> «Plan per più Cerchi»</strong> in «Partecipanti» alla creazione: il Plan appare in ogni Cerchio scelto, con una
+          <strong> «Evento per più Cerchi»</strong> in «Partecipanti» alla creazione: l’evento appare in ogni Cerchio scelto, con una
           sola chat e un solo elenco di partecipanti. I Cerchi non si possono più cambiare dopo. Prima di unirsi, ognuno viene
           avvisato che persone di altri Cerchi vedranno il suo nome e il suo pseudonimo.</P>,
       },
@@ -169,41 +169,41 @@ const groups: Group[] = [
         id: 'annonce', emoji: '📣', title: 'Modalità annuncio', summary: 'Informare e sapere chi viene (spettacolo, corso…)',
         body: <P>Alla creazione, in <strong>Funzioni › Organizzare</strong>, spunta la <strong>«Modalità annuncio»</strong>: tutte le funzioni sono disattivate e l’elenco
           dei partecipanti è riservato al creatore e agli organizzatori. I partecipanti vedono le info, la locandina e i
-          documenti e rispondono; vedono solo la propria risposta (e i posti rimasti se il Plan è limitato). Il creatore e gli
+          documenti e rispondono; vedono solo la propria risposta (e i posti rimasti se l’evento è limitato). Il creatore e gli
           organizzatori aggiungono la locandina (foto in grande in cima alle info) e i documenti; i partecipanti non ne
-          aggiungono (regola «Chi aggiunge foto e file» in Regole, valida per ogni Plan).</P>,
+          aggiungono (regola «Chi aggiunge foto e file» in Regole, valida per ogni evento).</P>,
       },
       {
         id: 'allerAvec', emoji: '🎟️', title: 'Andarci con un Cerchio', summary: 'Andare a un evento con gli amici',
         body: <>
-          <P>In un Plan in Modalità annuncio (un gala, una serata…), il pulsante <strong>«Andarci con un Cerchio»</strong> crea un
-            Plan in uno dei tuoi Cerchi, già compilato con titolo, date e luogo. I tuoi amici si organizzano lì: chi viene, chat,
+          <P>In un evento in Modalità annuncio (un gala, una serata…), il pulsante <strong>«Andarci con un Cerchio»</strong> crea un
+            Evento in uno dei tuoi Cerchi, già compilato con titolo, date e luogo. I tuoi amici si organizzano lì: chi viene, chat,
             tragitti.</P>
-          <P>Il Plan degli amici mostra una scheda <strong>«Evento»</strong> con il pulsante «Iscriviti all’evento»: ognuno si
-            iscrive da sé, i posti dell’organizzatore sono rispettati. Rispondere nel Plan degli amici non iscrive all’evento.
-            L’organizzatore può disattivarlo nelle Regole del Plan.</P>
+          <P>L’evento degli amici mostra una scheda <strong>«Evento»</strong> con il pulsante «Iscriviti all’evento»: ognuno si
+            iscrive da sé, i posti dell’organizzatore sono rispettati. Rispondere nell’evento degli amici non iscrive all’evento.
+            L’organizzatore può disattivarlo nelle Regole dell’evento.</P>
         </>,
       },
       {
-        id: 'invites', emoji: '🔗', title: 'Invitare qualcuno di esterno', summary: 'Un link verso un solo Plan, con o senza account',
+        id: 'invites', emoji: '🔗', title: 'Invitare qualcuno di esterno', summary: 'Un link verso un solo evento, con o senza account',
         body: <>
-          <P>In un Plan, <strong>Invita</strong> → «Link del Plan»: un link da condividere (WhatsApp, SMS, codice QR). La persona vede{' '}
-            <strong>solo questo Plan</strong>, nient’altro del Cerchio. La regola <strong>«Chi invita persone esterne»</strong>
-            (Regole del Plan) indica chi può condividerlo: tutti i partecipanti, il creatore e gli organizzatori, o nessuno. In un
+          <P>In un evento, <strong>Invita</strong> → «Link dell’evento»: un link da condividere (WhatsApp, SMS, codice QR). La persona vede{' '}
+            <strong>solo questo evento</strong>, nient’altro del Cerchio. La regola <strong>«Chi invita persone esterne»</strong>
+            (Regole dell’evento) indica chi può condividerlo: tutti i partecipanti, il creatore e gli organizzatori, o nessuno. In un
             Cerchio, <strong>Invita</strong> propone il codice e il link del Cerchio, secondo la sua regola di ammissione.</P>
           <P>Senza account può rispondere con il suo <strong>nome</strong> (ci sono, forse, passo). Se poi crea un account,
             le sue risposte la seguono.</P>
-          <P>Fuori da un Cerchio, <strong>«Organizza un’uscita»</strong> (pagina di accesso) crea un Plan in 30 secondi,
-            anche senza account, nel tuo Cerchio personale «I miei Plan».</P>
+          <P>Fuori da un Cerchio, <strong>«Organizza un’uscita»</strong> (pagina di accesso) crea un evento in 30 secondi,
+            anche senza account, nel tuo Cerchio personale «I miei eventi».</P>
         </>,
       },
     ],
   },
   {
-    title: 'In un Plan',
+    title: 'In un evento',
     topics: [
       {
-        id: 'fiche', emoji: '📱', title: 'La scheda del Plan', summary: 'Riquadri sul telefono, schede su schermo grande',
+        id: 'fiche', emoji: '📱', title: 'La scheda dell’evento', summary: 'Riquadri sul telefono, schede su schermo grande',
         body: <>
           <P>Sul telefono la scheda mostra <strong>un riquadro per sezione</strong> (Chat, Info, Passaggi, Membri, Voti,
             Spese e funzioni attivate). Un pallino arancione segnala le novità. Indietro: freccia, tasto indietro o
@@ -213,9 +213,9 @@ const groups: Group[] = [
         </>,
       },
       {
-        id: 'en-bref', emoji: '✨', title: 'In breve', summary: 'Il riepilogo del Plan a colpo d’occhio',
+        id: 'en-bref', emoji: '✨', title: 'In breve', summary: 'Il riepilogo dell’evento a colpo d’occhio',
         body: <>
-          <P>Il pulsante <strong>In breve</strong> (sulla scheda del Plan, nell’elenco dei Plan) riassume il Plan, senza doverlo aprire,
+          <P>Il pulsante <strong>In breve</strong> (sulla scheda dell’evento, nell’elenco degli eventi) riassume l’evento, senza doverlo aprire,
             <strong>per te</strong>: data, luogo, chi viene, informazioni importanti, il tuo passaggio, cosa porti, quanto
             devi o ti devono, la tua colletta, i tuoi turni e cosa aspetta la tua risposta. Tocca una riga per
             aprire la sezione.</P>
@@ -240,7 +240,7 @@ const groups: Group[] = [
         id: 'infos', emoji: '📋', title: 'Info, foto e file', summary: 'Informazioni importanti, galleria, documenti',
         body: <P>La sezione <strong>Info</strong> raccoglie descrizione, <strong>informazioni importanti</strong>, file e
           galleria fotografica. <strong>«Scarica tutte le foto»</strong> recupera tutto in una volta (ZIP): fallo prima
-          della data di fine. 10 MB per file, 200 MB per Plan. Descrizione (500 caratteri) e informazioni importanti (5000
+          della data di fine. 10 MB per file, 200 MB per evento. Descrizione (500 caratteri) e informazioni importanti (5000
           caratteri) si formattano con i pulsanti sopra il campo: <strong>grassetto</strong>, <em>corsivo</em>, <u>sottolineato</u>, elenchi puntati o numerati.</P>,
       },
       {
@@ -251,11 +251,11 @@ const groups: Group[] = [
             <><strong>Match</strong> ❤️: ognuno dice sì o no a ogni proposta (carte da scorrere, foto facoltativa). Le
               risposte degli altri restano nascoste finché non hai finito. «È un match» quando tutti hanno detto sì. Quando
               tutti hanno giocato (o alla scadenza), <strong>vince la proposta con più sì</strong>, sorteggiata in caso di parità: nessuno
-              può scegliere altro. Chi ha creato il Plan può chiudere il match se qualcuno non ha giocato, e aggiungere il vincitore alle
+              può scegliere altro. Chi ha creato l’evento può chiudere il match se qualcuno non ha giocato, e aggiungere il vincitore alle
               informazioni importanti. Il match va bene per ogni tipo di voto: un luogo, un menù, la zucca più bella…</>,
-            <><strong>A chi tocca?</strong> 🎡: una ruota estrae a sorte una persona del Plan («Ci sono» e «Forse»). Togli
+            <><strong>A chi tocca?</strong> 🎡: una ruota estrae a sorte una persona dell’evento («Ci sono» e «Forse»). Togli
               la spunta a chi vuoi escludere: i loro nomi appaiono con il risultato. La ruota gira contemporaneamente su
-              tutti i telefoni che guardano il Plan. Opzione «Mai due volte la stessa persona».</>,
+              tutti i telefoni che guardano l’evento. Opzione «Mai due volte la stessa persona».</>,
           ]} />
         </>,
       },
@@ -278,7 +278,7 @@ const groups: Group[] = [
           <P><strong>Chi porta cosa</strong>: una lista (con quantità) in cui ognuno tocca «Lo porto io».</P>
           <P><strong>Spese</strong>: chi ha pagato cosa e per chi; EvLY calcola i saldi e propone i bonifici più semplici.
             Franchi ed euro sono contati separatamente, senza conversione. Nessun denaro passa da EvLY. Se ci sono spese, un
-            riepilogo viene inviato per email prima dell’eliminazione del Plan.</P>
+            riepilogo viene inviato per email prima dell’eliminazione dell’evento.</P>
         </>,
       },
     ],
@@ -297,7 +297,7 @@ const groups: Group[] = [
           prenderlo («Me ne occupo io») o modificarlo. Tutti aggiungono e portano avanti i compiti; possono eliminarli chi li ha creati e gli organizzatori. Per i turni del
           giorno stesso usa piuttosto i Turni. In fondo, la sezione <strong>📎 Documenti</strong> raccoglie i file del team (preventivi, piantina
           della sala, budget… in PDF, Word, Excel, PowerPoint o foto, 20 MB per documento), divisi per area se vuoi; «Scarica tutto» li recupera
-          in uno ZIP prima che il Plan venga cancellato.</P>,
+          in uno ZIP prima che l’evento venga cancellato.</P>,
       },
       {
         id: 'fournisseurs', emoji: '🤝', title: 'Fornitori', summary: 'Catering, sala, audio: preventivi, pagamenti e contatti nello stesso posto',
@@ -306,24 +306,24 @@ const groups: Group[] = [
           <strong>da contattare → preventivo chiesto → preventivo ricevuto → confermato → pagato</strong>. Tocca il passo a cui siete arrivati, avanti o
           indietro; «Metti da parte» lo rende grigio senza perdere il passo, e la cronologia tiene ogni modifica. Scegli un <strong>responsabile</strong>, collegalo a un gruppo dei Compiti, annota ciò che conta per questo evento e commentate
           insieme; tocca il suo telefono per chiamarlo. Gli <strong>importi</strong> (preventivo, acconto, saldo, scadenze) e i <strong>documenti</strong>
-          (preventivo, contratto, fattura) sono visibili solo agli organizzatori (chi ha creato il Plan, chi ha creato il Cerchio e i suoi
+          (preventivo, contratto, fattura) sono visibili solo agli organizzatori (chi ha creato l’evento, chi ha creato il Cerchio e i suoi
           organizzatori), che sono gli unici a segnare «pagato»; possono anche mostrarli a tutti i partecipanti («Chi vede preventivi…» in cima alla rubrica), che li consultano senza poterli modificare. Promemoria: 3 giorni prima di un acconto o di un saldo, e un sollecito se un
           preventivo chiesto non è arrivato dopo 7 giorni. La rubrica completa si apre dal menu ⋯ del Cerchio (da spuntare nelle sue impostazioni, «Strumenti del Cerchio»; già presente in un’Organizzazione).</P>,
       },
       {
         id: 'materiel', emoji: '📦', title: 'Materiale', summary: 'Audio, tavoli, tende: prenotare e sapere chi li ha',
         body: <><P><strong>Inventario</strong>: menu ⋯ del Cerchio → «Inventario del materiale» (da spuntare nelle impostazioni del Cerchio, «Strumenti del Cerchio»; già presente in un’Organizzazione, dove è comune a tutti i suoi Cerchi). L’organizzazione vi annota ogni oggetto con quantità, deposito e stato; tutti vedono <strong>dove si trova</strong>: in deposito o da chi, e le prossime prenotazioni.</P>
-          <P>In un Plan, attiva <strong>«Materiale»</strong> (Preparare in squadra): «Prenota materiale» chiede prima le date di <strong>ritiro</strong> e di <strong>restituzione</strong> (spesso il giorno prima e il giorno dopo), poi spunti tutto quello che ti serve in una volta: le date valgono per ogni oggetto e puoi cambiarle per uno solo. EvLY mostra cosa è libero in quelle date e avvisa se ne manca (già prenotato altrove). Quando lo prendi tocca <strong>«Lo prendo io»</strong>; alla restituzione <strong>«Restituito»</strong> con lo stato (in ordine, danneggiato o ne manca).</P>
+          <P>In un evento, attiva <strong>«Materiale»</strong> (Preparare in squadra): «Prenota materiale» chiede prima le date di <strong>ritiro</strong> e di <strong>restituzione</strong> (spesso il giorno prima e il giorno dopo), poi spunti tutto quello che ti serve in una volta: le date valgono per ogni oggetto e puoi cambiarle per uno solo. EvLY mostra cosa è libero in quelle date e avvisa se ne manca (già prenotato altrove). Quando lo prendi tocca <strong>«Lo prendo io»</strong>; alla restituzione <strong>«Restituito»</strong> con lo stato (in ordine, danneggiato o ne manca).</P>
           <P>Non restituito il giorno dopo la fine? Parte un promemoria per chi lo ha. In un’Organizzazione, il cockpit elenca il materiale non restituito, i conflitti di prenotazione e ciò che è in riparazione.</P></>,
       },
       {
         id: 'deroule', emoji: '🎬', title: 'Scaletta', summary: 'Il programma della serata, minuto per minuto',
         body: <P>Aggiungi i momenti in ordine (accoglienza, discorso, cena…) con la loro <strong>durata</strong>: ognuno inizia alla fine del
-          precedente, il primo all'inizio del Plan, e gli orari si ricalcolano da soli. Un momento può anche iniziare a un'<strong>ora
+          precedente, il primo all'inizio dell’evento, e gli orari si ricalcolano da soli. Un momento può anche iniziare a un'<strong>ora
           fissa</strong>. Per ciascuno: luogo o sala, responsabili (avvisati <strong>10 minuti prima</strong>), materiale e tecnica,
           osservazioni; compaiono anche i volontari dei Turni previsti in quel momento. La sera stessa il momento in corso e il successivo
           sono evidenziati, e <strong>«+15 min»</strong> sposta tutto il resto quando si è in ritardo. «Copia il programma» dà orari e
-          titoli da incollare nel Plan per gli invitati; «Scaletta» crea un PDF completo da stampare per la squadra e i fornitori.</P>,
+          titoli da incollare nell’evento per gli invitati; «Scaletta» crea un PDF completo da stampare per la squadra e i fornitori.</P>,
       },
       {
         id: 'idees', emoji: '💡', title: 'Idee', summary: 'Il brainstorming in riunione, l’app proiettata su uno schermo',
@@ -332,22 +332,22 @@ const groups: Group[] = [
           l'idea, Invio. Trascina un'idea da un tema all'altro con il mouse. Tocca un'idea per annotare i <strong>voti per alzata di mano</strong>
           (+1 / −1), segnarla ⭐ Scelta, ❓ Da approfondire o ✖ Scartata, darle un colore, <strong>unirla</strong> a un'idea simile o, se i
           Compiti sono attivati, <strong>trasformarla in compito</strong> (area e responsabili). Doppio clic per correggere il testo. Dopo la
-          riunione la bacheca resta nel Plan, ognuno la rilegge sul telefono, e «Copia il resoconto» dà le idee scelte e da approfondire, per tema.</P>,
+          riunione la bacheca resta nell’evento, ognuno la rilegge sul telefono, e «Copia il resoconto» dà le idee scelte e da approfondire, per tema.</P>,
       },
       {
         id: 'benevoles', emoji: '🙋', title: 'Turni', summary: 'Turni da coprire, ognuno si iscrive',
-        body: <P>Il creatore del Plan e gli organizzatori del Cerchio creano i turni (orario, numero di persone). Iscriversi
+        body: <P>Il creatore dell’evento e gli organizzatori del Cerchio creano i turni (orario, numero di persone). Iscriversi
           vale «Ci sono». Riepilogo «Mancano X persone», filtro «I miei turni», avviso se due turni si sovrappongono.
           Promemoria con notifica <strong>un’ora prima</strong> dell’inizio del turno. Con <strong>0 persone</strong> la riga compare semplicemente nel programma (apertura
           delle porte, pranzo…), senza iscrizione. Sul posto, gli iscritti al turno (e gli organizzatori) possono
           <strong> commentarlo</strong> («manca una prolunga»): la persona che ha creato il turno viene avvisata. Lo
-          segnano anche come <strong>«Compito terminato»</strong>, e anche in questo caso viene avvisata. L'icona 📅 di un turno lo <strong>aggiunge al tuo calendario</strong> (telefono o account calendario), con orario, luogo del Plan e link ai turni.</P>,
+          segnano anche come <strong>«Compito terminato»</strong>, e anche in questo caso viene avvisata. L'icona 📅 di un turno lo <strong>aggiunge al tuo calendario</strong> (telefono o account calendario), con orario, luogo dell’evento e link ai turni.</P>,
       },
       {
         id: 'assemblee', emoji: '🏛️', title: 'Assemblea', summary: 'Ordine del giorno, deleghe, voti, verbale',
         body: <>
-          <P>Per l’assemblea generale di un’associazione o un comitato. La data del Plan è quella dell’assemblea; il
-            creatore del Plan e gli organizzatori del Cerchio la organizzano, con un segretario o una segretaria
+          <P>Per l’assemblea generale di un’associazione o un comitato. La data dell’evento è quella dell’assemblea; il
+            creatore dell’evento e gli organizzatori del Cerchio la organizzano, con un segretario o una segretaria
             facoltativi.</P>
           <L items={[
             <><strong>Prima</strong>: ordine del giorno (informazione, votazione, elezione) con documenti, convocazione (app,
@@ -362,8 +362,8 @@ const groups: Group[] = [
             <><strong>Durante</strong>: votano solo le persone registrate come presenti, una volta per sé e una volta per
               delega. Quorum in diretta, voti a <strong>scrutinio segreto</strong> o per alzata di mano, maggioranza
               semplice, assoluta o dei due terzi, elezioni, decisioni per acclamazione.</>,
-            <><strong>Dopo</strong>: verbale PDF (presenti, deleghe, risultati, eletti), inviato al creatore del Plan alla
-              chiusura. Ricordati di conservarlo: il Plan sarà eliminato alla data di fine.</>,
+            <><strong>Dopo</strong>: verbale PDF (presenti, deleghe, risultati, eletti), inviato al creatore dell’evento alla
+              chiusura. Ricordati di conservarlo: l’evento sarà eliminato alla data di fine.</>,
           ]} />
           <P>A scrutinio segreto nessuno può sapere chi ha votato cosa. Fanno fede gli statuti dell’associazione.</P>
         </>,
@@ -372,32 +372,32 @@ const groups: Group[] = [
         id: 'cagnotte', emoji: '🐷', title: 'Colletta regalo', summary: 'Un regalo comune, idee e voti',
         body: <P>Per chi, obiettivo, importo proposto, come pagare. Ognuno indica la sua quota e poi «Ho pagato»;
           l’organizzatore spunta «Ricevuto». L’importo di ciascuno è visibile solo all’organizzatore. Idee regalo con voti.
-          Nessun denaro passa da EvLY. Ricordati di nascondere il Plan alla persona festeggiata («Nascondi a…», «È una sorpresa»).</P>,
+          Nessun denaro passa da EvLY. Ricordati di nascondere l’evento alla persona festeggiata («Nascondi a…», «È una sorpresa»).</P>,
       },
       {
         id: 'album', emoji: '📸', title: 'Album ricordo', summary: 'Tutte le foto della serata, senza account',
-        body: <P>Nella scheda Info di un Plan, chi ha creato il Plan o un organizzatore del Cerchio tocca «Apri l’album ricordo». Poi ognuno riceve il link o scansiona il codice QR del manifesto («Crea il manifesto»: un manifesto A4 con il titolo della serata e un grande codice QR, da scaricare, stampare per i tavoli e l’ingresso, o proiettare) e aggiunge le sue foto senza account né app: il nome viene chiesto una volta, più foto partono insieme. Tutti vedono l’album, mettono cuori, aprono le foto in grande e scaricano tutto in ZIP. Ognuno toglie le proprie foto; l’organizzazione nasconde o toglie qualsiasi foto, e può creare un nuovo link. L’album resta disponibile 7 giorni dopo la serata (anche quando il Plan è eliminato): i partecipanti vengono avvisati 3 giorni prima della cancellazione.</P>,
+        body: <P>Nella scheda Info di un evento, chi ha creato l’evento o un organizzatore del Cerchio tocca «Apri l’album ricordo». Poi ognuno riceve il link o scansiona il codice QR del manifesto («Crea il manifesto»: un manifesto A4 con il titolo della serata e un grande codice QR, da scaricare, stampare per i tavoli e l’ingresso, o proiettare) e aggiunge le sue foto senza account né app: il nome viene chiesto una volta, più foto partono insieme. Tutti vedono l’album, mettono cuori, aprono le foto in grande e scaricano tutto in ZIP. Ognuno toglie le proprie foto; l’organizzazione nasconde o toglie qualsiasi foto, e può creare un nuovo link. L’album resta disponibile 7 giorni dopo la serata (anche quando l’evento è eliminato): i partecipanti vengono avvisati 3 giorni prima della cancellazione.</P>,
       },
       {
         id: 'capsule', emoji: '⏳', title: 'Capsula del tempo', summary: 'Ricordi da riaprire tra un anno',
-        body: <P>Da attivare nelle funzioni del Plan (Festeggiare e regalare). Chi ha creato il Plan sceglie la data di apertura (tra 1 anno,
-          o un'altra data entro l'anno). Durante il Plan e fino a 7 giorni dopo la sua fine, ognuno deposita un messaggio, una foto o un
+        body: <P>Da attivare nelle funzioni dell’evento (Festeggiare e regalare). Chi ha creato l’evento sceglie la data di apertura (tra 1 anno,
+          o un'altra data entro l'anno). Durante l’evento e fino a 7 giorni dopo la sua fine, ognuno deposita un messaggio, una foto o un
           messaggio vocale: nessuno vede quelli degli altri. Tutti vengono avvisati alla creazione e il giorno prima della fine dei depositi; poi la capsula si sigilla da sola (chi l'ha
           creata può anche «Sigillare ora»). Compare nella colonna del Cerchio, sotto «Capsule del tempo». Il giorno stabilito tutto il gruppo viene
-          avvisato e la apre insieme, ricordo dopo ricordo, dal Cerchio (la capsula resta anche quando il Plan è eliminato). Viene
-          cancellata 30 giorni dopo l'apertura: salva le tue foto preferite. «Ci ritroviamo?» propone un nuovo Plan.</P>,
+          avvisato e la apre insieme, ricordo dopo ricordo, dal Cerchio (la capsula resta anche quando l’evento è eliminato). Viene
+          cancellata 30 giorni dopo l'apertura: salva le tue foto preferite. «Ci ritroviamo?» propone un nuovo evento.</P>,
       },
       {
-        id: 'mystere', emoji: '🔍', title: 'Plan misterioso', summary: 'Una destinazione segreta, svelata a poco a poco',
-        body: <P>«Crea › Plan specifico › Plan misterioso». Gli invitati vedono solo il titolo pubblico («Sabato si esce. Punto.»), l'ora e il
-          punto di ritrovo; il vero titolo e il vero luogo restano segreti. Nella sezione Mistero chi ha creato il Plan (solo lui o lei) prepara indizi che si svelano
+        id: 'mystere', emoji: '🔍', title: 'Evento misterioso', summary: 'Una destinazione segreta, svelata a poco a poco',
+        body: <P>«Crea › Partire da un modello › Evento misterioso». Gli invitati vedono solo il titolo pubblico («Sabato si esce. Punto.»), l'ora e il
+          punto di ritrovo; il vero titolo e il vero luogo restano segreti. Nella sezione Mistero chi ha creato l’evento (solo lui o lei) prepara indizi che si svelano
           da soli alla loro ora, con una notifica, e sceglie dei complici che vedono tutto. Gli invitati scommettono sulla destinazione.
-          All'ora della rivelazione (al più tardi all'inizio del Plan) il vero titolo e il vero luogo appaiono per tutti, con le scommesse di
+          All'ora della rivelazione (al più tardi all'inizio dell’evento) il vero titolo e il vero luogo appaiono per tutti, con le scommesse di
           ciascuno. «Svela tutto ora» anticipa il momento, per esempio se piove.</P>,
       },
       {
         id: 'pere-noel', emoji: '🎅', title: 'Babbo Natale segreto (Secret Santa)', summary: 'Sorteggio e regali anonimi',
-        body: <P>La data del Plan è quella dello scambio dei regali. Ognuno scrive i suoi desideri (o «nessun desiderio
+        body: <P>La data dell’evento è quella dello scambio dei regali. Ognuno scrive i suoi desideri (o «nessun desiderio
           particolare»), l’organizzatore lancia il sorteggio. Conosci solo la persona che vizi; due conversazioni anonime
           permettono di fare domande. Rivelazione dal giorno dello scambio.</P>,
       },
@@ -430,20 +430,20 @@ const groups: Group[] = [
         id: 'notifications', emoji: '🔔', title: 'Notifiche e campanella', summary: 'App, telefono, email: scegli tu',
         body: <>
           <P>Menu ☰ → <strong>«Notifiche»</strong>: notifiche sul telefono, email o entrambe; riepilogo settimanale;
-            riepilogo PDF prima dell’eliminazione dei tuoi Plan.</P>
+            riepilogo PDF prima dell’eliminazione dei tuoi eventi.</P>
           <P>La <strong>campanella</strong> 🔔 in fondo alla lista dei Cerchi raccoglie ciò che non hai ancora visto, gli
-            inviti e le richieste di adesione. Promemoria automatici: il giorno prima di un Plan, prima della fine di un
+            inviti e le richieste di adesione. Promemoria automatici: il giorno prima di un evento, prima della fine di un
             sondaggio date, un’ora prima di un turno.</P>
-          <P>Nella campanella ogni Plan dice cosa è successo («3 nuovi messaggi da @emma», nuove risposte…) e un bottone
-            arancione per sezione la apre direttamente. Nel Plan, ciò che è cambiato dalla tua ultima visita è
+          <P>Nella campanella ogni evento dice cosa è successo («3 nuovi messaggi da @emma», nuove risposte…) e un bottone
+            arancione per sezione la apre direttamente. Nell’evento, ciò che è cambiato dalla tua ultima visita è
             <strong>contornato di arancione</strong> con «Nuovo» (messaggi, membri, voti, spese, viaggi, foto, attività, turni);
             alla visita successiva torna tutto normale.</P>
         </>,
       },
       {
-        id: 'silence', emoji: '🔕', title: 'Modalità silenziosa', summary: 'Silenziare un Plan o un intero Cerchio',
-        body: <P>Tocca la campanella sulla scheda di un Plan (accanto alla tua risposta) o in cima alla lista dei Plan di un
-          Cerchio: niente più notifiche né email per quel Plan o Cerchio. I pallini arancioni restano. Passano comunque: le
+        id: 'silence', emoji: '🔕', title: 'Modalità silenziosa', summary: 'Silenziare un evento o un intero Cerchio',
+        body: <P>Tocca la campanella sulla scheda di un evento (accanto alla tua risposta) o in cima alla lista degli eventi di un
+          Cerchio: niente più notifiche né email per quell’evento o Cerchio. I pallini arancioni restano. Passano comunque: le
           menzioni, i promemoria dei turni, un posto liberato in lista d’attesa e l’apertura di una votazione in
           assemblea.</P>,
       },
@@ -456,20 +456,20 @@ const groups: Group[] = [
         id: 'roles', emoji: '👑', title: 'Ruoli e decisioni', summary: 'Creatore, organizzatori, voti a maggioranza',
         body: <L items={[
           <><strong>Creatore del Cerchio</strong>: gestisce il Cerchio e nomina gli <strong>organizzatori</strong> (lista dei membri).</>,
-          <><strong>Organizzatori</strong>: gestiscono il Cerchio con lui (impostazioni, richieste, Plan riservati) ma non
-            modificano i Plan degli altri e non eliminano il Cerchio.</>,
-          <><strong>Creatore di un Plan</strong>: modifica il suo Plan e le sue impostazioni.</>,
-          <>Chi ha creato un Plan e gli organizzatori possono <strong>rimuovere qualcuno da un Plan</strong> (sezione Membri);
+          <><strong>Organizzatori</strong>: gestiscono il Cerchio con lui (impostazioni, richieste, eventi riservati) ma non
+            modificano gli eventi degli altri e non eliminano il Cerchio.</>,
+          <><strong>Creatore di un evento</strong>: modifica il suo evento e le sue impostazioni.</>,
+          <>Chi ha creato un evento e gli organizzatori possono <strong>rimuovere qualcuno da un evento</strong> (sezione Membri);
             il creatore e gli organizzatori possono <strong>rimuovere qualcuno dal Cerchio</strong> (finestra Membri).</>,
-          <>Per impostazione predefinita, gli <strong>organizzatori</strong> ammettono i nuovi membri e solo chi ha <strong>creato</strong> un Cerchio o un Plan può eliminarlo; si può scegliere invece un voto a maggioranza.</>,
+          <>Per impostazione predefinita, gli <strong>organizzatori</strong> ammettono i nuovi membri e solo chi ha <strong>creato</strong> un Cerchio o un evento può eliminarlo; si può scegliere invece un voto a maggioranza.</>,
         ]} />,
       },
       {
         id: 'parametres', emoji: '⚙️', title: 'Impostazioni avanzate', summary: 'Per associazioni, club, aziende',
         body: <L items={[
-          <>Cerchio: ammissione (voto, organizzatori, libera), creazione dei Plan e dei sondaggi (tutti o organizzatori),
+          <>Cerchio: ammissione (voto, organizzatori, libera), creazione degli eventi e dei sondaggi (tutti o organizzatori),
             eliminazione (voto o solo il creatore).</>,
-          <>Plan: funzioni del Plan, chi modifica date e luogo, chi modifica le informazioni importanti, eliminazione.</>,
+          <>Evento: funzioni dell’evento, chi modifica date e luogo, chi modifica le informazioni importanti, eliminazione.</>,
           <>Visibili a tutti (icona impostazioni); una cronologia conserva le modifiche del Cerchio.</>,
         ]} />,
       },
@@ -491,7 +491,7 @@ const groups: Group[] = [
       },
       {
         id: 'org-roles', emoji: '🔑', title: 'Ruoli e diritti', summary: 'Chi può creare, scrivere, invitare',
-        body: <><P>Nella rotellina, la scheda <strong>Diritti</strong> indica che cosa può fare ogni ruolo: creare un Plan o un sondaggio, scrivere nella chat di un Plan, aggiungere file, gestire i Turni, invitare persone esterne, vedere gli importi, inviare un annuncio, gestire i membri, entrare in tutti i Cerchi. La vedono solo gli amministratori dell’Organizzazione. Nuovi ruoli si aggiungono in fondo alla scheda Diritti.</P>
+        body: <><P>Nella rotellina, la scheda <strong>Diritti</strong> indica che cosa può fare ogni ruolo: creare un evento o un sondaggio, scrivere nella chat di un evento, aggiungere file, gestire i Turni, invitare persone esterne, vedere gli importi, inviare un annuncio, gestire i membri, entrare in tutti i Cerchi. La vedono solo gli amministratori dell’Organizzazione. Nuovi ruoli si aggiungono in fondo alla scheda Diritti.</P>
           <P>Il ruolo dipende dal Cerchio: si può essere Capo nei Blu e Genitore nei Verdi. Per nominare un Capo o dare un altro ruolo: rotellina, scheda <strong>Persone</strong>, tocca la persona e scegli il ruolo accanto al Cerchio. Deve prima essere entrata in un Cerchio dell’Organizzazione con il codice. Il ruolo si può scegliere anche accettando la sua richiesta. La stessa scheda serve ad aggiungerla a una squadra, a toglierla e a comporre la direzione. I responsabili e la direzione vedono anche il cognome dei membri.</P>
           <P><strong>Direzione</strong>: il pulsante «Entra» permette di entrare in qualsiasi Cerchio senza codice. Si arriva in silenzio, si appare come membro e non si vota alle Assemblee di quel Cerchio.</P>
           <P><strong>Discussione</strong>: nelle impostazioni di ogni Cerchio, spunta i ruoli che possono scrivere. I responsabili e la direzione scrivono sempre.</P></>,
@@ -503,22 +503,22 @@ const groups: Group[] = [
           <P><strong>Andarsene</strong>: «Lascia l’Organizzazione» (menu ⋯ di uno dei suoi Cerchi, o Il mio posto nell’Organizzazione) fa uscire da tutti i suoi Cerchi. Un amministratore può anche togliere qualcuno dall’Organizzazione nella scheda Persone, ma mai un altro amministratore senza voto. L’ultimo amministratore deve prima nominarne un altro.</P></>,
       },
       {
-        id: 'org-pourqui', emoji: '🎯', title: '«Per chi?»', summary: 'Un Plan o un sondaggio per più gruppi',
-        body: <><P>Creando un Plan o un sondaggio di date, le persone autorizzate vedono la riga <strong>«Per chi?»</strong>: tutta l’Organizzazione, o alcune squadre, unità e gruppi. Si possono anche scegliere ruoli nelle squadre, per esempio «Arancione + Capo»: i genitori allora non vedono nulla. EvLY indica quante persone saranno coinvolte.</P>
-          <P>Chi è in più Cerchi scelti vede il Plan una sola volta e vota una sola volta. Chi arriva più tardi, o cambia ruolo, vede ciò che lo riguarda. Con più Cerchi, l’elenco dei partecipanti è riservato all’organizzazione per impostazione predefinita (modificabile in Regole).</P>
+        id: 'org-pourqui', emoji: '🎯', title: '«Per chi?»', summary: 'Un evento o un sondaggio per più gruppi',
+        body: <><P>Creando un evento o un sondaggio di date, le persone autorizzate vedono la riga <strong>«Per chi?»</strong>: tutta l’Organizzazione, o alcune squadre, unità e gruppi. Si possono anche scegliere ruoli nelle squadre, per esempio «Arancione + Capo»: i genitori allora non vedono nulla. EvLY indica quante persone saranno coinvolte.</P>
+          <P>Chi è in più Cerchi scelti vede l’evento una sola volta e vota una sola volta. Chi arriva più tardi, o cambia ruolo, vede ciò che lo riguarda. Con più Cerchi, l’elenco dei partecipanti è riservato all’organizzazione per impostazione predefinita (modificabile in Regole).</P>
           <P>La direzione può scegliere tutti i Cerchi, un responsabile le sue squadre.</P></>,
       },
       {
         id: 'org-annonce', emoji: '📣', title: 'Annunci', summary: 'Un messaggio in più Discussioni',
         body: <><P>Il <strong>megafono</strong> del blocco invia lo stesso messaggio nella Discussione di ogni Cerchio scelto, anche dove i membri possono solo leggere. Appare incorniciato, con il nome dell’Organizzazione.</P>
-          <P>Ognuno riceve una sola notifica e la modalità silenziosa è rispettata. Come ogni messaggio di Discussione, l’annuncio scompare dopo 3 mesi: per un’informazione duratura, meglio un Plan. Una Discussione disattivata non lo riceve, e vedi quale. Non si possono scegliere ruoli, perché tutto il Cerchio legge la Discussione.</P>
+          <P>Ognuno riceve una sola notifica e la modalità silenziosa è rispettata. Come ogni messaggio di Discussione, l’annuncio scompare dopo 3 mesi: per un’informazione duratura, meglio un evento. Una Discussione disattivata non lo riceve, e vedi quale. Non si possono scegliere ruoli, perché tutto il Cerchio legge la Discussione.</P>
           <P>La stessa finestra elenca i tuoi annunci recenti, per modificarli o eliminarli ovunque.</P></>,
       },
       {
         id: 'org-cockpit', emoji: '🧭', title: 'Cockpit dell’Organizzazione', summary: 'Tutto a colpo d’occhio (direzione)',
-        body: <><P>Pulsante <strong>«Cockpit»</strong> del blocco dell’Organizzazione, per la direzione e l’amministrazione. <strong>Da fare</strong>: richieste di adesione, squadre senza responsabile, persone senza ruolo, sondaggi in chiusura, Plan vicini in cui metà non ha risposto. <strong>Agenda</strong> dei prossimi 14 giorni: risposte, posti, lista d’attesa, turni da coprire, assemblee.</P>
-          <P><strong>Squadre</strong>: membri, Plan in arrivo, tasso di risposta e un pallino (verde attiva, arancione da tenere d’occhio, rosso tranquilla). Poi gli annunci recenti, e le attività in ritardo. Toccare una riga apre il Plan o il Cerchio.</P>
-          <P>Solo i Plan che vedi già e cifre per squadra: nessun monitoraggio individuale. Un <strong>riepilogo ogni lunedì per email</strong> riprende l’essenziale; toglilo in fondo al cockpit.</P></>,
+        body: <><P>Pulsante <strong>«Cockpit»</strong> del blocco dell’Organizzazione, per la direzione e l’amministrazione. <strong>Da fare</strong>: richieste di adesione, squadre senza responsabile, persone senza ruolo, sondaggi in chiusura, eventi vicini in cui metà non ha risposto. <strong>Agenda</strong> dei prossimi 14 giorni: risposte, posti, lista d’attesa, turni da coprire, assemblee.</P>
+          <P><strong>Squadre</strong>: membri, evento in arrivo, tasso di risposta e un pallino (verde attiva, arancione da tenere d’occhio, rosso tranquilla). Poi gli annunci recenti, e le attività in ritardo. Toccare una riga apre l’evento o il Cerchio.</P>
+          <P>Solo gli eventi che vedi già e cifre per squadra: nessun monitoraggio individuale. Un <strong>riepilogo ogni lunedì per email</strong> riprende l’essenziale; toglilo in fondo al cockpit.</P></>,
       },
     ],
   },
@@ -529,14 +529,14 @@ const groups: Group[] = [
         id: 'trace', emoji: '📸', title: 'Story, agenda, riepilogo', summary: 'Ricordi e documenti da conservare',
         body: <L items={[
           <><strong>Story</strong>: un’immagine ricordo (titolo, data, luogo, presenti) con la foto che preferisci.</>,
-          <><strong>Agenda</strong>: aggiungi il Plan al tuo calendario (file .ics).</>,
-          <><strong>Riepilogo</strong> (creatore del Plan e organizzatori): un PDF con info, partecipanti, lista d’attesa, turni, spese, voti, risultati dell’assemblea e dei giochi conclusi, colletta (non la chat).</>,
-          <><strong>Cronologia</strong> delle modifiche: menu del Plan.</>,
+          <><strong>Agenda</strong>: aggiungi l’evento al tuo calendario (file .ics).</>,
+          <><strong>Riepilogo</strong> (creatore dell’evento e organizzatori): un PDF con info, partecipanti, lista d’attesa, turni, spese, voti, risultati dell’assemblea e dei giochi conclusi, colletta (non la chat).</>,
+          <><strong>Cronologia</strong> delle modifiche: menu dell’evento.</>,
         ]} />,
       },
       {
-        id: 'suppression', emoji: '⏳', title: 'Eliminazione automatica', summary: 'Un Plan sparisce 24 ore dopo la fine',
-        body: <P>Alla sua data di fine, un Plan diventa <strong>«Terminato»</strong>: resta visibile <strong>24 ore in sola lettura</strong>, poi è
+        id: 'suppression', emoji: '⏳', title: 'Eliminazione automatica', summary: 'Un evento sparisce 24 ore dopo la fine',
+        body: <P>Alla sua data di fine, un evento diventa <strong>«Terminato»</strong>: resta visibile <strong>24 ore in sola lettura</strong>, poi è
           eliminato con tutto il suo contenuto (è voluto, EvLY resta leggero). In queste 24 ore: scarica le foto, il riepilogo o il verbale;
           chi aveva risposto «Ci sono» riceve un avviso 4 ore prima dell’eliminazione. L’evento dura di più? Sposta la data di fine in
           «Modifica». Il tempo restante appare nella scheda (⏳).</P>,
@@ -547,12 +547,12 @@ const groups: Group[] = [
     title: 'Il tuo account',
     topics: [
       {
-        id: 'hors-ligne', emoji: '📵', title: 'Senza rete', summary: 'Il tuo Plan resta leggibile in uno chalet o in un parcheggio',
+        id: 'hors-ligne', emoji: '📵', title: 'Senza rete', summary: 'Il tuo evento resta leggibile in uno chalet o in un parcheggio',
         body: <>
-          <P>EvLY salva nel telefono l’ultima versione di ciò che hai consultato: i tuoi Cerchi, i tuoi Plan, le loro informazioni, gli ultimi
+          <P>EvLY salva nel telefono l’ultima versione di ciò che hai consultato: i tuoi Cerchi, i tuoi eventi, le loro informazioni, gli ultimi
             messaggi delle chat, i tuoi compiti, la scaletta, i tragitti. Senza rete li ritrovi, con un avviso «Nessuna connessione» che dice
             a quando risalgono.</P>
-          <P>Per i tuoi <strong>Plan dei prossimi 3 giorni</strong> («Ci sono» o «Forse») tutto è salvato in anticipo, anche se non li hai
+          <P>Per i tuoi <strong>eventi dei prossimi 3 giorni</strong> («Ci sono» o «Forse») tutto è salvato in anticipo, anche se non li hai
             aperti: indirizzo, ora, informazioni importanti (codice della porta…), il tuo tragitto, i tuoi turni e compiti, la locandina.</P>
           <P>Senza rete non si può modificare né inviare nulla: lo farai quando torna la rete, EvLY si aggiorna da solo. Queste copie vengono
             cancellate quando esci.</P>
@@ -563,9 +563,9 @@ const groups: Group[] = [
         body: <>
           <P><strong>Foto del profilo</strong>: menu ☰ → <strong>Il mio profilo</strong> → «Aggiungi una foto». Trascinala per
             inquadrarla, zooma con due dita. Sostituisce le tue iniziali ovunque: chat, membri, voti… La vedono solo le persone con
-            cui condividi un Cerchio o un Plan.</P>
+            cui condividi un Cerchio o un evento.</P>
           <P><strong>Foto del Cerchio</strong>: chi ha creato il Cerchio e gli organizzatori la aggiungono nelle impostazioni del
-            Cerchio (⚙︎). Appare come banner in alto nella scheda del Cerchio e sopra l’elenco dei suoi Plan.</P>
+            Cerchio (⚙︎). Appare come banner in alto nella scheda del Cerchio e sopra l’elenco dei suoi eventi.</P>
           <P>Tocca l’avatar di qualcuno per vedere la sua foto in grande. Una foto inappropriata? <strong>Segnala la foto</strong>{' '}
             (nella sua scheda o nelle impostazioni del Cerchio): il team di EvLY la verifica e può rimuoverla. Le foto sono
             conservate in Svizzera, senza la posizione GPS.</P>
@@ -590,8 +590,8 @@ const groups: Group[] = [
       {
         id: 'limites', emoji: '📏', title: 'Limiti da conoscere', summary: 'File, durata, Cerchi, pseudonimo',
         body: <L items={[
-          'File: 10 MB per file, 200 MB per Plan.',
-          'Un Plan dura al massimo 3 settimane.',
+          'File: 10 MB per file, 200 MB per evento.',
+          'Un evento dura al massimo 3 settimane.',
           'Al massimo 20 Cerchi creati per persona.',
           'Pseudonimo: lettere senza accenti, cifre e _ (da 2 a 24 caratteri), senza distinzione tra maiuscole e minuscole.',
         ]} />,
@@ -601,13 +601,13 @@ const groups: Group[] = [
 ];
 
 const summary: GuideText['summary'] = [
-  { emoji: '👥', text: <>Un <strong>Cerchio</strong> per ogni gruppo, un <strong>Plan</strong> per ogni evento, una chat per Plan.</> },
+  { emoji: '👥', text: <>Un <strong>Cerchio</strong> per ogni gruppo, un <strong>evento</strong> per ogni evento, una chat per evento.</> },
   { emoji: '✋', text: <>Ognuno risponde <strong>ci sono / forse / assente</strong>; lista d’attesa se è completo.</> },
   { emoji: '🗳️', text: <>Si decide insieme: <strong>date</strong>, sondaggi, <strong>Match</strong>, ruota <strong>A chi tocca?</strong></> },
   { emoji: '🚗', text: <>Ci si organizza: <strong>passaggi</strong>, <strong>chi porta cosa</strong>, <strong>spese</strong>, <strong>turni</strong>.</> },
   { emoji: '🏛️', text: <>Le associazioni tengono la loro <strong>assemblea</strong>: voti, deleghe, verbale.</> },
   { emoji: '🎉', text: <>Ci si diverte: <strong>quiz</strong>, <strong>colletta</strong>, <strong>Babbo Natale segreto</strong>, <strong>Killer</strong>, <strong>parola trappola</strong>, <strong>torneo</strong>.</> },
-  { emoji: '⏳', text: <>Un Plan <strong>sparisce 24 ore dopo la fine</strong> (nel frattempo in sola lettura): conserva foto, riepilogo o verbale.</> },
+  { emoji: '⏳', text: <>Un evento <strong>sparisce 24 ore dopo la fine</strong> (nel frattempo in sola lettura): conserva foto, riepilogo o verbale.</> },
 ];
 
 const it: GuideText = {

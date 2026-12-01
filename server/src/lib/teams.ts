@@ -7,7 +7,7 @@ import { isCircleManager } from './circleRoles';
 // élimination directe. Participants : « Je suis in », y compris les réponses sans compte.
 
 export const TEAMS_FEATURE = 'equipes';
-export const TEAMS_DISABLED_ERROR = 'Le tirage des équipes n’est pas activé pour ce Plan';
+export const TEAMS_DISABLED_ERROR = 'Le tirage des équipes n’est pas activé pour cet événement';
 export const TEAM_NAME_MAX = 30;
 export const SCORE_MAX = 999;
 

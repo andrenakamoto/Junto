@@ -14,11 +14,11 @@ export const FUNNEL_STEPS = [
   { page: 'pere_noel', label: 'Visites de la page Père Noël secret' },
   { page: 'funnel_cta_santa', label: 'Clic « Organiser mon Père Noël secret »' },
   { page: 'funnel_demo', label: 'Démo ouverte' },
-  { page: 'funnel_express_created', label: 'Plan express créé' },
-  { page: 'funnel_express_shared', label: 'Lien d’un Plan express partagé' },
+  { page: 'funnel_express_created', label: 'Événement express créé' },
+  { page: 'funnel_express_shared', label: 'Lien d’un événement express partagé' },
   { page: 'funnel_register', label: 'Inscription envoyée' },
   { page: 'funnel_verified', label: 'Email validé' },
-  { page: 'funnel_first_plan', label: 'Premier Plan créé (avec compte)' },
+  { page: 'funnel_first_plan', label: 'Premier événement créé (avec compte)' },
 ] as const;
 
 // Étapes envoyées par le site (clics), acceptées par /api/stats/visit

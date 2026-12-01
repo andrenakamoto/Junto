@@ -36,8 +36,8 @@ export async function registerPush() {
     if (Capacitor.getPlatform() === 'android') {
       await FirebaseMessaging.createChannel({
         id: ANDROID_CHANNEL_ID,
-        name: 'Messages et Plans',
-        description: 'Nouveaux messages, mentions, Plans, sondages et covoiturage',
+        name: 'Messages et événements',
+        description: 'Nouveaux messages, mentions, événements, sondages et covoiturage',
         importance: 4, // Importance.High : bannière, son et vibration
         vibration: true,
       });

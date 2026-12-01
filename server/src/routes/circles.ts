@@ -298,7 +298,7 @@ router.put('/:id/settings', async (req: AuthRequest, res) => {
   if (deletionMode === undefined && req.body.deletionMode !== undefined) { res.status(400).json({ error: 'Mode de suppression invalide' }); return; }
   if (admissionMode === undefined && req.body.admissionMode !== undefined) { res.status(400).json({ error: "Mode d'admission invalide" }); return; }
   const planCreationMode = req.body.planCreationMode === undefined ? undefined : parsePlanCreationMode(req.body.planCreationMode);
-  if (planCreationMode === undefined && req.body.planCreationMode !== undefined) { res.status(400).json({ error: 'Mode de création des Plans invalide' }); return; }
+  if (planCreationMode === undefined && req.body.planCreationMode !== undefined) { res.status(400).json({ error: 'Mode de création des événements invalide' }); return; }
   const pollCreationMode = req.body.pollCreationMode === undefined ? undefined : parsePollCreationMode(req.body.pollCreationMode);
   const chatMode = req.body.chatMode === undefined ? undefined : parseChatMode(req.body.chatMode);
   if (chatMode === undefined && req.body.chatMode !== undefined) { res.status(400).json({ error: 'Mode de discussion invalide' }); return; }
@@ -882,7 +882,7 @@ async function parseExtraCircles(circleId: string, creatorId: string, raw: unkno
   if (raw === undefined || raw === null) return { ids: [] };
   if (!Array.isArray(raw) || raw.some(x => typeof x !== 'string')) return { error: 'Liste des Cercles invalide' };
   const ids = [...new Set(raw as string[])].filter(id => id !== circleId);
-  if (ids.length > MAX_EXTRA_CIRCLES) return { error: 'Trop de Cercles pour un seul Plan' };
+  if (ids.length > MAX_EXTRA_CIRCLES) return { error: 'Trop de Cercles pour un seul événement' };
   for (const id of ids) {
     const circle = await prisma.circle.findUnique({ where: { id }, select: { isPersonal: true } });
     if (!circle || circle.isPersonal || !(await isCircleManager(creatorId, id))) {
@@ -906,7 +906,7 @@ export async function createPlanInCircle(app: any, circleId: string, creatorId: 
   const parsedEventDate = eventDate ? new Date(eventDate) : null;
   const planStart = parsedEventDate && !isNaN(parsedEventDate.getTime()) ? parsedEventDate : new Date();
   if (parsedEndDate.getTime() - planStart.getTime() > MAX_PLAN_DURATION_MS) {
-    return { error: 'Un Plan ne peut pas durer plus de 3 semaines' as const };
+    return { error: 'Un événement ne peut pas durer plus de 3 semaines' as const };
   }
   let parsedMaxParticipants: number | null = null;
   if (maxParticipants !== undefined && maxParticipants !== null && maxParticipants !== '') {
@@ -926,7 +926,7 @@ export async function createPlanInCircle(app: any, circleId: string, creatorId: 
   if (extra.ids.length) {
     if (!org && !(await isCircleManager(creatorId, circleId))) return { error: 'Tu dois être créateur ou organisateur de chaque Cercle choisi' };
     // L'Assemblée réunit les membres d'un seul Cercle (ses votants)
-    if ((parseEnabledFeatures(input.enabledFeatures) ?? []).includes('assemblee')) return { error: 'L’Assemblée n’est pas disponible dans un Plan pour plusieurs Cercles' };
+    if ((parseEnabledFeatures(input.enabledFeatures) ?? []).includes('assemblee')) return { error: 'L’Assemblée n’est pas disponible dans un événement pour plusieurs Cercles' };
   }
   const excl = org ? { ids: org.excludedIds, visibility: (org.roleIds.length ? 'reserved' : 'hidden') as 'reserved' | 'hidden' } : await exclusionsFor([circleId, ...extra.ids], creatorId, input);
   if ('error' in excl) return { error: excl.error };

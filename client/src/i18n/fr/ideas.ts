@@ -1,4 +1,4 @@
-// Rubrique « Idées » d'un Plan (components/plans/IdeasTab.tsx) : brainstorming projeté
+// Rubrique « Idées » d'un événement (components/plans/IdeasTab.tsx) : brainstorming projeté
 const ideas = {
   count_one: '{{count}} idée',
   count_other: '{{count}} idées',

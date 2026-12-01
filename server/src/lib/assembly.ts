@@ -15,7 +15,7 @@ import { parseRichInput } from './richText';
 // séparément, sans lien : personne ne peut retrouver qui a voté quoi.
 
 export const ASSEMBLY_FEATURE = 'assemblee';
-export const ASSEMBLY_DISABLED_ERROR = 'L’assemblée n’est pas activée dans ce Plan';
+export const ASSEMBLY_DISABLED_ERROR = 'L’assemblée n’est pas activée dans cet événement';
 export const ITEM_KINDS = ['info', 'vote', 'election'] as const;
 export const MAJORITIES = ['simple', 'absolute', 'two_thirds'] as const;
 export const QUORUM_MODES = ['none', 'count', 'percent'] as const;

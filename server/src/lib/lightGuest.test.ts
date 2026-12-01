@@ -33,7 +33,7 @@ describe('aperçu des invitations', () => {
     expect(lines[1].endsWith('…')).toBe(true);
   });
 
-  it('remplace les balises du site, sans lieu ni description du Plan, et sans indexation', () => {
+  it('remplace les balises du site, sans lieu ni description de l’événement, et sans indexation', () => {
     const html = '<html><head><title>EvLY</title><meta name="description" content="x" /><meta property="og:title" content="EvLY" /></head><body></body></html>';
     const out = injectMeta(html, { title: 'Raclette <chez> Tom', date: 'Samedi 3 octobre · 19:00', participants: 4, creatorName: 'Julie' }, 'abcdefghijkl');
     expect(out).toContain('<title>Raclette &lt;chez&gt; Tom — invitation EvLY</title>');

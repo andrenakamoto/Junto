@@ -20,7 +20,7 @@ router.get('/:token', async (req, res) => {
     res.status(401).json({ error: 'Lien expiré, recharge la page' }); return;
   }
   const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { id: true, title: true, circleId: true, creatorId: true, enabledFeatures: true } });
-  if (!plan || !quizEnabled(plan)) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !quizEnabled(plan)) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const quiz = await loadQuiz(plan.id);
   await catchUp(req.app.get('io'), quiz);
   const state = await quizState(plan, quiz, null);

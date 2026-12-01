@@ -43,7 +43,7 @@ const label = (s: { title: string; startsAt: Date | null; endsAt: Date | null })
 // GET /:id/shifts — postes et inscrits, visibles de tous ceux qui voient le Plan
 router.get('/:id/shifts', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const shifts = await prisma.volunteerShift.findMany({
     where: { planId: req.params.id },
     include: {
@@ -67,9 +67,9 @@ router.get('/:id/shifts', async (req: AuthRequest, res) => {
 router.post('/:id/shifts', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, circleId: true, creatorId: true, enabledFeatures: true } });
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   if (!volunteersEnabled(plan)) { res.status(403).json({ error: VOLUNTEERS_DISABLED_ERROR }); return; }
-  if (!(await canManageShifts(req.userId!, plan))) { res.status(403).json({ error: 'Seuls le créateur du Plan et les organisateurs du Cercle créent les postes' }); return; }
+  if (!(await canManageShifts(req.userId!, plan))) { res.status(403).json({ error: 'Seuls le créateur de l’événement et les organisateurs du Cercle créent les postes' }); return; }
   const data = parseShiftInput(req.body);
   if ('error' in data) { res.status(400).json({ error: data.error }); return; }
   const shift = await prisma.volunteerShift.create({ data: { ...data, planId: plan.id, createdById: req.userId! } });
@@ -149,7 +149,7 @@ router.post('/shifts/:shiftId/signup', async (req: AuthRequest, res) => {
   const member = await prisma.planMember.findUnique({ where: { userId_planId: { userId, planId: plan.id } } });
   let membership: 'join' | 'back' | null = null;
   if ((!member || member.rsvp === 'out') && !(await hasFreeSpot(plan, userId))) {
-    res.status(409).json({ error: 'Ce Plan est complet : inscris-toi sur la liste d’attente' });
+    res.status(409).json({ error: 'Cet événement est complet : inscris-toi sur la liste d’attente' });
     return;
   }
   if (!member) {

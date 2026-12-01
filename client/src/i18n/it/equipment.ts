@@ -1,10 +1,10 @@
 import type { Dict } from '../fr';
 
 const equipment: Dict['equipment'] = {
-  intro: 'Il materiale prenotato per questo Plan. Indica quando lo prendi e quando lo restituisci.',
+  intro: 'Il materiale prenotato per questo evento. Indica quando lo prendi e quando lo restituisci.',
   noInventory: 'Nell’inventario non c’è ancora materiale.',
   noInventoryManager: 'Inizia aggiungendo il vostro materiale all’inventario.',
-  personal: 'Nessun inventario di materiale per un Plan «Solo un link».',
+  personal: 'Nessun inventario di materiale per un evento «Solo un link».',
   empty: 'Nessun materiale prenotato per ora.',
   add: 'Prenota materiale',
   search: 'Cerca materiale',
@@ -56,8 +56,8 @@ const equipment: Dict['equipment'] = {
     menu: 'Inventario del materiale',
     title: 'Inventario del materiale',
     titleOrg: 'Materiale dell’Organizzazione',
-    help: 'Il materiale comune, prenotato nei Plan (rubrica «Materiale»). Tutti vedono dove si trova.',
-    helpOrg: 'Comune a tutti i Cerchi dell’Organizzazione, prenotato nei Plan (rubrica «Materiale»).',
+    help: 'Il materiale comune, prenotato negli eventi (rubrica «Materiale»). Tutti vedono dove si trova.',
+    helpOrg: 'Comune a tutti i Cerchi dell’Organizzazione, prenotato negli eventi (rubrica «Materiale»).',
     readOnly: 'Solo l’organizzazione modifica l’inventario.',
     add: 'Aggiungi materiale',
     name: 'Nome', namePlaceholder: 'es. Tavoli pieghevoli',

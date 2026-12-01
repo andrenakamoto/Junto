@@ -11,7 +11,7 @@ ROWS = [
  ("Apéros, anniversaires et week-ends", "Apéros, Geburtstage und Wochenenden", "Aperitivi, compleanni e weekend", "Drinks, birthdays and weekends"),
  ("Deux jours entre copains, raclette et partie de Killer tout le week-end 🔪", "Zwei Tage unter Freunden, Raclette und Killer-Spiel das ganze Wochenende 🔪", "Due giorni tra amici, raclette e partita di Killer per tutto il weekend 🔪", "Two days with friends, raclette and a game of Killer all weekend 🔪"),
  ("Doublettes tirées au sort, championnat sur l’après-midi. Grillades ensuite !", "Ausgeloste Zweierteams, Meisterschaft am Nachmittag. Danach wird grilliert!", "Coppie sorteggiate, campionato nel pomeriggio. Poi grigliata!", "Pairs drawn at random, league in the afternoon. Barbecue afterwards!"),
- ("Chut ! Tom ne voit pas ce Plan. On se retrouve 30 min avant pour tout préparer.", "Pssst! Tom sieht diesen Plan nicht. Wir treffen uns 30 Min. vorher, um alles vorzubereiten.", "Shh! Tom non vede questo Plan. Ci troviamo 30 min prima per preparare tutto.", "Shh! Tom can’t see this Plan. We meet 30 min before to get everything ready."),
+ ("Chut ! Tom ne voit pas cet événement. On se retrouve 30 min avant pour tout préparer.", "Pssst! Tom sieht dieses Event nicht. Wir treffen uns 30 Min. vorher, um alles vorzubereiten.", "Shh! Tom non vede questo evento. Ci troviamo 30 min prima per preparare tutto.", "Shh! Tom can’t see this event. We meet 30 min before to get everything ready."),
  ("Repas de Noël et échange de cadeaux. Chacun apporte un plat !", "Weihnachtsessen und Geschenkaustausch. Alle bringen ein Gericht mit!", "Cena di Natale e scambio di regali. Ognuno porta un piatto!", "Christmas dinner and gift exchange. Everyone brings a dish!"),
  ("Deux sièges à repourvoir.", "Zwei Sitze neu zu besetzen.", "Due seggi da assegnare.", "Two seats to fill."),
  ("Boissons", "Getränke", "Bevande", "Drinks"),
@@ -167,7 +167,7 @@ ROWS += [
  # Best collègues
  ("À choisir avec le match", "Wird mit dem Match gewählt", "Da scegliere con il match", "To be chosen with the match"),
  ("Pot de départ de Sophie 🥂", "Abschiedsapéro für Sophie 🥂", "Aperitivo d’addio di Sophie 🥂", "Sophie’s leaving drinks 🥂"),
- ("Chut ! Sophie ne voit pas ce Plan. Petit discours, apéro et cadeau commun.", "Pssst! Sophie sieht diesen Plan nicht. Kleine Rede, Apéro und gemeinsames Geschenk.", "Shh! Sophie non vede questo Plan. Piccolo discorso, aperitivo e regalo comune.", "Shh! Sophie can’t see this Plan. A short speech, drinks and a joint present."),
+ ("Chut ! Sophie ne voit pas cet événement. Petit discours, apéro et cadeau commun.", "Pssst! Sophie sieht dieses Event nicht. Kleine Rede, Apéro und gemeinsames Geschenk.", "Shh! Sophie non vede questo evento. Piccolo discorso, aperitivo e regalo comune.", "Shh! Sophie can’t see this event. A short speech, drinks and a joint present."),
  ("Cafétéria du 3e étage", "Cafeteria im 3. Stock", "Caffetteria del 3° piano", "3rd-floor cafeteria"),
  ("Sophie pense que c’est une réunion d’équipe à 17 h : soyez là à 16 h 50 !", "Sophie denkt, es sei eine Teamsitzung um 17 Uhr: Seid um 16.50 Uhr da!", "Sophie pensa che sia una riunione di squadra alle 17: siate lì alle 16:50!", "Sophie thinks it’s a team meeting at 5pm: be there at 4:50pm!"),
  ("Twint à Sarah, ou en espèces dans l’enveloppe du bureau 12", "Twint an Sarah oder bar ins Couvert in Büro 12", "Twint a Sarah, o in contanti nella busta dell’ufficio 12", "Twint to Sarah, or cash in the envelope in office 12"),
@@ -189,7 +189,7 @@ ROWS += [
  ("Mercredi", "Mittwoch", "Mercoledì", "Wednesday"),
  # Famille Rochat
  ("Les 80 ans de Mamie 🎂", "Omas 80. Geburtstag 🎂", "Gli 80 anni della nonna 🎂", "Grandma’s 80th birthday 🎂"),
- ("Chut ! Mamie ne voit pas ce Plan. Grand repas surprise chez Nathalie, avec toute la famille.", "Pssst! Oma sieht diesen Plan nicht. Grosses Überraschungsessen bei Nathalie, mit der ganzen Familie.", "Shh! La nonna non vede questo Plan. Grande pranzo a sorpresa da Nathalie, con tutta la famiglia.", "Shh! Grandma can’t see this Plan. Big surprise lunch at Nathalie’s, with the whole family."),
+ ("Chut ! Mamie ne voit pas cet événement. Grand repas surprise chez Nathalie, avec toute la famille.", "Pssst! Oma sieht dieses Event nicht. Grosses Überraschungsessen bei Nathalie, mit der ganzen Familie.", "Shh! La nonna non vede questo evento. Grande pranzo a sorpresa da Nathalie, con tutta la famiglia.", "Shh! Grandma can’t see this event. Big surprise lunch at Nathalie’s, with the whole family."),
  ("Chez Nathalie, chemin des Vergers 3", "Bei Nathalie, chemin des Vergers 3", "Da Nathalie, chemin des Vergers 3", "At Nathalie’s, chemin des Vergers 3"),
  ("Pierre amène Mamie à 12 h : soyez tous là à 11 h 30 !\nOn garde les voitures derrière la maison.", "Pierre bringt Oma um 12 Uhr: Seid alle um 11.30 Uhr da!\nDie Autos parken wir hinter dem Haus.", "Pierre porta la nonna alle 12: siate tutti lì alle 11:30!\nLe auto restano dietro la casa.", "Pierre brings Grandma at noon: everyone be there by 11:30!\nWe park the cars behind the house."),
  ("Gâteau d’anniversaire", "Geburtstagskuchen", "Torta di compleanno", "Birthday cake"),
@@ -270,7 +270,7 @@ ROWS += [
  ("Retrait des dossards dès 8 h 30.\nInscription : 20 CHF, à payer sur place.", "Startnummernausgabe ab 8.30 Uhr.\nStartgeld: 20 CHF, vor Ort zu bezahlen.", "Ritiro dei pettorali dalle 8:30.\nIscrizione: 20 CHF, da pagare sul posto.", "Bib collection from 8:30am.\nEntry fee: 20 CHF, to pay on site."),
  ("Réunion bilan après la fête", "Nachbesprechung nach dem Fest", "Riunione di bilancio dopo la festa", "Debrief meeting after the fair"),
  # Discussions des Cercles (client/src/lib/demo.ts, CIRCLE_CHATS)
- ("Les inscriptions au gala sont ouvertes : réservez vos places dans le Plan ✨", "Die Anmeldungen für die Gala sind offen: Reserviert eure Plätze im Plan ✨", "Le iscrizioni al gala sono aperte: prenotate i vostri posti nel Plan ✨", "Gala sign-ups are open: book your seats in the Plan ✨"),
+ ("Les inscriptions au gala sont ouvertes : réservez vos places dans l’événement ✨", "Die Anmeldungen für die Gala sind offen: Reserviert eure Plätze im Event ✨", "Le iscrizioni al gala sono aperte: prenotate i vostri posti nell’evento ✨", "Gala sign-ups are open: book your seats in the event ✨"),
  ("Quelqu’un a la playlist du cours de bachata ? 🎶", "Hat jemand die Playlist vom Bachata-Kurs? 🎶", "Qualcuno ha la playlist del corso di bachata? 🎶", "Does anyone have the bachata class playlist? 🎶"),
  ("Je l’ai, je la mets ici ce soir 😉", "Ich habe sie, ich stelle sie heute Abend hier rein 😉", "Ce l’ho, la metto qui stasera 😉", "I have it, I’ll post it here tonight 😉"),
  ("Rappel : l’AG c’est ce soir à 19 h 30 au club-house. Venez nombreux ! 🥊", "Erinnerung: Die GV ist heute Abend um 19.30 Uhr im Clubhaus. Kommt zahlreich! 🥊", "Promemoria: l’assemblea è stasera alle 19:30 al club-house. Venite numerosi! 🥊", "Reminder: the AGM is tonight at 7:30pm at the clubhouse. Come along! 🥊"),
@@ -290,7 +290,7 @@ ROWS += [
  ("Soirées, foot, fête du village et sorties 🎉", "Abende, Fussball, Dorffest und Ausflüge 🎉", "Serate, calcio, festa del paese e uscite 🎉", "Parties, football, village fair and outings 🎉"),
  # Plan d'organisation (Tâches, Déroulé, Idées)
  ("Fête de fin d’année 🎉", "Jahresendfeier 🎉", "Festa di fine anno 🎉", "End-of-year party 🎉"),
- ("Le Plan de l’équipe d’organisation : tâches, programme de la soirée et idées. L’annonce aux collègues se fera dans un autre Plan.", "Der Plan des Organisationsteams: Aufgaben, Ablauf des Abends und Ideen. Die Ankündigung an die Kolleginnen und Kollegen erfolgt in einem anderen Plan.", "Il Plan del team organizzativo: compiti, scaletta della serata e idee. L’annuncio ai colleghi avverrà in un altro Plan.", "The organising team’s Plan: tasks, the evening’s run of show and ideas. The announcement to colleagues will go in another Plan."),
+ ("L’événement de l’équipe d’organisation : tâches, programme de la soirée et idées. L’annonce aux collègues se fera dans un autre événement.", "Das Event des Organisationsteams: Aufgaben, Ablauf des Abends und Ideen. Die Ankündigung an die Kolleginnen und Kollegen erfolgt in einem anderen Event.", "L’evento del team organizzativo: compiti, scaletta della serata e idee. L’annuncio ai colleghi avverrà in un altro evento.", "The organising team’s event: tasks, the evening’s run of show and ideas. The announcement to colleagues will go in another event."),
  ("Salle des fêtes du Moléson", "Festsaal Moléson", "Sala delle feste del Moléson", "Moléson party hall"),
  ("Lieu et repas", "Ort und Essen", "Luogo e cena", "Venue and food"),
  ("Animation", "Unterhaltung", "Animazione", "Entertainment"),
@@ -300,7 +300,7 @@ ROWS += [
  ("Choisir le traiteur", "Caterer auswählen", "Scegliere il catering", "Choose the caterer"),
  ("Trois devis reçus, on compare vendredi.", "Drei Offerten erhalten, wir vergleichen am Freitag.", "Ricevuti tre preventivi, li confrontiamo venerdì.", "Three quotes received, we’ll compare on Friday."),
  ("Valider le menu", "Menü bestätigen", "Confermare il menu", "Confirm the menu"),
- ("Prévoir un menu végétarien et sans gluten.", "Ein vegetarisches und glutenfreies Menü einplanen.", "Prevedere un menu vegetariano e senza glutine.", "Plan a vegetarian and gluten-free menu."),
+ ("Prévoir un menu végétarien et sans gluten.", "Ein vegetarisches und glutenfreies Menü einplanen.", "Prevedere un menu vegetariano e senza glutine.", "Event a vegetarian and gluten-free menu."),
  ("Commander les boissons", "Getränke bestellen", "Ordinare le bevande", "Order the drinks"),
  ("Trouver un DJ", "Einen DJ finden", "Trovare un DJ", "Find a DJ"),
  ("Louer le photobooth", "Fotobox mieten", "Noleggiare il photobooth", "Rent the photo booth"),

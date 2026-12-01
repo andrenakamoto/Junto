@@ -14,9 +14,9 @@ export type MembershipChange = 'join' | 'leave' | 'back';
 
 // Texte de la notification (aussi utilisé tel quel dans la notification push)
 export function membershipText(change: MembershipChange, pseudo: string): string {
-  if (change === 'join') return `@${pseudo} a rejoint le Plan`;
+  if (change === 'join') return `@${pseudo} a rejoint l’événement`;
   if (change === 'leave') return `@${pseudo} ne vient plus`;
-  return `@${pseudo} revient dans le Plan`;
+  return `@${pseudo} revient dans l’événement`;
 }
 
 // Changement de réponse qui mérite une notification : passer à « Je passe » (désistement)
@@ -65,7 +65,7 @@ export type PlanActivityKind =
 export function activityText(kind: PlanActivityKind, pseudo: string): string {
   const who = `@${pseudo}`;
   switch (kind) {
-    case 'plan_edited': return `${who} a modifié les infos du Plan`;
+    case 'plan_edited': return `${who} a modifié les infos de l’événement`;
     case 'important_info_updated': return `${who} a mis à jour les informations importantes`;
     case 'item_added': return `${who} a ajouté un élément à « Qui apporte quoi »`;
     case 'items_updated': return `${who} a mis à jour « Qui apporte quoi »`;

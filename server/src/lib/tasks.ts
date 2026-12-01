@@ -17,7 +17,7 @@ export const GROUP_TITLE_MAX = 60;
 export const MAX_TASKS = 300;
 export const MAX_GROUPS = 30;
 export const MAX_ASSIGNEES = 10;
-export const TASKS_DISABLED_ERROR = 'Les tâches ne sont pas activées pour ce Plan';
+export const TASKS_DISABLED_ERROR = 'Les tâches ne sont pas activées pour cet événement';
 
 export const TASK_STATUSES = ['todo', 'doing', 'done'] as const;
 export type TaskStatus = typeof TASK_STATUSES[number];

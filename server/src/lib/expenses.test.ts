@@ -91,7 +91,7 @@ describe('suggestTransfers', () => {
 });
 
 describe('formatAmount', () => {
-  it('affiche la monnaie du Plan, CHF par défaut', () => {
+  it('affiche la monnaie de l’événement, CHF par défaut', () => {
     expect(formatAmount(24.5, 'CHF')).toContain('CHF');
     expect(formatAmount(24.5, 'EUR')).toContain('€');
     expect(formatAmount(24.5, 'USD')).toContain('CHF');

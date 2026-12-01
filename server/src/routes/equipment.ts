@@ -47,9 +47,9 @@ export const planEquipmentRoutes = Router();
 // GET /:id/equipment — réservations du Plan et inventaire avec la quantité libre sur la période du Plan
 planEquipmentRoutes.get('/:id/equipment', async (req: AuthRequest, res) => {
   const access = await getPlanAccess(req.userId!, req.params.id);
-  if (!access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, circleId: true, creatorId: true, eventDate: true, endDate: true } });
-  if (!plan) { res.status(404).json({ error: 'Plan introuvable' }); return; }
+  if (!plan) { res.status(404).json({ error: 'Événement introuvable' }); return; }
   const scope = await inventoryScope(plan.circleId);
   // Disponibilités calculées sur la période demandée (?from=&to=, dates de prise et de retour), sinon celle du Plan
   const asked = { startsAt: toDate(req.query.from), endsAt: toDate(req.query.to) };
@@ -81,8 +81,8 @@ planEquipmentRoutes.get('/:id/equipment', async (req: AuthRequest, res) => {
 planEquipmentRoutes.post('/:id/equipment', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, eventDate: true, endDate: true, enabledFeatures: true } });
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (!plan.enabledFeatures.includes(EQUIPMENT_FEATURE)) { res.status(400).json({ error: 'La rubrique Matériel n’est pas activée pour ce Plan' }); return; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (!plan.enabledFeatures.includes(EQUIPMENT_FEATURE)) { res.status(400).json({ error: 'La rubrique Matériel n’est pas activée pour cet événement' }); return; }
   if (!(await canWorkOnPlan(req.userId!, plan))) { res.status(403).json({ error: 'Réponds d’abord « Je suis in » ou « Peut-être »' }); return; }
   if (typeof req.body?.itemId !== 'string') { res.status(400).json({ error: 'Matériel introuvable' }); return; }
   const scope = await inventoryScope(plan.circleId);
@@ -108,8 +108,8 @@ planEquipmentRoutes.post('/:id/equipment', async (req: AuthRequest, res) => {
 planEquipmentRoutes.post('/:id/equipment/batch', async (req: AuthRequest, res) => {
   const plan = await prisma.plan.findUnique({ where: { id: req.params.id }, select: { id: true, title: true, circleId: true, creatorId: true, eventDate: true, endDate: true, enabledFeatures: true } });
   const access = plan && await getPlanAccess(req.userId!, plan.id);
-  if (!plan || !access?.canView) { res.status(404).json({ error: 'Plan introuvable' }); return; }
-  if (!plan.enabledFeatures.includes(EQUIPMENT_FEATURE)) { res.status(400).json({ error: 'La rubrique Matériel n’est pas activée pour ce Plan' }); return; }
+  if (!plan || !access?.canView) { res.status(404).json({ error: 'Événement introuvable' }); return; }
+  if (!plan.enabledFeatures.includes(EQUIPMENT_FEATURE)) { res.status(400).json({ error: 'La rubrique Matériel n’est pas activée pour cet événement' }); return; }
   if (!(await canWorkOnPlan(req.userId!, plan))) { res.status(403).json({ error: 'Réponds d’abord « Je suis in » ou « Peut-être »' }); return; }
   const list = Array.isArray(req.body?.items) ? req.body.items : [];
   if (list.length < 1 || list.length > 50) { res.status(400).json({ error: 'Choisis au moins un objet' }); return; }
@@ -263,7 +263,7 @@ async function workableBooking(req: AuthRequest, res: any) {
     || (b.plan && (await getPlanAccess(req.userId!, b.plan.id))?.canView && await canWorkOnPlan(req.userId!, b.plan))
     || await canManageEquipment(req.userId!, scope, b.circleId)
     || await isCircleManager(req.userId!, b.circleId);
-  if (!ok) { res.status(403).json({ error: 'Réservé aux participants du Plan et à l’organisation' }); return null; }
+  if (!ok) { res.status(403).json({ error: 'Réservé aux participants de l’événement et à l’organisation' }); return null; }
   return b;
 }
 

@@ -1,6 +1,6 @@
 // Connexion, inscription, mots de passe, emails
 export default {
-  // Démo : choix d'un exemple par type de Plan (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
+  // Démo : choix d'un exemple par type d’événement (components/ui/DemoChoices.tsx, pages/DemoPage.tsx)
   demoChooser: {
     title: 'Que veux-tu découvrir ?',
     sub: 'Choisis un exemple : tu arrives directement dessus, sans compte et sans rien installer.',
@@ -108,19 +108,19 @@ export default {
     invited: 'Tu es invité(e) !',
     incomplete: 'Ce lien d’invitation est incomplet.',
     invalid: 'Ce lien d’invitation n’est plus valide',
-    removeConfirm: 'Retirer ta réponse ? Ton prénom sera effacé de ce Plan.',
+    removeConfirm: 'Retirer ta réponse ? Ton prénom sera effacé de cet événement.',
     goToEvly: 'Aller sur EvLY',
     yourAnswer: 'Ta réponse',
     yourAnswerName: 'Ta réponse, {{name}}',
     whoComes: 'Qui vient',
     you: ' (toi)',
     maybeTag: ' · peut-être',
-    full: 'Ce Plan est complet.',
+    full: 'Cet événement est complet.',
     yourFirstName: 'Ton prénom',
     firstNamePlaceholder: 'Pour que les autres sachent qui vient',
-    noAccount: 'Pas besoin de compte : seul ton prénom est enregistré, et il est effacé à la fin du Plan. En répondant, tu acceptes les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.',
+    noAccount: 'Pas besoin de compte : seul ton prénom est enregistré, et il est effacé à la fin de l’événement. En répondant, tu acceptes les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.',
     enjoyFully: 'Envie d’en profiter pleinement ?',
-    chat: 'Le chat du Plan',
+    chat: 'Le chat de l’événement',
     rides: 'Le covoiturage',
     photos: 'Les photos',
     reminders: 'Les rappels',
@@ -134,9 +134,9 @@ export default {
     participants_one: '{{count}} participant',
     participants_other: '{{count}} participants',
     maybeCount: ' · {{count}} peut-être',
-    onlyThisPlan: 'Tu rejoindras <b>uniquement ce Plan</b> : son chat, ses infos, les trajets et les photos. Rejoindre un Plan, c’est dire oui à ce qui y est proposé.',
-    openPlan: 'Ouvrir le Plan',
-    joinPlan: 'Rejoindre ce Plan',
+    onlyThisPlan: 'Tu rejoindras <b>uniquement cet événement</b> : son chat, ses infos, les trajets et les photos. Rejoindre un événement, c’est dire oui à ce qui y est proposé.',
+    openPlan: 'Ouvrir l’événement',
+    joinPlan: 'Rejoindre cet événement',
     ignore: 'Ignorer',
   },
   organize: {
@@ -151,7 +151,7 @@ export default {
     copied: 'Copié !',
     copy: 'Copier le lien',
     share: 'Partager',
-    openPlan: 'Ouvrir le Plan',
+    openPlan: 'Ouvrir l’événement',
     another: 'Organiser une autre sortie',
     what: 'Quoi ?',
     whatPlaceholder: 'Raclette chez moi, sortie ski, apéro…',

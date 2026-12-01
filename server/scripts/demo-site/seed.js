@@ -126,7 +126,7 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   const bopts = await prisma.matchOption.findMany({ where: { matchId: bar.id } });
   for (const [who, likes] of [['sarah_k', ['Rooftop', 'Brasserie']], ['marc_l', ['Brasserie', 'Bowling']], ['zoe_m', ['Rooftop', 'Brasserie', 'Karaoké']], ['paul_r', ['Brasserie', 'Bowling']]])
     for (const o of bopts) await call('POST', `/plans/matches/options/${o.id}/swipe`, { like: likes.some(l => o.label.startsWith(l)) }, T[who]);
-  const depart = await mk(col, 'sarah_k', { title: 'Pot de départ de Sophie 🥂', description: 'Chut ! Sophie ne voit pas ce Plan. Petit discours, apéro et cadeau commun.', eventDate: at(8, 17), endDate: at(8, 20),
+  const depart = await mk(col, 'sarah_k', { title: 'Pot de départ de Sophie 🥂', description: 'Chut ! Sophie ne voit pas cet événement. Petit discours, apéro et cadeau commun.', eventDate: at(8, 17), endDate: at(8, 20),
     location: 'Cafétéria du 3e étage', excludedUserIds: [U.sophie_d.id], enabledFeatures: ['cagnotte'], importantInfo: 'Sophie pense que c’est une réunion d’équipe à 17 h : soyez là à 16 h 50 !' });
   await join(depart, ['marc_l', 'paul_r', 'zoe_m', 'alex']);
   await call('PUT', `/plans/${depart.id}/pot`, { forWhom: 'Sophie', target: '150', suggested: '20', currency: 'CHF', payInfo: 'Twint à Sarah, ou en espèces dans l’enveloppe du bureau 12' }, T.sarah_k);
@@ -152,7 +152,7 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   for (const [p, os] of [['zoe_m', [0, 1]], ['marc_l', [1]], ['sarah_k', [1, 2]], ['paul_r', [0, 1]]]) for (const i of os) await call('POST', `/circles/polls/options/${bowling.options[i].id}/vote`, {}, T[p]);
 
   // Fête de fin d'année de l'entreprise : le Plan de l'équipe qui l'organise (Tâches, Déroulé, Idées), Alex coordonne
-  const orga = await mk(col, 'alex', { title: 'Fête de fin d’année 🎉', description: 'Le Plan de l’équipe d’organisation : tâches, programme de la soirée et idées. L’annonce aux collègues se fera dans un autre Plan.',
+  const orga = await mk(col, 'alex', { title: 'Fête de fin d’année 🎉', description: 'L’événement de l’équipe d’organisation : tâches, programme de la soirée et idées. L’annonce aux collègues se fera dans un autre événement.',
     eventDate: at(38, 18), endDate: at(39, 1), location: 'Salle des fêtes du Moléson', enabledFeatures: ['taches', 'deroule', 'idees'] });
   await join(orga, ['marc_l', 'paul_r', 'zoe_m']);
   const O = id => `/plans/${orga.id}${id}`;
@@ -187,7 +187,7 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   }
 
   // ───────── Famille Rochat (Julie) ─────────
-  const mamie = await mk(fam, 'julie_r', { title: 'Les 80 ans de Mamie 🎂', description: 'Chut ! Mamie ne voit pas ce Plan. Grand repas surprise chez Nathalie, avec toute la famille.', eventDate: at(11, 12), endDate: at(11, 20),
+  const mamie = await mk(fam, 'julie_r', { title: 'Les 80 ans de Mamie 🎂', description: 'Chut ! Mamie ne voit pas cet événement. Grand repas surprise chez Nathalie, avec toute la famille.', eventDate: at(11, 12), endDate: at(11, 20),
     location: 'Chez Nathalie, chemin des Vergers 3', excludedUserIds: [U.monique_r.id], importantInfo: 'Pierre amène Mamie à 12 h : soyez tous là à 11 h 30 !\nOn garde les voitures derrière la maison.' });
   await join(mamie, ['pierre_r', 'nathalie_r', 'leo_r', 'alex']);
   await items(mamie, 'julie_r', [['Gâteau d’anniversaire', 'nathalie_r'], ['Album photo souvenir', 'julie_r'], ['Bouquet de fleurs', null], ['Champagne', 'alex', '3 bouteilles'], ['Bougies 8 et 0', 'leo_r']]);
@@ -300,7 +300,7 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   await call('POST', `/plans/${noel.id}/santa/messages`, { to: 'receiver', content: 'Hello ! Tu préfères le sucré ou le salé ? 🎅' }, T[alexSanta]);
   for (const p of ['tom_b', 'julie_r']) if (p !== alexReceiver) await call('PUT', `/plans/${noel.id}/santa/ready`, { ready: true }, T[p]);
   // Anniversaire surprise de Tom : Tom ne le voit pas, cagnotte (Alex organise)
-  const anniv = await mk(cop, 'alex', { title: 'Anniversaire surprise de Tom 🎂', description: 'Chut ! Tom ne voit pas ce Plan. On se retrouve 30 min avant pour tout préparer.', eventDate: at(12, 19, 30), endDate: at(13, 2), location: 'Chez Julie',
+  const anniv = await mk(cop, 'alex', { title: 'Anniversaire surprise de Tom 🎂', description: 'Chut ! Tom ne voit pas cet événement. On se retrouve 30 min avant pour tout préparer.', eventDate: at(12, 19, 30), endDate: at(13, 2), location: 'Chez Julie',
     excludedUserIds: [U.tom_b.id], importantInfo: 'Arriver à 19 h au plus tard, Tom arrive à 19 h 30.\nCagnotte cadeau : 20 CHF par personne.', enabledFeatures: ['cagnotte'] });
   await join(anniv, ['julie_r', 'emma_v', ['noah_p', 'maybe'], 'lucas_d']);
   await call('PUT', `/plans/${anniv.id}/pot`, { forWhom: 'Tom', target: '200', suggested: '20', currency: 'CHF', payInfo: 'Twint au 079 123 45 67 (Alex), ou en espèces le soir même' }, T.alex);

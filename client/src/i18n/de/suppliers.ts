@@ -1,6 +1,6 @@
 import type { Dict } from '../fr';
 
-// Lieferanten eines Plans und Adressbuch des Kreises (SuppliersTab, SupplierBookModal)
+// Lieferanten eines Events und Adressbuch des Kreises (SuppliersTab, SupplierBookModal)
 const suppliers: Dict['suppliers'] = {
   summary_one: '{{count}} Lieferant',
   summary_other: '{{count}} Lieferanten',
@@ -68,11 +68,11 @@ const suppliers: Dict['suppliers'] = {
     label: 'Wer sieht Offerten, Beträge und Dokumente?',
     managers: 'Nur die Organisation',
     all: 'Alle Teilnehmenden',
-    hint_managers: 'Nur die Person, die den Plan erstellt hat, und die Organisation des Kreises sehen sie.',
-    hint_all: 'Alle Teilnehmenden des Plans sehen sie; nur die Organisation kann sie ändern.',
+    hint_managers: 'Nur die Person, die das Event erstellt hat, und die Organisation des Kreises sehen sie.',
+    hint_all: 'Alle Teilnehmenden des Events sehen sie; nur die Organisation kann sie ändern.',
   },
   money: {
-    visibleAll: 'Für alle Teilnehmenden des Plans sichtbar',
+    visibleAll: 'Für alle Teilnehmenden des Events sichtbar',
     title: 'Beträge',
     onlyOrganisers: 'Nur für das Organisationsteam sichtbar',
     quote: 'Offerte',
@@ -104,15 +104,15 @@ const suppliers: Dict['suppliers'] = {
     placeholder: 'Kommentar hinzufügen …',
     delete: 'Kommentar löschen',
   },
-  remove: 'Aus dem Plan entfernen',
-  removeConfirm: '«{{name}}» aus diesem Plan entfernen? Der Eintrag bleibt im Adressbuch des Kreises.',
+  remove: 'Aus dem Event entfernen',
+  removeConfirm: '«{{name}}» aus diesem Event entfernen? Der Eintrag bleibt im Adressbuch des Kreises.',
   picker: {
     title: 'Lieferanten hinzufügen',
     search: 'Im Adressbuch suchen …',
     fromBook: 'Adressbuch des Kreises',
     newOne: 'Neuer Lieferant',
     usedFor: 'Schon verwendet für: {{list}}',
-    inPlan: 'Schon in diesem Plan',
+    inPlan: 'Schon in diesem Event',
     emptyBook: 'Das Adressbuch des Kreises ist noch leer: Erfasse deinen ersten Lieferanten.',
     create: 'Erfassen und hinzufügen',
     newHint: 'Er wird auch im Adressbuch des Kreises gespeichert, für die nächsten Anlässe.',
@@ -120,8 +120,8 @@ const suppliers: Dict['suppliers'] = {
   book: {
     menu: 'Lieferanten-Adressbuch',
     title: 'Lieferanten-Adressbuch',
-    intro: 'Die Lieferanten aus den Plänen des Kreises, von Anlass zu Anlass gespeichert.',
-    empty: 'Noch keine Lieferanten. Sie werden im Bereich «Lieferanten» eines Plans hinzugefügt.',
+    intro: 'Die Lieferanten aus den Events des Kreises, von Anlass zu Anlass gespeichert.',
+    empty: 'Noch keine Lieferanten. Sie werden im Bereich «Lieferanten» eines Events hinzugefügt.',
     search: 'Suchen …',
     showArchived: 'Archivierte anzeigen',
     archived: 'Archiviert',
