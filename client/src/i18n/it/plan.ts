@@ -447,7 +447,7 @@ const plan: Dict['plan'] = {
     tabs: {
       chat: 'Chat', infos: 'Info', trajets: 'Passaggi', membres: 'Membri', votes: 'Voti', depenses: 'Spese',
       benevoles: 'Turni', taches: 'Compiti', fournisseurs: 'Fornitori', materiel: 'Materiale', deroule: 'Scaletta', dayPlan: 'Giorno X', idees: 'Idee', assemblee: 'Assemblea', pere_noel: 'Babbo Natale', quiz: 'Quiz', killer: 'Killer', mot_piege: 'Parola trappola',
-      equipes: 'Squadre', cagnotte: 'Colletta', capsule: 'Capsula', mystere: "Mistero",
+      equipes: 'Squadre', points: 'Punti', cagnotte: 'Colletta', capsule: 'Capsula', mystere: "Mistero",
     },
     skipConfirm: 'Annullare questo evento per questa volta? Verrà eliminato e il successivo creato subito.',
     stopConfirm: 'Interrompere la ripetizione? Questo evento resta, ma non verrà creato nessun evento successivo.',

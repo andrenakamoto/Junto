@@ -2,6 +2,7 @@
 // français → [allemand, italien, anglais]. {0}, {1}… = parties variables (elles-mêmes traduites si connues).
 export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   // Participants et activité d'un Plan (lib/planNotifications.ts)
+  '🔁 Nouvelle journée ajoutée au championnat': ['🔁 Neuer Spieltag in der Meisterschaft', '🔁 Nuova giornata aggiunta al campionato', '🔁 New matchday added to the league'],
   '@{0} a rejoint l’événement': ['@{0} ist dem Event beigetreten', '@{0} si è unito/a all’evento', '@{0} joined the event'],
   '@{0} ne vient plus': ['@{0} kommt nicht mehr', '@{0} non viene più', '@{0} is no longer coming'],
   '@{0} revient dans l’événement': ['@{0} ist wieder im Event dabei', '@{0} torna nell’evento', '@{0} is back in the event'],

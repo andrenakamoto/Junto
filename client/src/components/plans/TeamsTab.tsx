@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Trophy, Shuffle, Pencil, Check, X, Minus, Plus, ListOrdered, GitBranch, Square } from 'lucide-react';
+import { Trophy, Shuffle, Pencil, Check, X, Minus, Plus, ListOrdered, GitBranch, Square, ChevronDown, RotateCcw, UserPlus } from 'lucide-react';
 import { Plan } from '../../types';
 import api from '../../services/api';
 import { displayName } from '../../lib/names';
@@ -9,7 +9,7 @@ import { t } from '../../i18n';
 // et, s'il veut équilibrer, le niveau de chacun (visible par lui seul) ; il peut ensuite déplacer une
 // personne, renommer une équipe et lancer un championnat ou une élimination directe.
 
-type Person = { id: string; pseudo: string; firstName?: string | null };
+type Person = { id: string; pseudo: string; firstName?: string | null; /** ajouté à la main, sans compte (2026-12-01) */ guest?: boolean };
 type Team = { id: string; name: string; color: string; members: Person[] };
 type Match = { id: string; round: number; position: number; homeId: string | null; awayId: string | null; homeScore: number | null; awayScore: number | null; winnerId: string | null };
 type Standing = { teamId: string; played: number; won: number; drawn: number; lost: number; goalsFor: number; goalsAgainst: number; diff: number; points: number };
@@ -18,6 +18,8 @@ interface TeamsState {
   participants: (Person & { isLight: boolean; level?: number })[];
   teams: Team[]; myTeamId: string | null; unassigned: Person[];
   matches: Match[]; standings: Standing[]; championId: string | null;
+  /** Championnat (2026-12-01) : manches, journée en cours, dernière journée, équipes à égalité en tête à la fin */
+  legs?: number; currentRound?: number | null; lastRound?: number; tiedIds?: string[];
 }
 
 const nameOf = (p: Person) => displayName(p) ?? `@${p.pseudo}`;
@@ -76,6 +78,18 @@ export function TeamsTab({ plan, userId }: { plan: Plan; userId: string }) {
         </div>
       )}
 
+      {!champion && (s.tiedIds?.length ?? 0) > 1 && (
+        <div className="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center space-y-2">
+          <p className="text-3xl">🤝</p>
+          <p className="text-lg font-bold text-slate-900">{t('games.teams.tie', { names: s.tiedIds!.map(id => teamById.get(id)?.name).filter(Boolean).join(' · ') })}</p>
+          <p className="text-sm text-slate-600">{t('games.teams.tieHint')}</p>
+          {s.canManage && (
+            <button onClick={() => run(() => api.post(`/plans/${plan.id}/teams/rounds`))}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"><RotateCcw size={15} /> {t('games.teams.addRound')}</button>
+          )}
+        </div>
+      )}
+
       {s.canManage && <DrawSettings s={s} planId={plan.id} run={run} />}
 
       {!s.drawn && !s.canManage && (
@@ -103,6 +117,34 @@ export function TeamsTab({ plan, userId }: { plan: Plan; userId: string }) {
       )}
 
       {s.drawn && s.teams.length >= 2 && <Tournament s={s} teamById={teamById} planId={plan.id} run={run} />}
+    </div>
+  );
+}
+
+// Joueurs sans compte ni app (2026-12-01) : un prénom suffit ; ils comptent dans le tirage, le niveau et le tournoi
+export function GuestPlayers({ s, planId, run }: { s: TeamsState; planId: string; run: (a: () => Promise<unknown>) => Promise<boolean> }) {
+  const [name, setName] = useState('');
+  const guests = s.participants.filter(p => p.guest);
+  const add = async () => { if (name.trim() && await run(() => api.post(`/plans/${planId}/teams/guests`, { name }))) setName(''); };
+  return (
+    <div className="space-y-1.5">
+      <p className="text-sm text-slate-700">{t('games.teams.guestsTitle')}</p>
+      <p className="text-xs text-slate-500">{t('games.teams.guestsHint')}</p>
+      {guests.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {guests.map(g => (
+            <span key={g.id} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-slate-100 text-sm text-slate-700">
+              {g.firstName ?? g.pseudo}
+              <button onClick={() => run(() => api.delete(`/plans/${planId}/teams/guests/${g.id}`))} className="p-0.5 rounded-full text-slate-400 hover:text-red-600" aria-label={t('games.teams.guestRemove')}><X size={13} /></button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="flex gap-2">
+        <input value={name} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }} maxLength={30}
+          placeholder={t('games.teams.guestPlaceholder')} className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        <button onClick={add} disabled={!name.trim()} className="px-3 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium flex items-center gap-1.5 disabled:opacity-40"><UserPlus size={15} /> {t('games.teams.guestAdd')}</button>
+      </div>
     </div>
   );
 }
@@ -150,6 +192,7 @@ function DrawSettings({ s, planId, run }: { s: TeamsState; planId: string; run: 
           ))}
         </div>
       )}
+      <GuestPlayers s={s} planId={planId} run={run} />
       <p className="text-sm text-slate-500">{t('games.teams.participants', { count: s.participants.length })}</p>
       <button
         disabled={s.participants.length < 2}
@@ -187,7 +230,8 @@ function TeamCard({ team, s, userId, planId, run }: { team: Team; s: TeamsState;
         <ul className="space-y-1">
           {team.members.map(m => (
             <li key={m.id} className="flex items-center gap-2 text-sm">
-              <span className={`flex-1 truncate ${m.id === userId ? 'font-semibold text-indigo-700' : 'text-slate-700'}`}>{nameOf(m)}{m.id === userId ? t('games.teams.you') : ''}</span>
+              <span className={`flex-1 truncate ${m.id === userId ? 'font-semibold text-indigo-700' : 'text-slate-700'}`}>{nameOf(m)}{m.id === userId ? t('games.teams.you') : ''}
+                {m.guest && <span className="ml-1.5 text-[10px] font-semibold uppercase text-slate-400">{t('games.teams.guestTag')}</span>}</span>
               {s.canManage && <MoveSelect teams={s.teams.filter(x => x.id !== team.id)} value="" onChange={teamId => run(() => api.put(`/plans/${planId}/teams/move`, { userId: m.id, teamId }))} />}
             </li>
           ))}
@@ -209,6 +253,8 @@ function MoveSelect({ teams, value, onChange }: { teams: Team[]; value: string; 
 }
 
 function Tournament({ s, teamById, planId, run }: { s: TeamsState; teamById: Map<string, Team>; planId: string; run: (a: () => Promise<unknown>) => Promise<boolean> }) {
+  const [legs, setLegs] = useState(s.teams.length === 2 ? 3 : 1);
+  const [showDone, setShowDone] = useState(false);
   if (!s.format) {
     if (!s.canManage) return null;
     return (
@@ -216,10 +262,22 @@ function Tournament({ s, teamById, planId, run }: { s: TeamsState; teamById: Map
         <p className="font-semibold text-slate-800">{t('games.teams.startTournament')}</p>
         <p className="text-sm text-slate-500 mt-0.5">{t('games.teams.scoresHint')}</p>
         <div className="grid sm:grid-cols-2 gap-2 mt-3">
-          <button onClick={() => run(() => api.post(`/plans/${planId}/teams/tournament`, { format: 'league' }))} className="p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50">
-            <span className="font-semibold text-slate-800 flex items-center gap-1.5"><ListOrdered size={16} /> {t('games.teams.league')}</span>
-            <span className="block text-xs text-slate-500 mt-0.5">{t('games.teams.leagueHint')}</span>
-          </button>
+          <div className="p-3 rounded-xl border border-slate-200 space-y-2">
+            <button onClick={() => run(() => api.post(`/plans/${planId}/teams/tournament`, { format: 'league', legs }))} className="w-full text-left">
+              <span className="font-semibold text-slate-800 flex items-center gap-1.5"><ListOrdered size={16} /> {t('games.teams.league')}</span>
+              <span className="block text-xs text-slate-500 mt-0.5">{t('games.teams.leagueHint')}</span>
+            </button>
+            {/* Chaque équipe rencontre les autres 1, 2 ou 3 fois (à 2 équipes : une série en 3 manches) */}
+            <div>
+              <p className="text-xs text-slate-500 mb-1">{t('games.teams.legsLabel')}</p>
+              <div className="flex rounded-lg bg-slate-100 p-0.5">
+                {[1, 2, 3].map(n => (
+                  <button key={n} onClick={() => setLegs(n)} aria-pressed={legs === n}
+                    className={`flex-1 px-2 py-1 rounded-md text-xs ${legs === n ? 'bg-white text-indigo-600 font-semibold shadow-sm' : 'text-slate-500'}`}>{t('games.teams.legs', { count: n })}</button>
+                ))}
+              </div>
+            </div>
+          </div>
           <button onClick={() => run(() => api.post(`/plans/${planId}/teams/tournament`, { format: 'knockout' }))} className="p-3 rounded-xl border border-slate-200 text-left hover:bg-slate-50">
             <span className="font-semibold text-slate-800 flex items-center gap-1.5"><GitBranch size={16} /> {t('games.teams.knockout')}</span>
             <span className="block text-xs text-slate-500 mt-0.5">{t('games.teams.knockoutHint')}</span>
@@ -254,17 +312,52 @@ function Tournament({ s, teamById, planId, run }: { s: TeamsState; teamById: Map
         </div>
       )}
 
-      {rounds.map(r => {
-        const ms = s.matches.filter(m => m.round === r);
-        return (
-          <div key={r} className={card}>
-            <p className="font-semibold text-slate-800 mb-2">{roundLabel(s.format!, r, ms.length)}</p>
-            <div className="space-y-2">
-              {ms.map(m => <MatchRow key={m.id} m={m} home={team(m.homeId)} away={team(m.awayId)} knockout={s.format === 'knockout'} canEdit={s.canManage} planId={planId} run={run} />)}
+      {(() => {
+        // Championnat (2026-12-01) : la journée en cours d'abord, mise en avant, puis les suivantes ; les journées terminées
+        // se replient en bas. Élimination directe : les tours dans l'ordre, comme avant.
+        const league = s.format === 'league';
+        // Calculées ici aussi (démo, anciens serveurs) : première journée avec un match sans score
+        const current = s.matches.find(m => m.awayId && m.homeScore == null)?.round ?? null;
+        const total = rounds[rounds.length - 1] ?? 0;
+        const roundCard = (r: number) => {
+          const ms = s.matches.filter(m => m.round === r);
+          const isCurrent = league && r === current;
+          return (
+            <div key={r} className={isCurrent ? 'p-4 rounded-2xl bg-white border-2 border-indigo-400 shadow-md' : card}>
+              <div className="flex items-center gap-2 mb-2">
+                <p className="font-semibold text-slate-800">{league ? t('games.teams.matchdayOf', { n: r, total }) : roundLabel(s.format!, r, ms.length)}</p>
+                {isCurrent && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">{t('games.teams.current')}</span>}
+              </div>
+              <div className="space-y-2">
+                {ms.map(m => <MatchRow key={m.id} m={m} home={team(m.homeId)} away={team(m.awayId)} knockout={s.format === 'knockout'} canEdit={s.canManage} planId={planId} run={run} />)}
+              </div>
             </div>
-          </div>
+          );
+        };
+        if (!league) return rounds.map(roundCard);
+        const upcoming = current == null ? [] : rounds.filter(r => r >= current);
+        const done = rounds.filter(r => current == null || r < current);
+        return (
+          <>
+            {upcoming.map(roundCard)}
+            {s.canManage && (
+              <button onClick={() => run(() => api.post(`/plans/${planId}/teams/rounds`))}
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-dashed border-indigo-300 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">
+                <RotateCcw size={15} /> {t('games.teams.addRound')}
+              </button>
+            )}
+            {done.length > 0 && (
+              <div className="space-y-2">
+                <button onClick={() => setShowDone(v => !v)} aria-expanded={showDone} className="w-full flex items-center gap-1.5 px-1 py-1 text-left">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{t('games.teams.doneRounds', { count: done.length })}</span>
+                  <ChevronDown size={14} className={`ml-auto text-slate-400 transition-transform ${showDone ? 'rotate-180' : ''}`} />
+                </button>
+                {showDone && [...done].reverse().map(roundCard)}
+              </div>
+            )}
+          </>
         );
-      })}
+      })()}
 
       {s.canManage && (
         <button onClick={() => { if (confirm(t('games.teams.stopConfirm'))) run(() => api.delete(`/plans/${planId}/teams/tournament`)); }}

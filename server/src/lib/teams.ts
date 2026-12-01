@@ -57,19 +57,46 @@ export type Fixture = { round: number; position: number; homeId: string | null; 
 
 // Championnat : méthode du « cercle », chacun rencontre chacun une fois ; avec un nombre impair
 // d'équipes, une équipe est au repos à chaque journée (pas de match créé pour elle).
-export function leagueSchedule(teamIds: string[]): Fixture[] {
+export const MAX_LEGS = 3;
+// Journées d'un tour complet (chacun contre chacun) : n - 1 avec un nombre pair d'équipes, n sinon (une équipe au repos)
+export const leagueRoundsPerLeg = (teamCount: number) => (teamCount % 2 ? teamCount : teamCount - 1);
+
+// Championnat : `legs` tours complets (2026-12-01 : « chaque équipe se rencontre 1, 2 ou 3 fois »), domicile et extérieur
+// inversés d'un tour à l'autre, journées numérotées à la suite
+export function leagueSchedule(teamIds: string[], legs = 1): Fixture[] {
   const ids: (string | null)[] = teamIds.length % 2 ? [...teamIds, null] : [...teamIds];
   const n = ids.length;
-  const out: Fixture[] = [];
+  const one: Fixture[] = [];
   for (let r = 0; r < n - 1; r++) {
     let position = 0;
     for (let i = 0; i < n / 2; i++) {
       const home = ids[i]; const away = ids[n - 1 - i];
-      if (home && away) out.push({ round: r + 1, position: position++, homeId: r % 2 ? away : home, awayId: r % 2 ? home : away });
+      if (home && away) one.push({ round: r + 1, position: position++, homeId: r % 2 ? away : home, awayId: r % 2 ? home : away });
     }
     ids.splice(1, 0, ids.pop()!);
   }
+  const perLeg = n - 1;
+  const out: Fixture[] = [];
+  for (let leg = 0; leg < legs; leg++) {
+    for (const f of one) out.push(leg % 2 ? { ...f, round: f.round + leg * perLeg, homeId: f.awayId, awayId: f.homeId } : { ...f, round: f.round + leg * perLeg });
+  }
   return out;
+}
+
+// « Ajouter une journée » : la journée qui suit la dernière, comme si le championnat continuait (revanche)
+export function nextLeagueRound(teamIds: string[], lastRound: number): Fixture[] {
+  const perLeg = leagueRoundsPerLeg(teamIds.length);
+  const legs = Math.floor(lastRound / perLeg) + 1;
+  return leagueSchedule(teamIds, legs).filter(f => f.round === lastRound + 1);
+}
+
+// Champion du championnat : la première équipe, seulement si elle devance la deuxième (points, différence, buts marqués) ;
+// sinon égalité (avant le 2026-12-01, la première de la liste était déclarée championne même à égalité parfaite)
+export function leagueLeader(standings: Standing[]): string | null {
+  const [a, b] = standings;
+  if (!a) return null;
+  if (!b) return a.teamId;
+  return a.points !== b.points || a.diff !== b.diff || a.goalsFor !== b.goalsFor ? a.teamId : null;
 }
 
 // Élimination directe, premier tour : tableau à la puissance de 2 supérieure ; les équipes en trop

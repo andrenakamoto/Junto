@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { drawTeams, knockoutFirstRound, knockoutWinner, leagueSchedule, leagueStandings, nextKnockoutRound, parseScore } from './teams';
+import { drawTeams, knockoutFirstRound, knockoutWinner, leagueSchedule, leagueStandings, nextKnockoutRound, parseScore , leagueLeader, nextLeagueRound} from './teams';
 
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
@@ -80,5 +80,29 @@ describe('Élimination directe', () => {
     expect(parseScore(-1)).toBeNull();
     expect(parseScore(1.5)).toBeNull();
     expect(parseScore('')).toBeNull();
+  });
+});
+
+describe('championnat en plusieurs manches et journées ajoutées (2026-12-01)', () => {
+  const st = (teamId: string, points: number, diff = 0, goalsFor = 0) => ({ teamId, played: 1, won: 0, drawn: 0, lost: 0, goalsFor, goalsAgainst: 0, diff, points });
+  it('2 équipes, 3 manches : 3 journées, domicile et extérieur alternés', () => {
+    const f = leagueSchedule(['a', 'b'], 3);
+    expect(f.map(x => x.round)).toEqual([1, 2, 3]);
+    expect(f[0].homeId).not.toBe(f[1].homeId);
+  });
+  it('4 équipes, 2 manches : 6 journées de 2 matchs, chaque paire deux fois', () => {
+    const f = leagueSchedule(['a', 'b', 'c', 'd'], 2);
+    expect(new Set(f.map(x => x.round)).size).toBe(6);
+    const pairs = f.map(x => [x.homeId, x.awayId].sort().join('-'));
+    expect(pairs.filter(p => p === 'a-b')).toHaveLength(2);
+  });
+  it('« Ajouter une journée » donne la suivante', () => {
+    expect(nextLeagueRound(['a', 'b'], 1)).toEqual([expect.objectContaining({ round: 2 })]);
+    expect(nextLeagueRound(['a', 'b', 'c'], 3).every(x => x.round === 4)).toBe(true);
+  });
+  it('champion seulement sans égalité parfaite en tête', () => {
+    expect(leagueLeader([st('a', 3), st('b', 0)])).toBe('a');
+    expect(leagueLeader([st('a', 1, 0, 1), st('b', 1, 0, 1)])).toBeNull();
+    expect(leagueLeader([st('a', 1, 0, 2), st('b', 1, 0, 1)])).toBe('a');
   });
 });

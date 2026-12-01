@@ -587,6 +587,7 @@ model Plan {
   assembly          Assembly?
   quiz              Quiz?
   teamDraw          TeamDraw?
+  scoreGames        ScoreGame[]
   giftPot           GiftPot?
   exclusions        PlanExclusion[]
   // Plan pour plusieurs Cercles : Cercles en plus de circleId (choisis à la création seulement)
@@ -1395,10 +1396,27 @@ model TeamDraw {
   drawnAt   DateTime?
   // Tournoi : 'league' (championnat, chacun contre chacun) ou 'knockout' (élimination directe)
   format    String?
+  // Championnat : nombre de fois que chaque équipe rencontre chacune des autres (1 à 3, 2026-12-01)
+  legs      Int         @default(1)
   createdAt DateTime    @default(now())
   levels    TeamLevel[]
   teams     Team[]
   matches   TeamMatch[]
+  guests    TeamGuest[]
+}
+
+// Joueur ajouté à la main (sans compte ni app, 2026-12-01) : participe au tirage, au niveau et au tournoi comme les autres
+model TeamGuest {
+  id        String   @id @default(cuid())
+  planId    String
+  draw      TeamDraw @relation(fields: [planId], references: [planId], onDelete: Cascade)
+  name      String
+  level     Int      @default(2)
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([planId])
 }
 
 model TeamLevel {
@@ -1419,6 +1437,7 @@ model Team {
   color    String
   position Int
   members  TeamMember[]
+  guests   TeamGuest[]
 
   @@index([planId])
 }
@@ -2397,4 +2416,27 @@ model AlbumPhotoLike {
   createdAt DateTime   @default(now())
 
   @@id([photoId, deviceId])
+}
+
+// Compteur de points d'une soirée jeux (lib/scores.ts, 2026-12-01) : une partie par jeu. Joueurs (participants, équipes ou prénoms
+// ajoutés à la main) et saisies gardés en JSON ; seul le marqueur (`scorerId`) saisit les scores.
+model ScoreGame {
+  id          String    @id @default(cuid())
+  planId      String
+  plan        Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  name        String
+  // 'rounds' : tableau des manches ; 'counter' : boutons + / − par joueur
+  mode        String    @default("rounds")
+  // 'high' : le plus haut gagne ; 'low' : le plus bas gagne
+  direction   String    @default("high")
+  // Objectif (plus haut) ou limite (plus bas) qui termine la partie ; vide = la partie se termine à la main
+  target      Int?
+  players     Json      @default("[]")
+  entries     Json      @default("[]")
+  scorerId    String
+  createdById String
+  endedAt     DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([planId])
 }

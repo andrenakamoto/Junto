@@ -446,7 +446,7 @@ export default {
     tabs: {
       chat: 'Chat', infos: 'Infos', trajets: 'Trajets', membres: 'Membres', votes: 'Votes', depenses: 'Dépenses',
       benevoles: 'Planning', taches: 'Tâches', fournisseurs: 'Fournisseurs', materiel: 'Matériel', deroule: 'Déroulé', dayPlan: 'Jour J', idees: 'Idées', assemblee: 'Assemblée', pere_noel: 'Père Noël', quiz: 'Quiz', killer: 'Killer', mot_piege: 'Mot piège',
-      equipes: 'Équipes', cagnotte: 'Cagnotte', capsule: 'Capsule', mystere: "Mystère",
+      equipes: 'Équipes', points: 'Points', cagnotte: 'Cagnotte', capsule: 'Capsule', mystere: "Mystère",
     },
     skipConfirm: 'Annuler cet événement cette fois-ci ? Il sera supprimé, et le suivant est créé tout de suite.',
     stopConfirm: 'Arrêter la répétition ? Cet événement reste, mais aucun événement suivant ne sera créé.',

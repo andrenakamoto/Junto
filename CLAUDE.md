@@ -1222,6 +1222,18 @@ Junto/
     buts). Élimination directe : exemptés au 1er tour, tour suivant créé quand le tour est complet,
     égalité → l'organisateur désigne le qualifié ; changer un qualifié recrée les tours suivants. Scores
     saisis par l'organisateur.
+  - **Championnat amélioré** (2026-12-01, demande de l'utilisateur : à 2 équipes, une seule journée et rien pour continuer ; migration
+    `20261211100000_team_legs`) : `TeamDraw.legs` (1 à 3, `MAX_LEGS`) = nombre de fois que chaque équipe rencontre les autres, choisi au
+    lancement (`leagueSchedule(ids, legs)`, domicile / extérieur inversés à chaque manche ; proposé à 3 avec 2 équipes) ; **« Ajouter une
+    journée »** (POST `/plans/:id/teams/rounds`, organisateur, `nextLeagueRound`, notification `teams` « 🔁 Nouvelle journée… ») ; **champion
+    seulement sans égalité parfaite en tête** (`leagueLeader` : points, différence, buts ; avant, la première équipe gagnait même à égalité)
+    et bandeau « 🤝 Égalité » avec le bouton (`tiedIds` de GET) ; journée en cours mise en avant (« Journée 2 sur 3 · En cours », calculée
+    aussi par le client pour la démo), journées jouées repliées en bas. Fiche « Équipes » du guide.
+  - **Joueurs ajoutés à la main** (2026-12-01, demande de l'utilisateur ; table **TeamGuest** : prénom, niveau, équipe, migration
+    `20261212100000_team_guests`) : l'organisateur ajoute des prénoms de personnes sans l'app dans les réglages du tirage (`GuestPlayers`,
+    POST / DELETE `/plans/:id/teams/guests`, 40 au plus) ; ils sont tirés, équilibrés, déplacés et comptés comme les autres. Présentés aux
+    clients comme des participants avec un identifiant **`g_<id>`** (`guestPerson`, `guest: true`) — les apps installées les affichent donc
+    dans les équipes et peuvent les déplacer ; jamais de notification. Dans le récapitulatif PDF.
   - **Cagnotte** (`lib/giftPot.ts` testé, `routes/giftPot.ts`) : **GiftPot** (pour qui, objectif, montant
     proposé, devise CHF/EUR, « comment payer » en texte libre, idée choisie, clôture, dernière relance),
     **GiftPledge** (montant, « J'ai payé », « Reçu » par l'organisateur), **GiftIdea** + **GiftIdeaVote**.
@@ -2061,6 +2073,22 @@ pour l'intégrer ») ; « Gérer » ouvre `OrganisationModal` sur l'onglet voulu
 suisse), job horaire gated `sendCockpitDigests`, textes `cockpit` de `i18n/emails`, rien si rien à signaler ; désactivable en bas du cockpit
 (`OrganisationMember.cockpitDigest`, PUT `/organisations/:id/cockpit/digest`, anti-doublon `cockpitDigestSentAt`). Pas dans la démo.
 Fiche « Cockpit de l’Organisation » du guide.
+
+**Compteur de points** (2026-12-01, demande de l'utilisateur pour les soirées jeux de société ; `lib/scores.ts` testé, `routes/scores.ts`
+monté dans le routeur des Plans, `components/plans/ScoresTab.tsx`, textes `games.scores`, migration `20261213100000_score_games`) : fonction **à
+activer** `points` (groupe « Jouer », activée d'office par le type « Soirée jeux », proposée en premier dans ses jeux, onglet « Points »). Table
+**ScoreGame** (une partie par jeu : `name`, `mode` `rounds` | `counter`, `direction` `high` | `low`, `target` = objectif ou limite, `players` et
+`entries` en JSON, `scorerId`, `endedAt`). **Joueurs** : participants (« Je suis in » / « Peut-être », réponses sans compte en simple prénom), équipes
+de la rubrique Équipes, ou prénoms ajoutés à la main ; 20 au plus. **Manches** : une saisie = les points de chaque joueur (négatifs permis), total
+calculé, l'objectif / la limite atteint termine la partie (`targetReached`) ; corriger ou supprimer une manche (rouvre la partie si besoin).
+**+ / −** : une saisie par toucher, « Annuler la dernière saisie ». **Seul le marqueur saisit** (la personne qui crée la partie, choix de
+l'utilisateur) ; il ou l'organisation (créateur de l'événement, organisateurs du Cercle) **confient la saisie** (PUT `/plans/scores/:id/scorer`) ou
+suppriment la partie. Terminer / reprendre, **Rejouer** (même réglages et joueurs), joueur ajouté en cours (« commencer au score du dernier »),
+**Grand écran** (`FullscreenFrame`). Modèles du client : Skyjo, Uno, Belote, Yams, 6 qui prend, Rami, Pétanque, autre jeu, compteur rapide.
+**Classement de la soirée** (`eveningRanking`) : 3, 2, 1 points selon la place dans chaque partie terminée, même personne d'une partie à l'autre par
+son compte, sinon son prénom. Temps réel par `plan-updated` (résolveur `scores` de `lib/realtime.ts`), consultation sans réseau (`CACHEABLE`),
+récapitulatif PDF (classement de chaque partie et de la soirée). Pas de notification. Pas dans la démo. Fiche « Compteur de points » du guide. Pas
+fait : feuilles détaillées (grille du Yams, donnes du Tarot).
 
 **Plan mystère** (2026-11-02, `lib/mystery.ts` testé, `routes/mystery.ts` monté dans le routeur des Plans, `components/plans/MysteryTab.tsx`,
 dictionnaire `i18n/<langue>/mystery.ts`, migration `20261113100000_plan_mystery`) : fonction à activer (`mystere`, Fêter et offrir) et type

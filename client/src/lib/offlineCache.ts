@@ -14,7 +14,7 @@ const MAX_ENTRIES = 600;
 const CACHEABLE = [
   /^\/auth\/me$/, /^\/circles$/, /^\/circles\/[^/]+\/plans$/, /^\/circles\/[^/]+\/polls$/, /^\/circles\/polls\/[^/]+$/,
   /^\/plans$/, /^\/plans\/(?!guest-invite|seen)[^/]+$/,
-  /^\/plans\/[^/]+\/(messages|summary|tasks|program|shifts|expenses|transit|equipment|ideas|matches|wheels|santa|killer|pot|teams|words|mystery)$/,
+  /^\/plans\/[^/]+\/(messages|summary|tasks|program|shifts|expenses|transit|equipment|ideas|matches|wheels|santa|killer|pot|teams|scores|words|mystery)$/,
   /^\/rides\/plan\/[^/]+$/, /^\/circle-chat\/[^/]+$/, /^\/capsules\/(mine|plan\/[^/]+)$/,
   /^\/photos\/people$/, /^\/mutes$/, /^\/contacts$/, /^\/organisations\/mine$/, /^\/moderation\/blocks$/, /^\/circles\/invitations\/mine$/,
 ];

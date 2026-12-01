@@ -88,6 +88,7 @@ export default {
     killer: 'Killer (jeu de l’assassin)',
     mot_piege: 'Le mot piège (jeu)',
     equipes: 'Tirage des équipes et tournoi',
+    points: 'Compteur de points',
     cagnotte: 'Cagnotte cadeau',
     capsule: 'Capsule temporelle',
     mystere: "Événement mystère",
@@ -123,6 +124,7 @@ export default {
     killer: { label: 'Killer', hint: 'Une cible, un objet, un lieu' },
     mot_piege: { label: 'Le mot piège', hint: 'Faire dire un mot secret' },
     equipes: { label: 'Équipes et tournoi', hint: 'Tirage des équipes, scores' },
+    points: { label: 'Compteur de points', hint: 'Manches, objectifs, classement de la soirée' },
   },
   recurrence: {
     none: 'Ne se répète pas',

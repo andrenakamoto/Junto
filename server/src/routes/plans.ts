@@ -58,6 +58,7 @@ import { parseCompanionsMax, parsePartySize } from '../lib/party';
 import killerRoutes from './killer';
 import quizRoutes from './quiz';
 import teamsRoutes from './teams';
+import scoreRoutes from './scores';
 import giftPotRoutes from './giftPot';
 import wordGameRoutes from './wordGame';
 import matchPollRoutes from './matchPoll';
@@ -85,6 +86,7 @@ router.use(secretSantaRoutes);
 router.use(killerRoutes);
 router.use(quizRoutes);
 router.use(teamsRoutes);
+router.use(scoreRoutes);
 router.use(giftPotRoutes);
 // Le mot piège (/:id/words…)
 router.use(wordGameRoutes);

@@ -89,6 +89,7 @@ const settings: Dict['settings'] = {
     killer: 'Killer (assassin game)',
     mot_piege: 'The trap word (game)',
     equipes: 'Team draw and tournament',
+    points: 'Score counter',
     cagnotte: 'Gift pot',
     capsule: 'Time capsule',
     mystere: "Mystery event",
@@ -124,6 +125,7 @@ const settings: Dict['settings'] = {
     killer: { label: 'Killer', hint: 'A target, an object, a place' },
     mot_piege: { label: 'The trap word', hint: 'Get someone to say a secret word' },
     equipes: { label: 'Teams and tournament', hint: 'Team draw, scores' },
+    points: { label: 'Score counter', hint: 'Rounds, targets, evening standings' },
   },
   recurrence: {
     none: 'Doesn’t repeat',

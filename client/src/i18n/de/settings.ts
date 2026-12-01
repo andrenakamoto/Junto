@@ -89,6 +89,7 @@ const settings: Dict['settings'] = {
     killer: 'Killer (Mörderspiel)',
     mot_piege: 'Das Fallenwort (Spiel)',
     equipes: 'Teamauslosung und Turnier',
+    points: 'Punktezähler',
     cagnotte: 'Geschenkkasse',
     capsule: 'Zeitkapsel',
     mystere: "Mystery-Event",
@@ -124,6 +125,7 @@ const settings: Dict['settings'] = {
     killer: { label: 'Killer', hint: 'Ein Ziel, ein Gegenstand, ein Ort' },
     mot_piege: { label: 'Das Fallenwort', hint: 'Jemanden ein geheimes Wort sagen lassen' },
     equipes: { label: 'Teams und Turnier', hint: 'Teamauslosung, Resultate' },
+    points: { label: 'Punktezähler', hint: 'Runden, Ziele, Rangliste des Abends' },
   },
   recurrence: {
     none: 'Wiederholt sich nicht',

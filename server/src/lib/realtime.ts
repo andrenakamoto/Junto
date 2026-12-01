@@ -146,6 +146,11 @@ export async function resolvePlanWrite(req: Request): Promise<WriteTarget> {
     const item = await prisma.bringItem.findUnique({ where: { id: b }, select: { planId: true } });
     return planTarget(item?.planId, false, 'depenses', 'items_updated');
   }
+  // Compteur de points : /scores/:gameId/…
+  if (a === 'scores') {
+    const game = await prisma.scoreGame.findUnique({ where: { id: b }, select: { planId: true } });
+    return planTarget(game?.planId, false);
+  }
   if (a === 'shifts') {
     // Commentaire d'un poste supprimé
     if (b === 'comments') {

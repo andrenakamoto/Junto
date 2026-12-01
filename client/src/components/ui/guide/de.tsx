@@ -428,7 +428,10 @@ const groups: Group[] = [
       {
         id: 'equipes', emoji: '🏆', title: 'Teams und Turnier', summary: 'Ausgeglichene Auslosung, Meisterschaft oder K.-o.',
         body: <P>Auslosung der Teams (2 bis 8, auf Wunsch nach Niveau ausgeglichen), dann Meisterschaft oder K.-o.-System.
-          Der Organisator trägt die Resultate ein, die Rangliste berechnet sich von selbst.</P>,
+          Der Organisator trägt die Resultate ein, die Rangliste berechnet sich von selbst. In der Meisterschaft wählst du, wie oft jedes Team gegen die anderen spielt (1-, 2- oder 3-mal: bei 2 Teams eine Serie über 3 Runden); alle Spieltage werden auf einmal erstellt, der laufende steht oben und gespielte klappen sich ein. «Spieltag hinzufügen» startet eine Revanche oder entscheidet einen Gleichstand. Wer ohne App mitspielt, wird in den Einstellungen der Auslosung mit dem Vornamen hinzugefügt.</P>,
+      },
+      { id: 'points', emoji: '🎲', title: 'Punktezähler', summary: 'Gesellschaftsspiele: Runden, Ziele, Rangliste des Abends',
+        body: <P>Ein Spiel pro Gesellschaftsspiel (Vorlagen: Skyjo, Uno, Belote, Kniffel, 6 nimmt!, Rommé, Pétanque… oder ein anderes Spiel). Die Spieler: die Teilnehmenden, die Teams aus «Teams» oder Vornamen, von Hand hinzugefügt für alle ohne App. Zwei Arten zu zählen: <strong>Runden</strong> (eine Tabelle, das Total rechnet sich selbst) oder <strong>+ / −</strong>. Die meisten oder die wenigsten Punkte gewinnen, und ein Ziel (oder eine Grenze) beendet das Spiel von selbst. <strong>Nur die zählende Person</strong> (wer das Spiel erstellt) trägt Punkte ein; sie kann das Zählen übergeben. Alle sehen die Rangliste live, auch im <strong>Grossbild</strong> auf dem Fernseher. «Nochmal spielen» startet neu, und die <strong>Rangliste des Abends</strong> gibt den drei Ersten jedes beendeten Spiels 3, 2 und 1 Punkte.</P>,
       },
     ],
   },

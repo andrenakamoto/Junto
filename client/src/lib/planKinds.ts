@@ -21,7 +21,7 @@ export const PLAN_KINDS: { kind: PlanKind; emoji: string; managersOnly?: boolean
 ];
 
 // Jeux proposés par « Soirée jeux » (au moins un)
-export const KIND_GAMES: OptionalFeature[] = ['quiz', 'killer', 'mot_piege', 'equipes'];
+export const KIND_GAMES: OptionalFeature[] = ['points', 'quiz', 'killer', 'mot_piege', 'equipes'];
 
 export interface KindPreset {
   title?: string;
@@ -68,7 +68,8 @@ export function kindPreset(kind: PlanKind): KindPreset {
     case 'cours':
       return { durationMs: 90 * 60e3, disabled: ['depenses'], recurrence: 'weekly' };
     case 'jeux':
-      return {};
+      // Compteur de points activé d'office (2026-12-01)
+      return { enabled: ['points'] };
     case 'voyage':
       return { durationMs: 2 * 864e5, importantInfo: t('plan.kinds.voyage.info') };
     case 'mystere':

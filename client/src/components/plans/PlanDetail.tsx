@@ -42,6 +42,7 @@ import { SecretSantaTab } from './SecretSantaTab';
 import { KillerTab } from './KillerTab';
 import { WordTrapTab } from './WordTrapTab';
 import { TeamsTab } from './TeamsTab';
+import { ScoresTab } from './ScoresTab';
 import { GiftPotTab } from './GiftPotTab';
 import { AssemblyTab } from './AssemblyTab';
 import { ExpiryChip } from './ExpiryChip';
@@ -74,7 +75,7 @@ function useIsPhone() {
   return phone;
 }
 
-type Tab = 'chat' | 'infos' | 'trajets' | 'membres' | 'votes' | 'depenses' | 'taches' | 'fournisseurs' | 'materiel' | 'deroule' | 'idees' | 'benevoles' | 'pere_noel' | 'killer' | 'quiz' | 'mot_piege' | 'equipes' | 'cagnotte' | 'assemblee' | 'capsule' | 'mystere';
+type Tab = 'chat' | 'infos' | 'trajets' | 'membres' | 'votes' | 'depenses' | 'taches' | 'fournisseurs' | 'materiel' | 'deroule' | 'idees' | 'benevoles' | 'pere_noel' | 'killer' | 'quiz' | 'mot_piege' | 'equipes' | 'cagnotte' | 'assemblee' | 'capsule' | 'mystere' | 'points';
 
 const rsvpConfig = {
   // Réponses non choisies : blanches, bordées de la couleur de la réponse (elles avaient l'air désactivées en gris)
@@ -103,13 +104,14 @@ const tabs = [
   { key: 'killer' as Tab,     Icon: Crosshair,        label: t('plan.detail.tabs.killer') },
   { key: 'mot_piege' as Tab,  Icon: Speech,           label: t('plan.detail.tabs.mot_piege') },
   { key: 'equipes' as Tab,    Icon: Trophy,           label: t('plan.detail.tabs.equipes') },
+  { key: 'points' as Tab,     Icon: ListOrdered,      label: t('plan.detail.tabs.points') },
   { key: 'cagnotte' as Tab,   Icon: PiggyBank,        label: t('plan.detail.tabs.cagnotte') },
   { key: 'capsule' as Tab,    Icon: Hourglass,        label: t('plan.detail.tabs.capsule') },
   { key: 'mystere' as Tab,    Icon: HelpCircle,       label: t('plan.detail.tabs.mystere') },
 ];
 // Rubriques rangées sous « + Ajouter » tant qu'elles sont vides
 const EMPTYABLE: string[] = ['trajets', 'votes', 'depenses'];
-const OPTIONAL_TABS: Tab[] = ['taches', 'fournisseurs', 'materiel', 'deroule', 'idees', 'benevoles', 'pere_noel', 'quiz', 'killer', 'mot_piege', 'equipes', 'cagnotte', 'assemblee', 'capsule', 'mystere'];
+const OPTIONAL_TABS: Tab[] = ['taches', 'fournisseurs', 'materiel', 'deroule', 'idees', 'benevoles', 'pere_noel', 'quiz', 'killer', 'mot_piege', 'equipes', 'points', 'cagnotte', 'assemblee', 'capsule', 'mystere'];
 
 interface Props {
   plan: Plan;
@@ -1157,6 +1159,7 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
           {activeTab === 'killer' && <KillerTab plan={plan} userId={user.id} />}
           {activeTab === 'mot_piege' && <WordTrapTab plan={plan} userId={user.id} />}
           {activeTab === 'equipes' && <TeamsTab plan={plan} userId={user.id} />}
+          {activeTab === 'points' && <ScoresTab plan={plan} userId={user.id} />}
           {activeTab === 'cagnotte' && <GiftPotTab plan={plan} userId={user.id} />}
           {activeTab === 'assemblee' && <AssemblyTab plan={plan} userId={user.id} />}
           {activeTab === 'taches' && <TasksTab plan={plan} userId={user.id} pseudo={user.pseudo} />}

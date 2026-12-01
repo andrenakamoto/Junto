@@ -13,6 +13,7 @@ import { sortShifts, shiftHours } from './volunteers';
 import { countVotes, isAdopted } from './assembly';
 import { leaderboard } from './quiz';
 import { leagueStandings } from './teams';
+import { eveningRanking, ranking, totals, type Direction, type ScoreEntry, type ScorePlayer } from './scores';
 import { ranking as wordRanking } from './wordGame';
 import { potTotals } from './giftPot';
 import { scheduleItems } from './program';
@@ -85,7 +86,7 @@ export async function buildPlanRecapPdf(planId: string, locale: Locale = 'fr'): 
   const [assembly, quiz, teamDraw, killer, words, santa, pot, programItems, taskGroups, tasks, ideaColumns, ideas, suppliers, taskDocs] = await Promise.all([
     has('assemblee') ? prisma.assembly.findUnique({ where: { planId }, include: { items: { orderBy: { position: 'asc' }, include: { candidates: true, ballots: true } } } }) : null,
     has('quiz') ? prisma.quiz.findUnique({ where: { planId }, include: { questions: { select: { id: true } } } }) : null,
-    has('equipes') ? prisma.teamDraw.findUnique({ where: { planId }, include: { teams: { orderBy: { position: 'asc' }, include: { members: { include: { user: { select: PERSON } } } } }, matches: { orderBy: [{ round: 'asc' }, { position: 'asc' }] } } }) : null,
+    has('equipes') ? prisma.teamDraw.findUnique({ where: { planId }, include: { teams: { orderBy: { position: 'asc' }, include: { members: { include: { user: { select: PERSON } } }, guests: { select: { name: true } } } }, matches: { orderBy: [{ round: 'asc' }, { position: 'asc' }] } } }) : null,
     has('killer') ? prisma.killerGame.findUnique({ where: { planId }, include: { players: { include: { user: { select: PERSON } } } } }) : null,
     has('mot_piege') ? prisma.wordGame.findUnique({ where: { planId }, include: { players: { include: { user: { select: PERSON } } } } }) : null,
     has('pere_noel') ? prisma.secretSanta.findUnique({ where: { planId }, include: { pairs: { include: { giver: { select: PERSON }, receiver: { select: PERSON } } } } }) : null,
@@ -421,7 +422,7 @@ export async function buildPlanRecapPdf(planId: string, locale: Locale = 'fr'): 
   if (teamDraw?.drawnAt && teamDraw.teams.length > 0) {
     section(m.s('recapPdf.teams'));
     const teamName = new Map(teamDraw.teams.map(t => [t.id, t.name]));
-    for (const t of teamDraw.teams) { sub(t.name); para(t.members.map(x => who(x.user)).join(', '), DIM); }
+    for (const t of teamDraw.teams) { sub(t.name); para([...t.members.map(x => who(x.user)), ...t.guests.map(g => g.name)].join(', '), DIM); }
     if (teamDraw.matches.length > 0 && teamDraw.format === 'league') {
       sub(m.s('recapPdf.league'));
       leagueStandings(teamDraw.teams.map(t => t.id), teamDraw.matches).forEach((s, i) =>
@@ -436,6 +437,23 @@ export async function buildPlanRecapPdf(planId: string, locale: Locale = 'fr'): 
       }
       const last = teamDraw.matches.filter(x => x.round === rounds[rounds.length - 1]);
       if (last.length === 1 && last[0].winnerId) para(m.s('recapPdf.winnerTeam', { team: teamName.get(last[0].winnerId) ?? '?' }), INK);
+    }
+  }
+
+  // Compteur de points (2026-12-01) : classement de chaque partie, puis classement de la soirée
+  const scoreGames = has('points') ? await prisma.scoreGame.findMany({ where: { planId }, orderBy: { createdAt: 'asc' } }) : [];
+  if (scoreGames.length > 0) {
+    section(m.s('recapPdf.scores'));
+    const games = scoreGames.map(g => ({ g, players: g.players as unknown as ScorePlayer[], entries: g.entries as unknown as ScoreEntry[], direction: g.direction as Direction }));
+    for (const { g, players, entries, direction } of games) {
+      sub(g.endedAt ? g.name : m.s('recapPdf.scoreOngoing', { name: g.name }));
+      const name = new Map(players.map(p => [p.id, p.name]));
+      para(ranking(players, totals(players, entries), direction).map(r => `${r.rank}. ${name.get(r.playerId) ?? '?'} ${r.total}`).join('   ·   '), DIM);
+    }
+    const evening = eveningRanking(games.map(x => ({ players: x.players, entries: x.entries, direction: x.direction, endedAt: x.g.endedAt })));
+    if (evening.length > 0) {
+      sub(m.s('recapPdf.scoreEvening'));
+      para(evening.map(r => `${r.rank}. ${r.name} ${m.s('recapPdf.points', { count: r.points })}`).join('   ·   '), INK);
     }
   }
 

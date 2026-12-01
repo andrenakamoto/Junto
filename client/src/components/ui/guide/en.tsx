@@ -413,7 +413,10 @@ const groups: Group[] = [
       {
         id: 'equipes', emoji: '🏆', title: 'Teams and tournament', summary: 'Balanced draw, league or knockout',
         body: <P>Team draw (2 to 8, balanced by level if you like), then a league or knockout. The organiser enters the scores
-          and the standings work themselves out.</P>,
+          and the standings work themselves out. In a league, choose how many times each team plays the others (1, 2 or 3 times: with 2 teams, a best-of-3 series); all matchdays are created at once, the current one shows first and played ones fold away. “Add a matchday” starts a rematch or settles a tie. People playing without the app are added by first name in the draw settings.</P>,
+      },
+      { id: 'points', emoji: '🎲', title: 'Score counter', summary: 'Board games: rounds, targets, evening standings',
+        body: <P>One game per board game (ready-made: Skyjo, Uno, Belote, Yahtzee, 6 nimmt!, Rummy, Pétanque… or another game). Players: the participants, the teams from Teams, or first names added by hand for those without the app. Two ways to count: <strong>rounds</strong> (a table, the total adds up by itself) or <strong>+ / −</strong>. Highest or lowest score wins, and a target (or a limit) ends the game by itself. <strong>Only the scorekeeper</strong> (whoever creates the game) enters scores; they can hand scoring over. Everyone follows the standings live, also on the <strong>big screen</strong> on the TV. “Play again” restarts the game, and the <strong>evening standings</strong> give 3, 2 and 1 points to the top three of each finished game.</P>,
       },
     ],
   },
