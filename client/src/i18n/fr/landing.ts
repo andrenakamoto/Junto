@@ -230,10 +230,7 @@ export default {
     "notifText": "t’invite : Apéro sur le toit 🌅",
     "tapNotif": "Touche la notification",
     "youIn": "Tu es in ✅",
-    "chat": "j’ai pris les glaçons 🧊",
-    "bubbleIn": "Noah : Je suis in ✅",
-    "bubbleBring": "🍷 Tom apporte le vin",
-    "bubbleCar": "🚗 2 places dans la voiture de Noah"
+    "chat": "j’ai pris les glaçons 🧊"
 },
   santaStory: {
     "kicker": "Secret Santa, pas à pas",

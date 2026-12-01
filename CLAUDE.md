@@ -2636,7 +2636,7 @@ chiffres qui défilent dans « Confiance » (`CountUp`), cartes qui s'inclinent 
 `components/landing/LandingPhones.tsx`, textes `landing.heroPhone`, `landing.santaStory`, `landing.brief`) : cadre commun `PhoneShell` et histoire
 au défilement générique `StickyStory` (`LandingFx.tsx`, aussi utilisée par `StoryScroll`). **Accroche sur fond clair** (dégradé orange pâle, deux
 halos) avec `HeroPhone` : invitation sur l'écran verrouillé (2,6 s ou toucher), réponses qui arrivent, « Je suis in » à toucher (confettis ; seul au
-bout de 9 s), puis l'événement complet (qui apporte quoi, voiture, dépenses, chat) ; trois bulles flottent à droite du téléphone sur très grand écran.
+bout de 9 s), puis l'événement complet (qui apporte quoi, voiture, dépenses, chat) (bulles autour du téléphone retirées le même jour, demande de l'utilisateur).
 **Secret Santa** (`SantaStory`, section `#secret-santa`, toujours de saison) : 5 étapes collées au téléphone (création, envies, tirage animé, messages
 anonymes rouge / vert, révélation avec confettis), boutons en haut et en bas. **La section est en `overflow-clip`, jamais `overflow-hidden`** : sinon
 le téléphone ne reste pas collé. **« En bref »** (`BriefPhone`) : feuille dessinée dont les lignes arrivent une à une, la puce de gauche allumée

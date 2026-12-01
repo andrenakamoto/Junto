@@ -231,10 +231,7 @@ const landing: Dict['landing'] = {
     "notifText": "lädt dich ein: Apéro auf der Dachterrasse 🌅",
     "tapNotif": "Tippe auf die Mitteilung",
     "youIn": "Du bist dabei ✅",
-    "chat": "ich hab das Eis gekauft 🧊",
-    "bubbleIn": "Noah: Ich bin dabei ✅",
-    "bubbleBring": "🍷 Tom bringt den Wein",
-    "bubbleCar": "🚗 2 Plätze in Noahs Auto"
+    "chat": "ich hab das Eis gekauft 🧊"
 },
   santaStory: {
     "kicker": "Wichteln, Schritt für Schritt",

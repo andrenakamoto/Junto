@@ -58,13 +58,6 @@ export function HeroPhone() {
 
   return (
     <div className="relative mx-auto w-[300px]">
-      {/* Bulles qui flottent autour (grand écran) */}
-      <div aria-hidden className="hidden xl:block">
-        {([['heroPhone.bubbleIn', 'left-[240px] top-16', '0s'], ['heroPhone.bubbleBring', 'left-[255px] top-48', '1.2s'], ['heroPhone.bubbleCar', 'left-[235px] bottom-16', '2.4s']] as const).map(([k, pos, d]) => (
-          <p key={k} className={`absolute ${pos} z-10 whitespace-nowrap rounded-2xl bg-white text-slate-800 text-sm font-semibold px-4 py-2.5 shadow-xl shadow-orange-900/10 border border-orange-100 motion-safe:animate-[landingFloat_7s_ease-in-out_infinite]`}
-            style={{ animationDelay: d }}>{t(`landing.${k}`)}</p>
-        ))}
-      </div>
       <PhoneShell className="mx-auto shadow-orange-900/25">
         {phase === 'lock' && (
           <button onClick={() => setPhase('answers')} className="absolute inset-0 text-left bg-gradient-to-b from-[#1e1b4b] via-[#7c2d12] to-[#ea5a2b] pt-16 px-4 animate-[landingIn_.4s_ease-out]">
