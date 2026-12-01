@@ -58,6 +58,14 @@ export async function removeAlbumPhotoFiles(albumId: string, key: string) {
 }
 
 /** Participants d'un Plan avec un compte, qui viennent (ou peut-être) : ceux qu'on prévient. */
+// Albums encore ouverts visibles dans la colonne du Cercle et dans « Tous mes événements » (2026-12-01, demande de l'utilisateur :
+// une fois l'événement effacé, l'album était difficile à retrouver). Pour les participants (« Je suis in » / « Peut-être », liste
+// tenue à jour tant que l'événement existe), la personne qui l'a ouvert et celles qui y ont mis une photo avec leur compte.
+export function seesAlbumInList(a: { audienceIds: string[]; createdById: string | null; expiresAt: Date }, userId: string, opts: { memberOfPlan?: boolean; posted?: boolean } = {}, now = new Date()): boolean {
+  if (a.expiresAt <= now) return false;
+  return a.audienceIds.includes(userId) || a.createdById === userId || !!opts.memberOfPlan || !!opts.posted;
+}
+
 export async function planAudience(planId: string): Promise<string[]> {
   const m = await prisma.planMember.findMany({ where: { planId, rsvp: { in: ['in', 'maybe'] }, user: { isLight: false } }, select: { userId: true } });
   return m.map(x => x.userId);

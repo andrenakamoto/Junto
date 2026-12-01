@@ -13,6 +13,7 @@ import { isCircleManager } from '../lib/circleRoles';
 import { notifyUser } from '../lib/push';
 import { diskTooFull } from '../lib/capsule';
 import {
+  seesAlbumInList,
   ALBUM_MAX_PER_DEVICE, ALBUM_MAX_PHOTOS, ALBUM_PHOTO_SIZE, ALBUM_THUMB_SIZE, ALBUM_UPLOAD_MAX_BYTES, albumDir, albumFile, expiresFor,
   isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, planAudience, removeAlbumDir, removeAlbumPhotoFiles,
 } from '../lib/albums';
@@ -187,6 +188,35 @@ router.get('/public/:token/zip', async (req, res) => {
 router.use(requireAuth as any);
 
 const shapeOwn = (a: Album | { id: string; token: string; expiresAt: Date; title: string }, count: number) => ({ id: a.id, token: a.token, expiresAt: a.expiresAt, title: a.title, photoCount: count });
+
+// GET /api/albums/circle/:circleId et /api/albums/mine — albums encore ouverts (7 jours après l'événement), même une fois
+// l'événement effacé : colonne du Cercle et « Tous mes événements » (2026-12-01, seesAlbumInList)
+async function myAlbums(userId: string, where: object) {
+  const now = new Date();
+  const list = await prisma.photoAlbum.findMany({ where: { ...where, expiresAt: { gt: now } }, orderBy: { eventEnd: 'desc' } });
+  if (!list.length) return [];
+  const planIds = list.map(a => a.planId).filter((x): x is string => !!x);
+  const [members, posted, counts] = await Promise.all([
+    prisma.planMember.findMany({ where: { userId, planId: { in: planIds }, rsvp: { in: ['in', 'maybe'] } }, select: { planId: true } }),
+    prisma.albumPhoto.findMany({ where: { authorId: userId, albumId: { in: list.map(a => a.id) } }, select: { albumId: true }, distinct: ['albumId'] }),
+    prisma.albumPhoto.groupBy({ by: ['albumId'], where: { albumId: { in: list.map(a => a.id) }, hidden: false }, _count: { _all: true } }),
+  ]);
+  const inPlan = new Set(members.map(m => m.planId)), mine = new Set(posted.map(p => p.albumId));
+  const count = new Map(counts.map(c => [c.albumId, c._count._all]));
+  return list
+    .filter(a => seesAlbumInList(a, userId, { memberOfPlan: !!a.planId && inPlan.has(a.planId), posted: mine.has(a.id) }, now))
+    .map(a => ({ id: a.id, token: a.token, title: a.title, eventEnd: a.eventEnd, expiresAt: a.expiresAt, planId: a.planId, circleId: a.circleId, photoCount: count.get(a.id) ?? 0 }));
+}
+
+router.get('/circle/:circleId', async (req: AuthRequest, res) => {
+  const member = await prisma.circleMember.findUnique({ where: { userId_circleId: { userId: req.userId!, circleId: req.params.circleId } }, select: { userId: true } });
+  if (!member) { res.json([]); return; }
+  res.json(await myAlbums(req.userId!, { circleId: req.params.circleId }));
+});
+
+router.get('/mine', async (req: AuthRequest, res) => {
+  res.json(await myAlbums(req.userId!, {}));
+});
 
 // GET /api/albums/plan/:planId — l'album de l’événement (carte de l'onglet Infos)
 router.get('/plan/:planId', async (req: AuthRequest, res) => {

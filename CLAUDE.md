@@ -591,9 +591,8 @@ Conséquences pratiques :
     evly.ch, page Mentions légales (menu ☰), case « J'ai 16 ans ou plus » (inscription et conditions d'utilisation).
     **Version 1.0.63** (2026-11-24) : Android `versionCode` 65 (`evly-1.0.63-(65).aab`), iOS build 70 envoyé — album : « Retour au Plan », prénom
     du compte, album dans « En bref » et le résumé copié.
-    **Version 1.0.64** (2026-12-01) : Android `versionCode` 66 (`evly-1.0.64-(66).aab`), iOS build 71 envoyé — covoiturage à plusieurs
-    (places prises et cherchées), affiche de l'album enregistrée dans les photos, session qui ne revient plus à l'ancien compte, message
-    d'erreur sous « Tu viens ? ».
+    **Version 1.0.64** (2026-12-01) : Android `versionCode` 66, iOS build 71 envoyé — **abandonnée, ne pas publier** : elle contient l'écran
+    noir de l'onglet Infos (`AlbumCard`). Remplacée par la 1.0.65.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
@@ -2120,6 +2119,15 @@ tes photos de la soirée ! », 3 étapes, date de fin, adresse de l'album, « ev
 `/album?t=…`, connu de `NotificationToast`), efface fichiers et lignes à l'échéance ; `purgeCircleFiles` efface les albums du Cercle. Les apps
 ≤ 1.0.60 n'ont pas la carte (l'album marche sur le site). Fiche « Album souvenir » du guide, politique de confidentialité du 23 novembre 2026.
 Pas dans la démo.
+**Albums dans le Cercle et « Tous mes événements »** (2026-12-01, demande de l'utilisateur : une fois l'événement effacé, l'album était
+difficile à retrouver ; `components/plans/AlbumList.tsx`, comme les capsules) : section repliable « 📸 Albums souvenirs » (ouverte par défaut,
+`evly_albums_open`) en tête de la colonne du Cercle (`CircleAlbums`, GET `/albums/circle/:circleId`, membres du Cercle) et de « Tous mes événements »
+(`MyAlbums`, GET `/albums/mine`) ; un album par carte (photos, « ouvert jusqu'au … »), toucher = `/album?t=…`. **Seulement les albums encore ouverts**
+(7 jours après la fin) et **seulement pour qui a participé** (`seesAlbumInList` de `lib/albums.ts`, testé : `audienceIds` « Je suis in » / « Peut-être »,
+participant actuel de l'événement, personne qui l'a ouvert, personne qui y a mis une photo avec son compte). Fiche « Album souvenir » du guide.
+**Écran noir de l'onglet Infos** (corrigé le même jour) : `AlbumCard` déclarait un `useState` après son `return null` (ajouté avec « Enregistrer
+dans mes photos ») ; React plantait dès que l'album s'affichait, sur le site et dans la 1.0.64 (jamais publiée). **Tous les hooks avant un `return`
+anticipé.**
 **Adresse de l'album dans les résumés** (2026-11-24, demande de l'utilisateur ; `planAlbumInfo` / `albumUrl` de `lib/albums.ts`, album encore
 ouvert seulement) : ligne « Album souvenir » cliquable avec la date d'effacement dans le **récapitulatif PDF** et son email (`planRecap.ts`), ligne
 « Album souvenir : N photos » de **« En bref »** qui ouvre `/album` (GET `/plans/:id/summary` renvoie `album`) et ligne 📸 de **« Copier le
@@ -2294,6 +2302,28 @@ Eventfrog (`eventfrogAddress` : champs du lieu lus de façon tolérante — `str
 contrôler après une synchronisation ; les lieux gardés sans adresse sont relus une fois) ; Suisse Tourisme donne aussi l'adresse de ses attractions.
 `EventCard` affiche l'adresse sous le lieu (sinon « Voir sur la carte » d'après la position), touchée → Google Maps. Visible après la synchronisation suivante.
 **« Élargir à 50 km »** : moins de 20 événements dans le rayon → le client regarde jusqu'à 50 km et propose d'élargir s'il y en a 10 de plus.
+
+**Toute la France dans Découvrir — étape 1 : les événements** (2026-12-01, demande de l'utilisateur ; métropole seulement, Corse comprise) :
+- **Données** : `server/src/lib/discover/france.ts` (**généré** d'après geo.api.gouv.fr, Licence Ouverte : 96 départements avec leur commune la
+  plus peuplée comme centre, 13 régions et leurs départements ; miroir des noms dans `client/src/lib/france.ts`) ; `assets/localities.json`
+  contient les **34 836 communes** de métropole (5e valeur `1` = commune de 20 000 habitants ou plus).
+- **Régions** : `REGIONS` = cantons suisses (`SWISS_REGIONS`) + `f` + numéro pour chaque département (`FRENCH_REGIONS`, `f2A` / `f2B` pour la
+  Corse) ; `Region` = `SWISS_REGIONS[number] | \`f${string}\``. **Sources OpenStreetMap seulement pour la Suisse et `OSM_FRENCH_REGIONS`
+  (Ain, Haute-Savoie)** : les idées de sorties du reste de la France sont l'étape 2 (prévue : chargement à la demande par département).
+- **Événements** : DATAtourisme, **une source par région administrative** (`datatourisme-<code INSEE>` ; `datatourisme` = Auvergne-Rhône-Alpes,
+  l'ancienne source Ain + Haute-Savoie élargie au démarrage), 250 pages au plus par source, environ 35 000 événements sur 30 jours pour toute la
+  France (1 000 requêtes / heure chez DATAtourisme).
+- **Sources suisses isolées** : `locateCity` / `locateInText` / `nearestRegion` prennent un pays (`CH` par défaut) — une source suisse ne
+  rattache jamais un lieu à une commune française du même nom, ni un événement à un département.
+- **Recherche** (GET `/discover/localities`) : `v=4` (site, apps ≥ 1.0.65) = tous les départements et les **régions administratives**
+  (`kind: 'frregion'`, code `R` + code INSEE, « R53 » = Bretagne ; GET `/api/discover?canton=R53` cherche dans tous ses départements) ; `v=3`
+  (apps ≤ 1.0.64, qui n'ont les noms que de l'Ain et de la Haute-Savoie) : seulement ces deux départements, mais toutes les communes. Ordre des
+  communes : localités suisses et grandes villes françaises d'abord. Position acceptée : lat 41,3–51,2, lon −5,3–10,6.
+- **Carte** : swisstopo en Suisse, **Plan IGN** (Géoplateforme `data.geopf.fr`, gratuite, sans clé, « © IGN ») ailleurs, choisi d'après le centre
+  de la carte (`inSwitzerland`, contour approximatif) ; `data.geopf.fr` ajouté à `img-src` de la CSP (`deploy/infomaniak/nginx-evly.conf` **et à
+  la main sur le serveur**). Raccourcis « Grandes villes de France » dans `PlacePicker`.
+- Politique de confidentialité (1er décembre 2026 : IGN, DATAtourisme pour toute la France), guide, textes de Découvrir, page d'accueil et fiche
+  Découvrir mis à jour.
 
 **France voisine dans Découvrir** (2026-11-01, d'abord l'**Ain et la Haute-Savoie**) : régions `f01` / `f74` (codes « canton » `01` / `74`,
 `isFrenchRegion`, `isFrenchCode`) à côté des cantons ; communes des deux départements ajoutées à `server/assets/localities.json` (geo.api.gouv.fr,

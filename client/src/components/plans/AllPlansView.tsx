@@ -1,4 +1,5 @@
 import { MyCapsules } from './CapsuleTab';
+import { MyAlbums } from './AlbumList';
 import { comingCount } from '../../lib/places';
 import { PlansViewToggle } from './PlansViewToggle';
 import { useEffect, useState } from 'react';
@@ -59,6 +60,7 @@ export function AllPlansView({ onSelectPlan, selectedPlanId, onBack, refreshSign
 
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4 short:flex-none short:overflow-visible">
         {/* Capsules temporelles de tous mes Cercles (aussi celles d'un Plan où j'étais invité de l'extérieur) */}
+        <MyAlbums refreshKey={refreshSignal} />
         {onOpenCapsule && <MyCapsules onOpen={onOpenCapsule} refreshKey={refreshSignal} />}
         {loading ? (
           <div className="text-center py-8 text-slate-500 text-sm">{t('common.loading')}</div>

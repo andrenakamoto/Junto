@@ -1,5 +1,12 @@
 // Album souvenir d'une soirée (pages/AlbumPage.tsx, components/plans/AlbumCard.tsx)
 const album = {
+  list: {
+    section: "Album ricordo",
+    photos_one: "{{count}} foto",
+    photos_other: "{{count}} foto",
+    until: "aperto fino al {{date}}",
+    noPhoto: "Ancora nessuna foto",
+  },
   card: {
     title: "Album ricordo",
     intro: "Durante e dopo la serata, ognuno aggiunge le sue foto con un link o un codice QR, senza account né app. L’album resta aperto 7 giorni.",

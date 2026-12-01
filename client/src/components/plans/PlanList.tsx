@@ -16,6 +16,7 @@ import { PlanCard } from './PlanCard';
 import { PlanSummarySheet } from './PlanSummarySheet';
 import { CreatePlanModal } from './CreatePlanModal';
 import { CircleCapsules } from './CapsuleTab';
+import { CircleAlbums } from './AlbumList';
 import { PLAN_KINDS, PlanKind } from '../../lib/planKinds';
 import { AvailabilityPanel } from '../circles/AvailabilityPanel';
 import { DeleteCircleModal } from '../circles/DeleteCircleModal';
@@ -328,6 +329,9 @@ export function PlanList({ circle, plans, loading, selectedPlanId, onSelectPlan,
             <JoinRequestList circle={circle} onCircleUpdated={onCircleUpdated} />
           </div>
         )}
+
+        {/* Albums souvenirs encore ouverts (7 jours après l'événement, même effacé) : seulement s'il y en a */}
+        <CircleAlbums key={`albums-${circle.id}`} circleId={circle.id} />
 
         {/* Capsules temporelles du Cercle (elles survivent aux Plans) : seulement s'il y en a */}
         <CircleCapsules key={circle.id} circleId={circle.id} onReunion={title => { setCreateKind(null); setReunionTitle(title); setShowCreate(true); }} />
