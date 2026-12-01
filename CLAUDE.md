@@ -2642,6 +2642,9 @@ anonymes rouge / vert, révélation avec confettis), boutons en haut et en bas. 
 le téléphone ne reste pas collé. **« En bref »** (`BriefPhone`) : feuille dessinée dont les lignes arrivent une à une, la puce de gauche allumée
 s'entoure avec ses lignes dans le téléphone (défile toute seule, s'arrête quand on touche une puce), puis « Copier le résumé » devient un message
 dans le groupe avec le lien sans compte. Les captures `public/landing/en-bref-<langue>.png` ne servent plus.
+**Accroche allégée** (même jour, demande de l'utilisateur : « trop de choses dès le départ ») : seulement le bandeau, le titre, « Fini les 300
+messages… » avec sa fin qui change et les deux boutons ; le paragraphe (`landing.hero.text`), « Tes invités répondent même sans compte » et les
+badges des stores (gardés dans la dernière section) ont été retirés du haut.
 
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
 **PageVisit** (pages `funnel_*`, comme le compteur de la page Découvrir). Clics comptés par le site

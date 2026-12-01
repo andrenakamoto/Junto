@@ -222,13 +222,10 @@ export function LandingPage() {
                 <RotatingWords className="font-bold text-orange-600" words={(['rot1', 'rot2', 'rot3', 'rot4', 'rot5'] as const).map(k => t(`landing.fx.${k}`))} />
               </span>
             </p>
-            <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-xl mx-auto">{t('landing.hero.text')}</p>
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
               {magneticSignup(true)}
               <Link to="/demo" className="inline-flex items-center justify-center px-6 py-4 rounded-2xl border border-slate-300 bg-white text-base font-semibold text-slate-800 hover:bg-slate-50">{t('landing.hero.demo')}</Link>
             </div>
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-slate-500"><Check size={16} className="text-emerald-600" />{t('landing.hero.guests')}</p>
-            <div className="mt-6 flex justify-center">{stores}</div>
           </div>
           <HeroPhone />
         </div>
