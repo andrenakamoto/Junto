@@ -127,7 +127,7 @@ router.post('/scores/:gameId/entries', async (req: AuthRequest, res) => {
   if (!points) { res.status(400).json({ error: 'Indique des points' }); return; }
   if (entries(game).length >= MAX_ENTRIES) { res.status(400).json({ error: 'Trop de saisies pour cette partie' }); return; }
   const es = [...entries(game), { id: newId(), at: new Date().toISOString(), points }];
-  const ended = game.mode === 'rounds' && targetReached(game.target, totals(players(game), es));
+  const ended = targetReached(game.target, totals(players(game), es));
   const g = await prisma.scoreGame.update({ where: { id: game.id }, data: { entries: es as any, ...(ended ? { endedAt: new Date() } : {}) } });
   res.json(view(g, req.userId!, false));
 });
@@ -149,7 +149,7 @@ router.delete('/scores/:gameId/entries/:entryId', async (req: AuthRequest, res) 
   if (!requireScorer(req, res, game)) return;
   const es = entries(game).filter(e => e.id !== req.params.entryId);
   // Annuler la manche qui avait atteint l'objectif rouvre la partie
-  const reopen = game.endedAt && game.mode === 'rounds' && !targetReached(game.target, totals(players(game), es));
+  const reopen = game.endedAt && !targetReached(game.target, totals(players(game), es));
   const g = await prisma.scoreGame.update({ where: { id: game.id }, data: { entries: es as any, ...(reopen ? { endedAt: null } : {}) } });
   res.json(view(g, req.userId!, false));
 });

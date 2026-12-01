@@ -2084,7 +2084,11 @@ calculé, l'objectif / la limite atteint termine la partie (`targetReached`) ; c
 **+ / −** : une saisie par toucher, « Annuler la dernière saisie ». **Seul le marqueur saisit** (la personne qui crée la partie, choix de
 l'utilisateur) ; il ou l'organisation (créateur de l'événement, organisateurs du Cercle) **confient la saisie** (PUT `/plans/scores/:id/scorer`) ou
 suppriment la partie. Terminer / reprendre, **Rejouer** (même réglages et joueurs), joueur ajouté en cours (« commencer au score du dernier »),
-**Grand écran** (`FullscreenFrame`). Modèles du client : Skyjo, Uno, Belote, Yams, 6 qui prend, Rami, Pétanque, autre jeu, compteur rapide.
+**Grand écran** (`FullscreenFrame`). **Fenêtre « Nouvelle partie » simplifiée** (même jour, demande de l'utilisateur : trop de types de jeu) : deux grands choix « Partie en manches » /
+« Compteur rapide », nom du jeu avec suggestions (`KNOWN` : Skyjo, Uno, Belote, 6 qui prend — taper l'un d'eux règle « Qui gagne ? » et la fin), « Qui
+gagne ? » (le plus / le moins de points), « Fin de partie à … points » (vide = sans limite) **pour les deux façons de compter** (le serveur termine aussi
+un compteur rapide à l'objectif). **Compteur rapide** : toucher un score ouvre la saisie d'un nombre de points (+5 à +100, ou un nombre à ajouter ou
+retirer), en plus des + / −.
 **Classement de la soirée** (`eveningRanking`) : 3, 2, 1 points selon la place dans chaque partie terminée, même personne d'une partie à l'autre par
 son compte, sinon son prénom. Temps réel par `plan-updated` (résolveur `scores` de `lib/realtime.ts`), consultation sans réseau (`CACHEABLE`),
 récapitulatif PDF (classement de chaque partie et de la soirée). Pas de notification. Pas dans la démo. Fiche « Compteur de points » du guide. Pas

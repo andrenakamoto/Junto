@@ -23,19 +23,16 @@ interface Game {
 type Evening = { key: string; name: string; points: number; wins: number; games: number; rank: number };
 interface ScoresState { canManage: boolean; games: Game[]; evening: Evening[] }
 
-// Modèles prêts : tout reste modifiable
-type Template = { key: string; mode: 'rounds' | 'counter'; direction: 'high' | 'low'; target: number | null };
-const TEMPLATES: Template[] = [
-  { key: 'skyjo', mode: 'rounds', direction: 'low', target: 100 },
-  { key: 'uno', mode: 'rounds', direction: 'high', target: 500 },
-  { key: 'belote', mode: 'rounds', direction: 'high', target: 1000 },
-  { key: 'yams', mode: 'rounds', direction: 'high', target: null },
-  { key: 'sixQuiPrend', mode: 'rounds', direction: 'low', target: 66 },
-  { key: 'rami', mode: 'rounds', direction: 'low', target: 100 },
-  { key: 'petanque', mode: 'rounds', direction: 'high', target: 13 },
-  { key: 'free', mode: 'rounds', direction: 'high', target: null },
-  { key: 'counter', mode: 'counter', direction: 'high', target: null },
+// Jeux connus (2026-12-01, demande de l'utilisateur : trop de types de jeu) : plus de tuiles, des suggestions dans le champ du nom ;
+// choisir un de ces jeux règle « Qui gagne ? » et la fin de partie, tout reste modifiable
+type Known = { key: 'skyjo' | 'uno' | 'belote' | 'sixQuiPrend'; direction: 'high' | 'low'; target: number };
+const KNOWN: Known[] = [
+  { key: 'skyjo', direction: 'low', target: 100 },
+  { key: 'uno', direction: 'high', target: 500 },
+  { key: 'belote', direction: 'high', target: 1000 },
+  { key: 'sixQuiPrend', direction: 'low', target: 66 },
 ];
+const QUICK_AMOUNTS = [5, 10, 20, 50, 100];
 const MEDALS = ['🥇', '🥈', '🥉'];
 const card = 'p-4 rounded-2xl bg-white border border-slate-200 shadow-sm';
 
@@ -120,6 +117,14 @@ function GameCard({ g, plan, userId, run, defaultOpen }: { g: Game; plan: Plan; 
   const [open, setOpen] = useState(defaultOpen);
   const [full, setFull] = useState(false);
   const [menu, setMenu] = useState<null | 'player' | 'scorer'>(null);
+  // Compteur rapide : joueur dont la saisie d'un nombre de points est ouverte (2026-12-01 : + / − seuls, c'était trop long)
+  const [entryFor, setEntryFor] = useState<string | null>(null);
+  const [amount, setAmount] = useState('');
+  const counting = g.mode === 'counter' && g.isScorer && !g.endedAt;
+  const addPoints = async (playerId: string, n: number) => {
+    if (!n) return;
+    if (await run(() => api.post(`${base}/entries`, { points: { [playerId]: n } }))) { setAmount(''); setEntryFor(null); }
+  };
   const name = useMemo(() => new Map(g.players.map(p => [p.id, p])), [g.players]);
   const winners = g.endedAt ? g.ranking.filter(r => r.rank === 1).map(r => name.get(r.playerId)?.name).filter(Boolean) : [];
   const base = `/plans/scores/${g.id}`;
@@ -151,22 +156,46 @@ function GameCard({ g, plan, userId, run, defaultOpen }: { g: Game; plan: Plan; 
               {g.ranking.map(r => {
                 const p = name.get(r.playerId)!;
                 return (
-                  <li key={r.playerId} className={`flex items-center gap-2 ${bigger}`}>
-                    <span className="w-6 text-center">{g.endedAt && MEDALS[r.rank - 1] ? MEDALS[r.rank - 1] : r.rank}</span>
-                    <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: p.color }} />
-                    <span className={`flex-1 truncate ${p.userId === userId ? 'font-semibold text-indigo-700' : 'text-slate-800'}`}>{p.name}</span>
-                    {g.mode === 'counter' && g.isScorer && !g.endedAt && (
-                      <button onClick={() => run(() => api.post(`${base}/entries`, { points: { [p.id]: -1 } }))} className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center" aria-label={t('games.scores.minus')}><Minus size={15} /></button>
-                    )}
-                    <span className={`min-w-[3rem] text-right font-bold tabular-nums text-slate-900 ${full ? 'text-3xl' : 'text-lg'}`}>{r.total}</span>
-                    {g.mode === 'counter' && g.isScorer && !g.endedAt && (
-                      <button onClick={() => run(() => api.post(`${base}/entries`, { points: { [p.id]: 1 } }))} className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center" aria-label={t('games.scores.plus')}><Plus size={15} /></button>
+                  <li key={r.playerId} className={bigger}>
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 text-center">{g.endedAt && MEDALS[r.rank - 1] ? MEDALS[r.rank - 1] : r.rank}</span>
+                      <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: p.color }} />
+                      <span className={`flex-1 truncate ${p.userId === userId ? 'font-semibold text-indigo-700' : 'text-slate-800'}`}>{p.name}</span>
+                      {counting && (
+                        <button onClick={() => addPoints(p.id, -1)} className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center" aria-label={t('games.scores.minus')}><Minus size={15} /></button>
+                      )}
+                      {counting ? (
+                        <button onClick={() => { setAmount(''); setEntryFor(entryFor === p.id ? null : p.id); }} aria-expanded={entryFor === p.id}
+                          className={`min-w-[3.5rem] px-1.5 rounded-lg text-right font-bold tabular-nums text-slate-900 underline decoration-dotted decoration-slate-300 underline-offset-4 ${entryFor === p.id ? 'bg-emerald-50 ring-2 ring-emerald-400' : 'hover:bg-slate-50'} ${full ? 'text-3xl' : 'text-lg'}`}>{r.total}</button>
+                      ) : (
+                        <span className={`min-w-[3rem] text-right font-bold tabular-nums text-slate-900 ${full ? 'text-3xl' : 'text-lg'}`}>{r.total}</span>
+                      )}
+                      {counting && (
+                        <button onClick={() => addPoints(p.id, 1)} className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center" aria-label={t('games.scores.plus')}><Plus size={15} /></button>
+                      )}
+                    </div>
+                    {counting && entryFor === p.id && (
+                      <div className="mt-2 ml-8 p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {QUICK_AMOUNTS.map(n => (
+                            <button key={n} onClick={() => addPoints(p.id, n)} className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-sm font-semibold">+{n}</button>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <input autoFocus value={amount} onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric"
+                            onKeyDown={e => { if (e.key === 'Enter') addPoints(p.id, Number(amount)); if (e.key === 'Escape') setEntryFor(null); }}
+                            placeholder={t('games.scores.amount')} aria-label={t('games.scores.amount')} className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+                          <button onClick={() => addPoints(p.id, -Number(amount))} disabled={!Number(amount)} className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold flex items-center gap-1 disabled:opacity-40"><Minus size={14} />{t('games.scores.remove')}</button>
+                          <button onClick={() => addPoints(p.id, Number(amount))} disabled={!Number(amount)} className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold flex items-center gap-1 disabled:opacity-40"><Plus size={14} />{t('games.scores.add')}</button>
+                        </div>
+                      </div>
                     )}
                   </li>
                 );
               })}
             </ol>
 
+            {counting && <p className="text-xs text-slate-500">{t('games.scores.counterHint')}</p>}
             {g.mode === 'rounds' && <RoundsTable g={g} base={base} run={run} full={full} />}
 
             {g.isScorer && g.mode === 'counter' && g.entries.length > 0 && !g.endedAt && (
@@ -261,11 +290,10 @@ function participants(plan: Plan) {
 }
 
 function NewGameModal({ plan, onClose, run }: { plan: Plan; onClose: () => void; run: (a: () => Promise<unknown>) => Promise<boolean> }) {
-  const [tpl, setTpl] = useState<Template>(TEMPLATES[0]);
-  const [name, setName] = useState(t('games.scores.templates.skyjo'));
-  const [mode, setMode] = useState(tpl.mode);
-  const [direction, setDirection] = useState(tpl.direction);
-  const [target, setTarget] = useState(tpl.target?.toString() ?? '');
+  const [mode, setMode] = useState<'rounds' | 'counter'>('rounds');
+  const [name, setName] = useState('');
+  const [direction, setDirection] = useState<'high' | 'low'>('high');
+  const [target, setTarget] = useState('');
   const people = participants(plan);
   const [picked, setPicked] = useState<Set<string>>(new Set(people.map(p => p.name)));
   const [extra, setExtra] = useState<string[]>([]);
@@ -280,9 +308,11 @@ function NewGameModal({ plan, onClose, run }: { plan: Plan; onClose: () => void;
     api.get(`/plans/${plan.id}/teams`).then(r => setTeams((r.data.teams ?? []).map((x: any) => ({ id: x.id, name: x.name })))).catch(() => {});
   }, [plan.id]);
 
-  const choose = (x: Template) => {
-    setTpl(x); setMode(x.mode); setDirection(x.direction); setTarget(x.target?.toString() ?? '');
-    setName(x.key === 'free' || x.key === 'counter' ? '' : t(`games.scores.templates.${x.key}` as any));
+  // Un jeu connu tapé ou choisi dans les suggestions règle « Qui gagne ? » et la fin de partie
+  const typeName = (v: string) => {
+    setName(v);
+    const k = KNOWN.find(x => t(`games.scores.templates.${x.key}`).toLowerCase() === v.trim().toLowerCase());
+    if (k) { setMode('rounds'); setDirection(k.direction); setTarget(String(k.target)); }
   };
   const addExtra = () => { const n = extraName.trim(); if (n && !extra.includes(n)) setExtra(e => [...e, n]); setExtraName(''); };
   const players = useTeams
@@ -297,38 +327,38 @@ function NewGameModal({ plan, onClose, run }: { plan: Plan; onClose: () => void;
   }
 
   const chip = (active: boolean) => `px-3 py-1.5 rounded-full border text-[13px] ${active ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-200 text-slate-700'}`;
+  const seg = (active: boolean) => `flex-1 px-2 py-1.5 rounded-md text-sm ${active ? 'bg-white text-emerald-700 font-semibold shadow-sm' : 'text-slate-500'}`;
   return (
     <Modal title={t('games.scores.newGame')} onClose={onClose}>
       <div className="space-y-4">
-        <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">{t('games.scores.which')}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {TEMPLATES.map(x => <button key={x.key} onClick={() => choose(x)} className={chip(tpl.key === x.key)}>{t(`games.scores.templates.${x.key}` as any)}</button>)}
-          </div>
-        </div>
-        <label className="block text-sm text-slate-700">{t('games.scores.name')}
-          <input value={name} onChange={e => setName(e.target.value)} maxLength={40} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-        </label>
         <div className="grid grid-cols-2 gap-2">
-          <div>
-            <p className="text-xs text-slate-500 mb-1">{t('games.scores.howCount')}</p>
-            <div className="flex rounded-lg bg-slate-100 p-0.5">
-              {(['rounds', 'counter'] as const).map(m => <button key={m} onClick={() => setMode(m)} className={`flex-1 px-2 py-1 rounded-md text-xs ${mode === m ? 'bg-white text-emerald-700 font-semibold shadow-sm' : 'text-slate-500'}`}>{t(`games.scores.mode_${m}` as any)}</button>)}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs text-slate-500 mb-1">{t('games.scores.whoWins')}</p>
-            <div className="flex rounded-lg bg-slate-100 p-0.5">
-              {(['high', 'low'] as const).map(d => <button key={d} onClick={() => setDirection(d)} className={`flex-1 px-2 py-1 rounded-md text-xs ${direction === d ? 'bg-white text-emerald-700 font-semibold shadow-sm' : 'text-slate-500'}`}>{t(`games.scores.dir_${d}` as any)}</button>)}
-            </div>
+          {([['rounds', '📋', 'kindRounds', 'kindRoundsText'], ['counter', '➕', 'kindCounter', 'kindCounterText']] as const).map(([m, emoji, title, text]) => (
+            <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
+              className={`p-3 rounded-2xl border-2 text-left ${mode === m ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300'}`}>
+              <span className="text-2xl">{emoji}</span>
+              <span className="block mt-1 font-semibold text-slate-900 text-sm">{t(`games.scores.${title}`)}</span>
+              <span className="block text-xs text-slate-500 leading-snug">{t(`games.scores.${text}`)}</span>
+            </button>
+          ))}
+        </div>
+        <label className="block text-sm text-slate-700">{t('games.scores.gameName')}
+          <input value={name} onChange={e => typeName(e.target.value)} maxLength={40} list="evly-score-games" placeholder={t('games.scores.gameNamePh')} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          <datalist id="evly-score-games">{KNOWN.map(x => <option key={x.key} value={t(`games.scores.templates.${x.key}`)} />)}</datalist>
+        </label>
+        <div>
+          <p className="text-sm text-slate-700 mb-1">{t('games.scores.whoWins')}</p>
+          <div className="flex rounded-lg bg-slate-100 p-0.5">
+            {(['high', 'low'] as const).map(d => <button key={d} onClick={() => setDirection(d)} className={seg(direction === d)}>{t(`games.scores.dir_${d}`)}</button>)}
           </div>
         </div>
-        {mode === 'rounds' && (
-          <label className="block text-sm text-slate-700">{direction === 'low' ? t('games.scores.limit') : t('games.scores.target')}
-            <input value={target} onChange={e => setTarget(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={t('games.scores.noTarget')} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            <span className="block text-xs text-slate-500 mt-0.5">{direction === 'low' ? t('games.scores.limitHint') : t('games.scores.targetHint')}</span>
-          </label>
-        )}
+        <div>
+          <p className="text-sm text-slate-700 mb-1">{t('games.scores.endAt')}</p>
+          <div className="flex items-center gap-2">
+            <input value={target} onChange={e => setTarget(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder={t('games.scores.noTarget')} className="w-36 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <span className="text-sm text-slate-500">{t('games.scores.pointsUnit')}</span>
+          </div>
+          <span className="block text-xs text-slate-500 mt-1">{direction === 'low' ? t('games.scores.limitHint') : t('games.scores.targetHint')}</span>
+        </div>
 
         <div className="space-y-2">
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('games.scores.players')}</p>
