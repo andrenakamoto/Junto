@@ -108,7 +108,10 @@ export async function syncDueSources() {
     const sources = await prisma.discoverSource.findMany({ where: { status: 'active', type: { in: ['openagenda', 'ical', 'osm', 'geneversleep', 'eventfrog', 'datatourisme', 'myswitzerland'] } }, orderBy: { lastSyncAt: { sort: 'asc', nulls: 'first' } } });
     let osm = 0;
     for (const s of sources) {
-      const every = s.type === 'osm' || s.type === 'myswitzerland' ? PLACE_SYNC_MS : s.type === 'geneversleep' ? GNS_SYNC_MS : EVENT_SYNC_MS;
+      // Départements français chargés à la demande (onDemand.ts) : une fois par mois ; jamais chargé = c'est onDemand.ts qui s'en charge
+      const onDemand = (s.config as any)?.onDemand === true;
+      if (onDemand && !s.lastSyncAt) continue;
+      const every = onDemand ? 30 * 24 * 3600e3 : s.type === 'osm' || s.type === 'myswitzerland' ? PLACE_SYNC_MS : s.type === 'geneversleep' ? GNS_SYNC_MS : EVENT_SYNC_MS;
       if (s.lastSyncAt && Date.now() - s.lastSyncAt.getTime() < every) continue;
       if (s.type === 'osm') {
         if (osm >= OSM_PER_RUN) continue;

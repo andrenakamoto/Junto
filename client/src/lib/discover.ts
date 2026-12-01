@@ -34,7 +34,11 @@ export interface DiscoverEvent {
 }
 export interface DiscoverPlace { id: string; name: string; kind: string; city: string | null; address?: string | null; cuisine?: string | null; website: string; family: boolean; sourceId: string; distanceKm?: number | null; lat?: number; lon?: number }
 export interface DiscoverSourceInfo { id: string; name: string; type: string; attribution: string | null; license: string | null; licenseUrl: string | null }
-export interface DiscoverData { region: DiscoverRegion; events: DiscoverEvent[]; places: DiscoverPlace[]; sources: DiscoverSourceInfo[] }
+export interface DiscoverData {
+  region: DiscoverRegion; events: DiscoverEvent[]; places: DiscoverPlace[]; sources: DiscoverSourceInfo[];
+  /** France : les idées de sorties d'un département regardé pour la première fois sont en train d'être chargées (2026-12-01) */
+  ideasLoading?: boolean;
+}
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api') as string;
 export const discoverImageUrl = (key: string) => `${API_BASE}/discover/img/${key}.jpg`;

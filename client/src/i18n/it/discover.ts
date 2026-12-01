@@ -109,6 +109,7 @@ const discover: Dict['discover'] = {
     nuit: "Uscire la sera",
     balades: "Passeggiate ed escursioni",
   },
+  ideasLoading: "Le idee per uscire di questa zona della Francia stanno arrivando: EvLY le carica per la prima volta, appariranno qui tra qualche minuto.",
   ideasHint: "Escape game, piscine, cantine, spa… per categoria",
   allIdeas: "Tutte le idee",
   allCities: "Tutte",

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { isWideScreen } from '../../lib/layout';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Ticket, Users, List, Map as MapIcon } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Ticket, Users, List, Map as MapIcon, Loader2 } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -78,9 +78,20 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
     setData(null);
     setError(false);
     setWider(null);
+    // Idées de sorties d'un coin de France chargées pour la première fois (serveur : onDemand.ts) : on redemande toutes les 45 s,
+    // sans effacer l'écran, jusqu'à ce qu'elles soient là (10 fois au plus)
+    let timer: number | undefined, tries = 0, stopped = false;
+    const follow = (params: Record<string, unknown>, d: DiscoverData) => {
+      if (!d.ideasLoading || tries++ >= 10 || stopped) return;
+      timer = window.setTimeout(() => {
+        api.get<DiscoverData>('/discover', { params }).then(r => { if (!stopped) { setData(r.data); follow(params, r.data); } }).catch(() => { /* on garde l'écran */ });
+      }, 45_000);
+    };
+    const cleanup = () => { stopped = true; window.clearTimeout(timer); };
     if (canton) {
-      api.get<DiscoverData>('/discover', { params: { canton, days: 14, v: 5 } }).then(res => setData(res.data)).catch(() => setError(true));
-      return;
+      const params = { canton, days: 14, v: 5 };
+      api.get<DiscoverData>('/discover', { params }).then(res => { setData(res.data); follow(params, res.data); }).catch(() => setError(true));
+      return cleanup;
     }
     // Position arrondie au centième (~1 km) sur l'appareil : rien de plus précis ne quitte le téléphone
     const round = (x: number) => Math.round(x * 100) / 100;
@@ -88,6 +99,7 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
     api.get<DiscoverData>('/discover', { params: { ...params, radius: choice.radius } })
       .then(res => {
         setData(res.data);
+        follow({ ...params, radius: choice.radius }, res.data);
         // Peu de choses dans le rayon (vallée, village) : on regarde jusqu'à 50 km et on propose d'élargir
         if (choice.radius < 50 && res.data.events.length < 20) {
           api.get<DiscoverData>('/discover', { params: { ...params, radius: 50 } })
@@ -96,6 +108,7 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
         }
       })
       .catch(() => setError(true));
+    return cleanup;
   }, [center?.lat, center?.lon, choice.radius, canton]);
 
   function choosePlace(c: SpotChoice) {
@@ -322,6 +335,12 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
                 </section>
               ))}
 
+              {!searching && (cat === ALL || cat === IDEAS) && data.ideasLoading && (
+                <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 text-sm text-amber-900">
+                  <Loader2 size={16} className="animate-spin flex-shrink-0 mt-0.5" />
+                  <span>{t('discover.ideasLoading')}</span>
+                </div>
+              )}
               {!searching && cat === ALL && places.length > 0 && (
                 <button onClick={() => { setCat(IDEAS); setFiltersOpen(false); }}
                   className="w-full flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-3 py-3 text-left shadow-sm hover:border-indigo-300">

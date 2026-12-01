@@ -5,6 +5,7 @@ import { verifySessionToken } from '../middleware/auth';
 import { isRegion, parseProInterest, cleanText, isSessionSeries } from '../lib/discover/model';
 import { discoverCache } from '../lib/discover/sync';
 import { boundingBox, distanceKm, isCantonCode, isFrenchCode, isFrenchRegionCode, nearestRegion, regionDepartments, searchAreas, searchLocalities } from '../lib/discover/geo';
+import { departmentsFor, ensureFrenchIdeas } from '../lib/discover/onDemand';
 import { CANTONS, REGIONS, PLACE_KINDS_V3, PLACE_KINDS_V4 } from '../lib/discover/model';
 import { imageFile, isImageKey, largeImage } from '../lib/discover/images';
 import { dedupeEvents, dedupePlaces } from '../lib/discover/dedupe';
@@ -114,7 +115,10 @@ router.get('/', async (req, res) => {
   const hit = discoverCache.get(key);
   // Pas de copie dans le navigateur : la mémoire du serveur (vidée à chaque synchronisation) suffit
   res.set('Cache-Control', 'no-cache');
-  if (hit && Date.now() - hit.at < CACHE_MS) { res.json(forClient(hit.body, req.query.v)); return; }
+  // France : idées de sorties chargées à la demande, département par département (lib/discover/onDemand.ts, 2026-12-01)
+  const ideasLoading = await ensureFrenchIdeas(departmentsFor({ canton, point })).catch(() => false);
+  const send = (body: unknown) => res.json({ ...(forClient(body, req.query.v) as object), ideasLoading });
+  if (hit && Date.now() - hit.at < CACHE_MS) { send(hit.body); return; }
   const now = new Date();
   const until = new Date(now.getTime() + days * 24 * 3600e3);
   // Autour d'un point : tout ce qui est dans le rayon, plus les éléments sans position de la région la plus proche
@@ -161,7 +165,7 @@ router.get('/', async (req, res) => {
     sources: sources.filter(s => used.has(s.id)),
   };
   discoverCache.set(key, { at: Date.now(), body });
-  res.json(forClient(body, req.query.v));
+  send(body);
 });
 
 // POST /api/discover/report { eventId | placeId, message } — « Signaler une erreur » : email à l'équipe

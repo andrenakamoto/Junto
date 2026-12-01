@@ -64,7 +64,7 @@ const landing: Dict['landing'] = {
     money: { title: 'Expenses, sorted for you', text: 'Everyone adds what they paid, EvLY says who owes how much to whom.' },
     travel: { title: 'Getting there together', text: 'Car sharing and Swiss public transport timetables, right up to the last ride home.' },
     games: { title: 'Group games', text: 'Live quiz, Killer, trap word, decision wheel, Secret Santa.' },
-    discover: { title: 'Ideas for going out', text: 'Events from Switzerland and France, places from all over Switzerland, near you.' },
+    discover: { title: 'Ideas for going out', text: 'Events and places from Switzerland and France, near you.' },
   },
   discover: {
     title: 'No idea for this weekend?',

@@ -109,6 +109,7 @@ const discover: Dict['discover'] = {
     nuit: "Nights out",
     balades: "Walks and hikes",
   },
+  ideasLoading: "Outing ideas for this part of France are on their way: EvLY is loading them for the first time, they’ll show up here in a few minutes.",
   ideasHint: "Escape games, pools, wine cellars, spas… by category",
   allIdeas: "All ideas",
   allCities: "All",

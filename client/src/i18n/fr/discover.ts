@@ -108,6 +108,7 @@ const discover = {
     nuit: "Sortir le soir",
     balades: "Balades et randonnées",
   },
+  ideasLoading: "Les idées de sorties de ce coin de France arrivent : EvLY les charge pour la première fois, elles s’afficheront ici d’ici quelques minutes.",
   ideasHint: "Escape games, piscines, caves, spas… par catégorie",
   allIdeas: "Toutes les idées",
   allCities: "Toutes",

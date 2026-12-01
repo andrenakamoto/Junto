@@ -101,6 +101,19 @@ export function nearestRegion(p: { lat: number; lon: number }, country?: Country
   return keys.sort((a, b) => distanceKm(p, REGION_CENTERS[a]) - distanceKm(p, REGION_CENTERS[b]))[0];
 }
 
+// Départements français touchés par un cercle (chargement à la demande des idées de sorties, 2026-12-01) : ceux des communes
+// à moins du rayon (+ 5 km) du point
+export function frenchDepartmentsAround(p: { lat: number; lon: number }, km: number): string[] {
+  const box = boundingBox(p, km + 5);
+  const out = new Set<string>();
+  for (const l of data().list) {
+    if (!isFrenchCode(l.canton) || out.has(l.canton)) continue;
+    if (l.lat < box.minLat || l.lat > box.maxLat || l.lon < box.minLon || l.lon > box.maxLon) continue;
+    if (distanceKm(p, l) <= km + 5) out.add(l.canton);
+  }
+  return [...out];
+}
+
 // Rectangle englobant un cercle (filtre rapide en base avant le calcul exact de la distance)
 export function boundingBox(c: { lat: number; lon: number }, km: number) {
   const dLat = km / 111.32, dLon = km / (111.32 * Math.cos(c.lat * Math.PI / 180));

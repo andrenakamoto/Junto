@@ -63,7 +63,7 @@ export default {
     money: { title: 'Les comptes, faits pour vous', text: 'Chacun note ses dépenses, EvLY dit qui doit combien à qui.' },
     travel: { title: 'Y aller ensemble', text: 'Covoiturage et horaires des transports publics suisses, jusqu’au dernier retour de la nuit.' },
     games: { title: 'Des jeux de groupe', text: 'Quiz en direct, Killer, mot piège, roue de la décision, Secret Santa.' },
-    discover: { title: 'Des idées de sorties', text: 'Les événements de Suisse et de France, et les lieux de toute la Suisse, près de chez toi.' },
+    discover: { title: 'Des idées de sorties', text: 'Les événements et les lieux de Suisse et de France, près de chez toi.' },
   },
   discover: {
     title: 'Pas d’idée pour ce week-end ?',

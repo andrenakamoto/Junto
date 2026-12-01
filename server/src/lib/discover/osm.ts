@@ -168,7 +168,10 @@ async function overpass(query: string): Promise<any> {
 
 export async function fetchOsmPlaces(cfg: OsmConfig): Promise<NormalizedPlace[]> {
   const filter = cfg.around ? `(area.a)(around:${cfg.around[2]},${cfg.around[0]},${cfg.around[1]})` : '(area.a)';
-  const query = `[out:json][timeout:300];area["ISO3166-2"="${cfg.area}"]->.a;(${SELECTORS.map(([s]) => s + filter + ';').join('')});out tags center;`;
+  // Départements français : le code ISO de quelques-uns porte une lettre depuis 2019 (Paris FR-75C, Métropole de Lyon FR-69M) ; on
+  // prend les deux formes (2026-12-01)
+  const area = /^FR-\w{2}$/.test(cfg.area) ? `area["ISO3166-2"~"^${cfg.area}[A-Z]?$"]` : `area["ISO3166-2"="${cfg.area}"]`;
+  const query = `[out:json][timeout:300];${area}->.a;(${SELECTORS.map(([s]) => s + filter + ';').join('')});out tags center;`;
   const data = await overpass(query);
   const seen = new Set<string>();
   const out: NormalizedPlace[] = [];
