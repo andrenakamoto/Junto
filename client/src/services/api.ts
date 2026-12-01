@@ -7,6 +7,16 @@ import { endSession, writeSessionToken } from '../lib/session';
 import { clearOfflineCache, cacheGet, cacheKey, cachePut, isCacheable, noteServedFromCache, resetServedFromCache } from '../lib/offlineCache';
 import { t } from '../i18n';
 
+// Jeton renouvelé accepté seulement s'il est du même compte et plus récent (2026-12-01) : une réponse gardée en cache par le
+// navigateur pouvait ramener le jeton d'un autre compte connecté avant sur l'appareil.
+function claims(tok: string): { userId?: string; iat?: number } | null {
+  try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; }
+}
+function isNewerSameAccount(renewed: string, sent: string): boolean {
+  const a = claims(renewed), b = claims(sent);
+  return !!a?.userId && a.userId === b?.userId && (a.iat ?? 0) > (b?.iat ?? 0);
+}
+
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api' });
 
 api.interceptors.request.use((config) => {
@@ -38,7 +48,7 @@ api.interceptors.response.use(
       // envoyé (pas après une déconnexion ou un changement de compte pendant la requête)
       const renewed = res.headers?.['x-session-token'];
       const sent = String(res.config.headers?.Authorization ?? '').replace(/^Bearer /, '');
-      if (typeof renewed === 'string' && renewed && sent && localStorage.getItem('estelle_token') === sent) {
+      if (typeof renewed === 'string' && renewed && sent && localStorage.getItem('estelle_token') === sent && isNewerSameAccount(renewed, sent)) {
         writeSessionToken(renewed);
       }
       const c = res.config;

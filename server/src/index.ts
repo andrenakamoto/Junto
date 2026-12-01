@@ -103,6 +103,15 @@ const app = express();
 app.set('trust proxy', 1);
 // Paramètres d'adresse : texte ou liste de textes, jamais d'objet (?token[not]=x deviendrait un filtre Prisma)
 app.set('query parser', 'simple');
+// Réponses de l'API jamais gardées par le navigateur (2026-12-01) : une réponse en cache portait l'en-tête X-Session-Token
+// (jeton renouvelé) d'un compte ; ressortie par un « 304 Not Modified » pour un autre compte connecté sur le même appareil,
+// elle lui remettait la session du premier (déconnexion qui semblait ne pas marcher). Plus d'ETag sur les réponses de
+// l'API (les fichiers servis par sendFile gardent les leurs) et `no-store` dès qu'une session est envoyée.
+app.set('etag', false);
+app.use((req, res, next) => {
+  if (req.headers.authorization) res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: corsOptions });
 

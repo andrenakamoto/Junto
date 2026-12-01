@@ -2607,6 +2607,10 @@ son Plan juste après avoir accepté l'invitation).
   de `requireAuth` porte `code: 'SESSION'` : le client efface le jeton et va sur `/auth` (`lib/session.ts`). AuthContext compare les onglets
   **par compte** (`sessionUserId`), pas par jeton (sinon chaque renouvellement rechargeait les autres onglets) ; le socket relit le jeton à
   chaque reconnexion. Les apps ≤ 1.0.58 ignorent le jeton renvoyé par le changement de mot de passe (reconnexion).
+- **Réponses de l'API jamais en cache du navigateur** (2026-12-01, `server/src/index.ts`) : une réponse gardée en cache portait le jeton
+  renouvelé (`X-Session-Token`) d'un compte ; un « 304 » la ressortait pour un autre compte du même appareil, qui reprenait la session du
+  premier (déconnexion d'Andre, connexion d'Alain, et Andre revenait). `app.set('etag', false)` et `Cache-Control: no-store` quand une session
+  est envoyée ; le client (`services/api.ts`, `isNewerSameAccount`) n'accepte un jeton renouvelé que du même compte et plus récent.
 - **Session gardée aussi dans IndexedDB dans les apps** (2026-12-01, `lib/session.ts`) : le WebView d'Android n'écrit localStorage sur le
   disque que quelques secondes après un changement ; fermer l'app juste après avoir changé de compte faisait revenir l'ancien compte (et ses
   requêtes partaient avec l'ancien jeton alors que l'écran montrait le nouveau). **Toute écriture du jeton passe par `writeSessionToken`**
