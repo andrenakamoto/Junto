@@ -1049,6 +1049,8 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
                 </button>
               ))}
             </div>
+            {/* Refus du serveur (Plan terminé, plus accessible…) : sans ce message, le bouton semblait ne rien faire */}
+            {placesError && <p className="text-sm text-red-600 mt-2">{placesError}</p>}
           </div>
         )}
         {/* Événement en Mode annonce : créer un Plan dans un de mes Cercles pour y aller avec mes amis */}
