@@ -593,6 +593,9 @@ Conséquences pratiques :
     du compte, album dans « En bref » et le résumé copié.
     **Version 1.0.64** (2026-12-01) : Android `versionCode` 66, iOS build 71 envoyé — **abandonnée, ne pas publier** : elle contient l'écran
     noir de l'onglet Infos (`AlbumCard`). Remplacée par la 1.0.65.
+    **Version 1.0.65** (2026-12-01) : Android `versionCode` 67 (`evly-1.0.65-(67).aab`), iOS build 72 envoyé — « Plan » devient « événement »,
+    Découvrir dans toute la France (recherche par région, carte IGN), covoiturage à plusieurs, albums souvenirs dans le Cercle, session qui ne
+    revient plus à l'ancien compte, écran noir de l'onglet Infos corrigé.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
