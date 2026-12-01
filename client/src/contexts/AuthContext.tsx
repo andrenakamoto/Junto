@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 import { registerPush, unregisterPush } from '../lib/push';
 import { clearLightToken } from '../lib/lightGuest';
+import { restoreSessionToken, writeSessionToken } from '../lib/session';
 import { DEMO_TOKEN, exitDemo, isDemo, loadDemo } from '../lib/demo';
 import { User } from '../types';
 import { asLang, currentLang, setLanguage } from '../i18n';
@@ -44,9 +45,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .finally(() => setLoading(false));
       return;
     }
-    const stored = localStorage.getItem('estelle_token');
-    if (!stored) { setLoading(false); return; }
-    setToken(stored);
     let stopped = false;
     let retry: number | undefined;
     // Sans réseau, on garde la session et on réessaie (au retour du réseau, sinon toutes les 5 s) ;
@@ -58,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (stopped) return;
           const status = err?.response?.status;
           if (status === 401 || status === 403 || status === 404) {
-            localStorage.removeItem('estelle_token');
+            writeSessionToken(null);
             clearOfflineCache();
             setToken(null);
             setLoading(false);
@@ -70,7 +68,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     function onOnline() { window.clearTimeout(retry); loadMe(); }
     window.addEventListener('evly-online', onOnline);
-    loadMe();
+    // Apps : la copie du jeton gardée dans IndexedDB fait foi (lib/session.ts), avant de lire la session
+    restoreSessionToken().then(() => {
+      if (stopped) return;
+      const stored = localStorage.getItem('estelle_token');
+      if (!stored) { setLoading(false); return; }
+      setToken(stored);
+      loadMe();
+    });
     return () => { stopped = true; window.clearTimeout(retry); window.removeEventListener('evly-online', onOnline); };
   }, []);
 
@@ -109,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   function login(t: string, u: User) {
     // Les réponses sans compte de cet appareil ont été transférées au compte (serveur)
     clearLightToken();
-    localStorage.setItem('estelle_token', t);
+    writeSessionToken(t);
     setToken(t);
     setUser(u);
     // Profil complet (personnes masquées…), absent des réponses de connexion
@@ -120,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearOfflineCache();
     if (isDemo()) { exitDemo(); return; }
     unregisterPush(localStorage.getItem('estelle_token'));
-    localStorage.removeItem('estelle_token');
+    writeSessionToken(null);
     setToken(null);
     setUser(null);
   }

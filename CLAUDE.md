@@ -591,6 +591,9 @@ Conséquences pratiques :
     evly.ch, page Mentions légales (menu ☰), case « J'ai 16 ans ou plus » (inscription et conditions d'utilisation).
     **Version 1.0.63** (2026-11-24) : Android `versionCode` 65 (`evly-1.0.63-(65).aab`), iOS build 70 envoyé — album : « Retour au Plan », prénom
     du compte, album dans « En bref » et le résumé copié.
+    **Version 1.0.64** (2026-12-01) : Android `versionCode` 66 (`evly-1.0.64-(66).aab`), iOS build 71 envoyé — covoiturage à plusieurs
+    (places prises et cherchées), affiche de l'album enregistrée dans les photos, session qui ne revient plus à l'ancien compte, message
+    d'erreur sous « Tu viens ? ».
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
@@ -2604,6 +2607,11 @@ son Plan juste après avoir accepté l'invitation).
   de `requireAuth` porte `code: 'SESSION'` : le client efface le jeton et va sur `/auth` (`lib/session.ts`). AuthContext compare les onglets
   **par compte** (`sessionUserId`), pas par jeton (sinon chaque renouvellement rechargeait les autres onglets) ; le socket relit le jeton à
   chaque reconnexion. Les apps ≤ 1.0.58 ignorent le jeton renvoyé par le changement de mot de passe (reconnexion).
+- **Session gardée aussi dans IndexedDB dans les apps** (2026-12-01, `lib/session.ts`) : le WebView d'Android n'écrit localStorage sur le
+  disque que quelques secondes après un changement ; fermer l'app juste après avoir changé de compte faisait revenir l'ancien compte (et ses
+  requêtes partaient avec l'ancien jeton alors que l'écran montrait le nouveau). **Toute écriture du jeton passe par `writeSessionToken`**
+  (localStorage + copie IndexedDB `evly-session`), et `restoreSessionToken` remet la copie dans localStorage au lancement, avant qu'AuthContext
+  lise la session. Site inchangé. Corrigé à partir de la 1.0.64.
 - **Ouverture des apps** (2026-11-18) : `Home` d'`App.tsx` envoie une personne connectée vers `/dashboard`, dans les apps aussi. Du 17 au 18
   novembre (1.0.58), les apps allaient toujours sur `/auth` : chaque relance affichait la connexion alors que la session était valable.
 - **Invitations par email / SMS** (`routes/invitations.ts`) : le serveur fabrique le lien et le texte

@@ -3,7 +3,7 @@ import { demoAdapter, isDemo } from '../lib/demo';
 import { currentLang } from '../i18n';
 import { markOffline, markOnline } from '../lib/connection';
 import { endPending, isTracked, startPending } from '../lib/pending';
-import { endSession } from '../lib/session';
+import { endSession, writeSessionToken } from '../lib/session';
 import { clearOfflineCache, cacheGet, cacheKey, cachePut, isCacheable, noteServedFromCache, resetServedFromCache } from '../lib/offlineCache';
 import { t } from '../i18n';
 
@@ -39,7 +39,7 @@ api.interceptors.response.use(
       const renewed = res.headers?.['x-session-token'];
       const sent = String(res.config.headers?.Authorization ?? '').replace(/^Bearer /, '');
       if (typeof renewed === 'string' && renewed && sent && localStorage.getItem('estelle_token') === sent) {
-        try { localStorage.setItem('estelle_token', renewed); } catch { /* stockage plein : l'ancien jeton reste valable */ }
+        writeSessionToken(renewed);
       }
       const c = res.config;
       if (res.status === 200 && localStorage.getItem('estelle_token') && isCacheable(c.method, c.url, c.params, c.responseType)) {
