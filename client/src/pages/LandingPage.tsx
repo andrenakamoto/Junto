@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Garland, SantaScene, Snowfall } from '../components/noel/ChristmasDecor';
+import { Garland, Snowfall } from '../components/noel/ChristmasDecor';
 import { requestNewPlan } from '../lib/newPlanIntent';
 import { santaSeason } from '../lib/season';
 import { ArrowRight, Banknote, Check, Compass, Dices, EyeOff, FileDown, Gift, HeartHandshake, Lock, MapPin, Mountain, ShieldCheck, Sparkles, Ticket, TrainFront, Users } from 'lucide-react';
 import { LogoFull } from '../components/ui/Logo';
 import { LanguagePicker } from '../components/ui/LanguagePicker';
 import { countStep } from '../lib/funnel';
-import { CountUp, FloatingBubbles, InteractivePhone, Magnetic, Reveal, RotatingWords, SideNav, StoryScroll, Tilt, WordReveal } from '../components/landing/LandingFx';
+import { CountUp, Magnetic, Reveal, RotatingWords, SideNav, StoryScroll, Tilt, WordReveal } from '../components/landing/LandingFx';
+import { BriefPhone, HeroPhone, SantaStory, pickBrief } from '../components/landing/LandingPhones';
 import { siteUrl } from '../lib/siteUrl';
 import { discoverImageUrl, type DiscoverData, type DiscoverEvent } from '../lib/discover';
 import api from '../services/api';
@@ -116,27 +117,31 @@ function SantaHighlight() {
     requestNewPlan('pere_noel');
     navigate('/auth?mode=inscription&redirect=/dashboard');
   }
+  const buttons = (
+    <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
+      <button onClick={organize} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-red-600 text-white font-semibold px-6 py-3.5 shadow-lg shadow-black/30 hover:bg-red-500">
+        <Gift size={18} />{t('landing.santa.cta')}<ArrowRight size={18} />
+      </button>
+      <Link to="/pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 rounded-2xl border border-white/25 text-sm font-semibold text-white hover:bg-white/10">{t('landing.santa.more')}</Link>
+      <a href="/demo?voir=pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 text-sm font-semibold text-rose-100 underline underline-offset-4 hover:text-white">{t('landing.santa.example')}</a>
+    </div>
+  );
+  // 2026-12-01 (demande de l'utilisateur) : comme « Comment ça marche », le téléphone collé raconte le Secret Santa en 5 étapes
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#0b1d3a] via-[#3b0d0c] to-[#6b1513] text-white">
+    <section id="secret-santa" className="scroll-mt-16 relative overflow-clip bg-[#3b0d0c] text-white">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-[#0b1d3a] to-[#3b0d0c]" />
       <Snowfall />
       <Garland />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
-        <div>
-          <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-rose-100">{t('landing.santa.badge')}</p>
-          <h2 className="mt-4 font-serif text-3xl sm:text-4xl font-bold leading-tight">{t('landing.santa.title')}</h2>
-          <p className="mt-4 text-rose-50/85 leading-relaxed max-w-xl">{t('landing.santa.text')}</p>
-          <ul className="mt-5 grid sm:grid-cols-2 gap-2 text-sm text-rose-50">
-            {(['p1', 'p2', 'p3', 'p4'] as const).map(k => <li key={k} className="flex gap-2"><Check size={16} className="text-emerald-300 flex-shrink-0 mt-0.5" />{t(`landing.santa.${k}`)}</li>)}
-          </ul>
-          <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap gap-3">
-            <button onClick={organize} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-red-600 text-white font-semibold px-6 py-3.5 shadow-lg shadow-black/30 hover:bg-red-500">
-              <Gift size={18} />{t('landing.santa.cta')}<ArrowRight size={18} />
-            </button>
-            <Link to="/pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 rounded-2xl border border-white/25 text-sm font-semibold text-white hover:bg-white/10">{t('landing.santa.more')}</Link>
-            <a href="/demo?voir=pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 text-sm font-semibold text-rose-100 underline underline-offset-4 hover:text-white">{t('landing.santa.example')}</a>
-          </div>
-        </div>
-        <SantaScene className="hidden lg:block w-full max-w-[320px] mx-auto drop-shadow-2xl" />
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 text-center">
+        <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-rose-100">{t('landing.santa.badge')}</p>
+        <h2 className="mt-4 font-serif text-3xl sm:text-5xl font-bold leading-tight">{t('landing.santa.title')}</h2>
+        <p className="mt-4 text-rose-50/85 leading-relaxed text-base sm:text-lg">{t('landing.santa.text')}</p>
+        <div className="mt-7">{buttons}</div>
+      </div>
+      <div className="relative mt-10"><SantaStory /></div>
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-16 sm:pb-20 text-center">
+        <p className="font-serif text-2xl sm:text-3xl font-bold">{t('landing.santa.title')}</p>
+        <div className="mt-6">{buttons}</div>
       </div>
     </section>
   );
@@ -144,6 +149,7 @@ function SantaHighlight() {
 
 export function LandingPage() {
   const [audience, setAudience] = useState<typeof AUDIENCES[number]['key']>('friends');
+  const [brief, setBrief] = useState(0);
   const navSections = useMemo(() => (['accueil', 'comment', 'en-bref', 'pour-qui', 'fonctions', 'sorties', 'confiance', 'questions'] as const)
     .map((id, i) => ({ id, label: t(`landing.fx.nav.${(['hero', 'story', 'compare', 'audiences', 'features', 'discover', 'trust', 'faq'] as const)[i]}`) })), []);
 
@@ -201,28 +207,30 @@ export function LandingPage() {
       </header>
 
       {/* Accroche */}
-      <section id="accueil" className="scroll-mt-16 relative overflow-hidden bg-[radial-gradient(circle_at_80%_20%,#7c2d12_0%,rgba(15,23,42,0)_55%)] bg-[#0f172a] text-white">
-        <FloatingBubbles />
+      <section id="accueil" className="scroll-mt-16 relative overflow-hidden bg-gradient-to-b from-orange-50 via-white to-white">
+        {/* Fond clair (2026-12-01, demande de l'utilisateur) : deux halos de couleur, le téléphone au centre de l'attention */}
+        <div aria-hidden className="pointer-events-none absolute -top-40 -right-32 w-[560px] h-[560px] rounded-full bg-orange-200/50 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-48 -left-40 w-[520px] h-[520px] rounded-full bg-indigo-100/60 blur-3xl" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
           <div className="text-center">
-            <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-orange-100">{t('landing.hero.kicker')}</p>
-            <h1 className="mt-5 font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05]"><WordReveal text={t('landing.hero.title')} /></h1>
+            <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white border border-orange-200 text-orange-700 shadow-sm">{t('landing.hero.kicker')}</p>
+            <h1 className="mt-5 font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] text-slate-900"><WordReveal text={t('landing.hero.title')} /></h1>
             {/* Fin de phrase toujours sur sa propre ligne (2026-11-21) : sinon les fins longues passaient à la ligne et le texte sautait */}
-            <p className="mt-5 text-lg sm:text-xl text-slate-200 leading-snug">
+            <p className="mt-5 text-lg sm:text-xl text-slate-700 leading-snug">
               {t('landing.fx.rotPrefix')}
               <span className="block mt-1 h-[1.3em] text-2xl sm:text-3xl whitespace-nowrap">
-                <RotatingWords className="font-bold text-orange-400" words={(['rot1', 'rot2', 'rot3', 'rot4', 'rot5'] as const).map(k => t(`landing.fx.${k}`))} />
+                <RotatingWords className="font-bold text-orange-600" words={(['rot1', 'rot2', 'rot3', 'rot4', 'rot5'] as const).map(k => t(`landing.fx.${k}`))} />
               </span>
             </p>
-            <p className="mt-4 text-base text-slate-300 leading-relaxed max-w-xl mx-auto">{t('landing.hero.text')}</p>
+            <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-xl mx-auto">{t('landing.hero.text')}</p>
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
               {magneticSignup(true)}
-              <Link to="/demo" className="inline-flex items-center justify-center px-6 py-4 rounded-2xl border border-white/25 text-base font-semibold text-white hover:bg-white/10">{t('landing.hero.demo')}</Link>
+              <Link to="/demo" className="inline-flex items-center justify-center px-6 py-4 rounded-2xl border border-slate-300 bg-white text-base font-semibold text-slate-800 hover:bg-slate-50">{t('landing.hero.demo')}</Link>
             </div>
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-slate-400"><Check size={16} className="text-emerald-400" />{t('landing.hero.guests')}</p>
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-slate-500"><Check size={16} className="text-emerald-600" />{t('landing.hero.guests')}</p>
             <div className="mt-6 flex justify-center">{stores}</div>
           </div>
-          <InteractivePhone />
+          <HeroPhone />
         </div>
       </section>
 
@@ -237,26 +245,26 @@ export function LandingPage() {
         <div className="mt-6"><StoryScroll /></div>
       </section>
 
-      {/* « En bref » d'un Plan (2026-11-21, demande de l'utilisateur : remplace « La même soirée… », redondant avec l'histoire) :
-          vraie capture de la démo (Raclette chez Tom), une par langue dans public/landing/en-bref-<langue>.png */}
+      {/* « En bref » (2026-12-01, demande de l'utilisateur) : téléphone dessiné à la place de la capture ; la puce lue s'allume avec
+          ses lignes dans le téléphone, et « Copier le résumé » devient un message dans le groupe */}
       <Section id="en-bref" tone="soft">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-5xl mx-auto">
           <Reveal>
             <p className="text-sm font-bold uppercase tracking-wider text-orange-600">{t('landing.fx.briefKicker')}</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">{t('landing.fx.briefTitle')}</h2>
             <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">{t('landing.fx.briefText')}</p>
-            <ul className="mt-6 space-y-3">
-              {(['briefP1', 'briefP2', 'briefP3', 'briefP4'] as const).map(k => (
-                <li key={k} className="flex gap-3 text-slate-800"><Check size={20} className="text-emerald-600 flex-shrink-0 mt-0.5" />{t(`landing.fx.${k}`)}</li>
+            <ul className="mt-6 space-y-2">
+              {(['briefP1', 'briefP2', 'briefP3', 'briefP4'] as const).map((k, i) => (
+                <li key={k}>
+                  <button onClick={() => { pickBrief(); setBrief(i); }} aria-pressed={brief === i}
+                    className={`w-full text-left flex gap-3 rounded-2xl px-4 py-3 transition-all duration-300 ${brief === i ? 'bg-white shadow-md ring-2 ring-orange-400 text-slate-900 font-semibold' : 'text-slate-700 hover:bg-white/70'}`}>
+                    <Check size={20} className={`flex-shrink-0 mt-0.5 ${brief === i ? 'text-orange-600' : 'text-emerald-600'}`} />{t(`landing.fx.${k}`)}
+                  </button>
+                </li>
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={150}>
-            <Tilt className="max-w-[448px] mx-auto">
-              <img src={`/landing/en-bref-${currentLang()}.png`} alt={t('landing.fx.briefAlt')} width={448} height={540} loading="lazy"
-                className="w-full h-auto rounded-[28px] shadow-2xl shadow-orange-900/25" />
-            </Tilt>
-          </Reveal>
+          <BriefPhone active={brief} onActive={setBrief} />
         </div>
       </Section>
 

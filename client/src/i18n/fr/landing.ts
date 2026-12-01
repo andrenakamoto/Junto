@@ -223,4 +223,75 @@ export default {
       },
       "featured": "Pour toi"
   },
+  heroPhone: {
+    "day": "Samedi",
+    "now": "maintenant",
+    "notifTitle": "Julie",
+    "notifText": "t’invite : Apéro sur le toit 🌅",
+    "tapNotif": "Touche la notification",
+    "youIn": "Tu es in ✅",
+    "chat": "j’ai pris les glaçons 🧊",
+    "bubbleIn": "Noah : Je suis in ✅",
+    "bubbleBring": "🍷 Tom apporte le vin",
+    "bubbleCar": "🚗 2 places dans la voiture de Noah"
+},
+  santaStory: {
+    "kicker": "Secret Santa, pas à pas",
+    "s1": {
+        "title": "Tu crées l’événement",
+        "text": "« Noël en famille », la date de l’échange et un budget. Tu invites tout le monde avec un lien."
+    },
+    "s2": {
+        "title": "Chacun note ses envies",
+        "text": "Une liste d’envies, ou « pas d’envie particulière ». Tu vois qui a déjà répondu."
+    },
+    "s3": {
+        "title": "Le tirage se fait tout seul",
+        "text": "Un toucher, et chacun découvre en secret la personne qu’il gâte. Les couples peuvent être séparés."
+    },
+    "s4": {
+        "title": "Des messages anonymes",
+        "text": "Pose tes questions à la personne que tu gâtes, sans te trahir. Ton Père Noël secret peut t’écrire aussi."
+    },
+    "s5": {
+        "title": "La grande révélation",
+        "text": "Le jour de l’échange, tout le monde découvre qui gâtait qui. Fous rires garantis."
+    },
+    "eventTitle": "Noël en famille 🎄",
+    "eventWhen": "24 décembre · 19:00",
+    "budget": "Budget : 30 CHF",
+    "participants": "6 participants",
+    "wishTitle": "Ma liste d’envies",
+    "wish1": "📚 Un bon roman",
+    "wish2": "🧦 Des chaussettes rigolotes",
+    "wish3": "☕ Un joli mug",
+    "wishStatus": "5 sur 6 ont répondu",
+    "drawTitle": "Tirage au sort",
+    "drawYou": "Tu gâtes…",
+    "drawName": "Mamie",
+    "drawGift": "Prépare-lui un beau cadeau 🎁",
+    "giveTitle": "La personne que TU gâtes",
+    "give1": "Tu préfères le thé ou le café ?",
+    "give2": "Le thé, toujours ! 🍵",
+    "getTitle": "La personne qui TE gâte",
+    "get1": "Ton cadeau est prêt 🤫",
+    "revealTitle": "Ton Père Noël secret était…",
+    "revealName": "Tom !",
+    "revealText": "Merci pour le livre 📚"
+},
+  brief: {
+    "sheet": "En bref",
+    "title": "Raclette chez Tom 🧀",
+    "l1": "📅 Samedi 19:00 · Chez Tom",
+    "l2": "✅ 6 in · 1 peut-être · toi aussi",
+    "l3": "🚗 Avec Noah, départ 18:30",
+    "l4": "🧺 Il manque encore : le pain",
+    "l5": "💸 Tu dois 14 CHF à Léa",
+    "copy": "Copier le résumé",
+    "copied": "Copié !",
+    "group": "Les copains",
+    "msg": "Raclette chez Tom 🧀\nSamedi 19:00, chez Tom\n6 viennent · il manque le pain\nRéponds ici, sans compte :",
+    "link": "evly.ch/invitation…",
+    "again": "Revoir"
+},
 };

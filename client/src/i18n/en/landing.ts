@@ -224,5 +224,76 @@ const landing: Dict['landing'] = {
       },
       "featured": "For you"
   },
+  heroPhone: {
+    "day": "Saturday",
+    "now": "now",
+    "notifTitle": "Julie",
+    "notifText": "invites you: Rooftop drinks 🌅",
+    "tapNotif": "Tap the notification",
+    "youIn": "You’re in ✅",
+    "chat": "I got the ice 🧊",
+    "bubbleIn": "Noah: I’m in ✅",
+    "bubbleBring": "🍷 Tom brings the wine",
+    "bubbleCar": "🚗 2 seats in Noah’s car"
+},
+  santaStory: {
+    "kicker": "Secret Santa, step by step",
+    "s1": {
+        "title": "You create the event",
+        "text": "“Family Christmas”, the day of the exchange and a budget. You invite everyone with a link."
+    },
+    "s2": {
+        "title": "Everyone adds their wishes",
+        "text": "A wish list, or “nothing in particular”. You can see who has already answered."
+    },
+    "s3": {
+        "title": "The draw does itself",
+        "text": "One tap, and everyone secretly finds out who they are spoiling. Couples can be kept apart."
+    },
+    "s4": {
+        "title": "Anonymous messages",
+        "text": "Ask the person you are spoiling your questions without giving yourself away. Your Secret Santa can write to you too."
+    },
+    "s5": {
+        "title": "The big reveal",
+        "text": "On the day of the exchange, everyone finds out who was spoiling whom. Laughs guaranteed."
+    },
+    "eventTitle": "Family Christmas 🎄",
+    "eventWhen": "24 December · 19:00",
+    "budget": "Budget: 30 CHF",
+    "participants": "6 participants",
+    "wishTitle": "My wish list",
+    "wish1": "📚 A good novel",
+    "wish2": "🧦 Funny socks",
+    "wish3": "☕ A nice mug",
+    "wishStatus": "5 of 6 have answered",
+    "drawTitle": "The draw",
+    "drawYou": "You’re spoiling…",
+    "drawName": "Grandma",
+    "drawGift": "Find her a lovely present 🎁",
+    "giveTitle": "The person YOU are spoiling",
+    "give1": "Tea or coffee?",
+    "give2": "Tea, always! 🍵",
+    "getTitle": "The person spoiling YOU",
+    "get1": "Your present is ready 🤫",
+    "revealTitle": "Your Secret Santa was…",
+    "revealName": "Tom!",
+    "revealText": "Thanks for the book 📚"
+},
+  brief: {
+    "sheet": "At a glance",
+    "title": "Raclette at Tom’s 🧀",
+    "l1": "📅 Saturday 19:00 · At Tom’s",
+    "l2": "✅ 6 in · 1 maybe · you too",
+    "l3": "🚗 With Noah, leaving 18:30",
+    "l4": "🧺 Still missing: the bread",
+    "l5": "💸 You owe Léa 14 CHF",
+    "copy": "Copy the summary",
+    "copied": "Copied!",
+    "group": "The gang",
+    "msg": "Raclette at Tom’s 🧀\nSaturday 19:00, at Tom’s\n6 coming · bread still missing\nReply here, no account needed:",
+    "link": "evly.ch/invitation…",
+    "again": "Replay"
+},
 };
 export default landing;

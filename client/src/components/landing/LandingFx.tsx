@@ -100,21 +100,8 @@ export function Magnetic({ children }: { children: ReactNode }) {
   return <span ref={ref} onMouseMove={move} onMouseLeave={leave} className="inline-flex transition-transform duration-200 ease-out">{children}</span>;
 }
 
-/** Bulles qui flottent en fond (accroche) */
-export function FloatingBubbles() {
-  const B = [[8, 18, 54, 0], [82, 12, 38, 1.5], [70, 70, 64, 3], [14, 76, 44, 2], [46, 8, 28, 4], [92, 46, 30, 2.5]];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden hidden sm:block">
-      {B.map(([x, y, s, d], i) => (
-        <span key={i} className="absolute rounded-[40%_40%_40%_10%] bg-white/[0.06] border border-white/10 motion-safe:animate-[landingFloat_9s_ease-in-out_infinite]"
-          style={{ left: `${x}%`, top: `${y}%`, width: s, height: s * 0.7, animationDelay: `${d}s` }} />
-      ))}
-    </div>
-  );
-}
-
 /** Pluie de confettis (une fois, à l'endroit du composant) */
-function Confetti({ burst }: { burst: number }) {
+export function Confetti({ burst }: { burst: number }) {
   if (!burst || reducedMotion()) return null;
   const colors = ['#ea5a2b', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#facc15'];
   return (
@@ -129,74 +116,6 @@ function Confetti({ burst }: { burst: number }) {
 }
 
 const PEOPLE = [['Emma', 'in'], ['Noah', 'in'], ['Julie', 'in'], ['Tom', 'maybe'], ['Léa', 'in']] as const;
-
-/** Téléphone de l'accroche : les réponses arrivent, puis c'est au visiteur de toucher « Je suis in » */
-export function InteractivePhone() {
-  const [step, setStep] = useState(0);
-  const [joined, setJoined] = useState(false);
-  const [burst, setBurst] = useState(0);
-  useEffect(() => {
-    if (reducedMotion()) { setStep(PEOPLE.length); return; }
-    if (step >= PEOPLE.length) return;
-    const id = setTimeout(() => setStep(s => s + 1), step === 0 ? 900 : 750);
-    return () => clearTimeout(id);
-  }, [step]);
-  const shown = PEOPLE.slice(0, step);
-  const ins = shown.filter(([, r]) => r === 'in').length + (joined ? 1 : 0);
-  const waiting = step >= PEOPLE.length && !joined;
-  const join = () => { if (joined) return; setJoined(true); setBurst(b => b + 1); };
-  const reset = () => { setJoined(false); setStep(0); };
-  return (
-    <div className="relative mx-auto w-[280px] sm:w-[300px]">
-      <div className="relative rounded-[44px] border-[10px] border-slate-800 bg-slate-100 shadow-2xl shadow-black/40 overflow-hidden">
-        <div className="h-6 bg-slate-800 flex justify-center"><span className="w-24 h-4 rounded-b-2xl bg-slate-900" /></div>
-        <div className="p-3 space-y-2 min-h-[490px]">
-          <div className="rounded-2xl bg-white shadow-md p-4">
-            <p className="font-serif text-xl font-bold text-slate-900">{t('landing.mock.title')}</p>
-            <p className="mt-1 inline-block rounded-lg bg-orange-50 text-orange-700 text-xs font-bold px-2 py-1">{t('landing.mock.when')}</p>
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-500"><MapPin size={12} />{t('landing.mock.where')}</p>
-            <div className="mt-3 grid grid-cols-3 gap-1.5 text-[11px] font-bold text-center">
-              <button onClick={join} aria-pressed={joined}
-                className={`relative rounded-lg py-2 border-2 transition-all ${joined ? 'bg-emerald-600 border-emerald-600 text-white scale-105' : 'border-emerald-600 text-emerald-700 hover:bg-emerald-50'} ${waiting ? 'animate-[landingPulse_1.4s_ease-in-out_infinite]' : ''}`}>
-                {t('landing.mock.in')}
-              </button>
-              <span className="rounded-lg py-2 border-2 border-amber-400 text-amber-700">{t('landing.mock.maybe')}</span>
-              <span className="rounded-lg py-2 border-2 border-slate-200 text-slate-500">{t('landing.mock.out')}</span>
-            </div>
-            <p className="mt-3 text-xs font-bold text-slate-600">{t('landing.mock.count', { n: ins })}</p>
-          </div>
-          {joined && (
-            <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 ring-2 ring-emerald-400 px-3 py-2 animate-[landingIn_.35s_ease-out]">
-              <span className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">★</span>
-              <span className="flex-1 text-sm font-bold text-emerald-800">{t('landing.fx.you')}</span>
-              <span className="text-[11px] font-bold rounded-full px-2 py-0.5 bg-emerald-600 text-white">{t('landing.mock.in')}</span>
-            </div>
-          )}
-          {shown.map(([name, r]) => (
-            <div key={name} className="flex items-center gap-2.5 rounded-xl bg-white shadow-sm px-3 py-2 animate-[landingIn_.35s_ease-out]">
-              <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">{name[0]}</span>
-              <span className="flex-1 text-sm font-semibold text-slate-800">{name}</span>
-              <span className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${r === 'in' ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-700'}`}>
-                {r === 'in' ? t('landing.mock.in') : t('landing.mock.maybe')}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <Confetti burst={burst} />
-      {/* Bulle d'invitation à toucher, puis message de bienvenue */}
-      <div className="mt-4 h-10 text-center">
-        {waiting && <p className="inline-block rounded-full bg-white text-slate-900 text-sm font-bold px-4 py-2 shadow-lg animate-[landingIn_.4s_ease-out]">👆 {t('landing.fx.tapHint')}</p>}
-        {joined && (
-          <p className="inline-flex items-center gap-3 rounded-full bg-emerald-600 text-white text-sm font-bold px-4 py-2 shadow-lg animate-[landingIn_.4s_ease-out]">
-            {t('landing.fx.welcome')}
-            <button onClick={reset} className="text-xs font-semibold underline underline-offset-2 text-emerald-100 hover:text-white">{t('landing.fx.again')}</button>
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
 
 // ------------------------------------------------------------------------------------------------ Histoire d'un samedi
 const STEPS = ['s1', 's2', 's3', 's4', 's5'] as const;
@@ -284,8 +203,22 @@ function StoryScreen({ step }: { step: number }) {
   );
 }
 
-/** Section « Comment ça marche » : le téléphone reste en place et son écran change à chaque étape du défilement */
-export function StoryScroll() {
+/** Cadre de téléphone dessiné (300 × 540), encoche comprise ; l'écran est le contenu */
+export function PhoneShell({ children, className = '', screen = 'bg-slate-100' }: { children: ReactNode; className?: string; screen?: string }) {
+  return (
+    <div className={`relative w-[300px] h-[540px] rounded-[44px] border-[10px] border-slate-800 ${screen} shadow-2xl shadow-black/30 overflow-hidden ${className}`}>
+      <div className="absolute top-0 inset-x-0 h-6 bg-slate-800 flex justify-center z-20"><span className="w-24 h-4 rounded-b-2xl bg-slate-900" /></div>
+      {children}
+    </div>
+  );
+}
+
+/** Histoire au défilement : le téléphone reste collé (en haut sur téléphone, à droite sur grand écran) et son écran suit l'étape
+ *  lue. Sert à « Comment ça marche » et au Secret Santa (2026-12-01). `fade` = dégradé derrière le téléphone collé sur téléphone,
+ *  de la couleur du fond de la section (classes écrites en entier pour Tailwind). */
+export function StickyStory({ steps, screen, dark = false, fade, accent = 'bg-indigo-600', label = 'text-indigo-600' }: {
+  steps: { title: string; text: string }[]; screen: (step: number) => ReactNode; dark?: boolean; fade: string; accent?: string; label?: string;
+}) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   useEffect(() => {
@@ -300,30 +233,35 @@ export function StoryScroll() {
   }, []);
   return (
     <div className="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-x-12">
-      {/* Téléphone collé : en haut sur téléphone, à droite sur grand écran */}
-      <div className="lg:order-2 sticky top-16 lg:top-28 z-10 -mx-4 px-4 pt-2 lg:mx-0 lg:px-0 lg:pt-0 h-[316px] sm:h-[376px] lg:h-[560px] flex justify-center pointer-events-none bg-gradient-to-b from-slate-50 via-slate-50 to-slate-50/0 lg:bg-none">
-        <div className="relative origin-top scale-[0.56] sm:scale-[0.68] lg:scale-100 w-[300px] h-[540px] rounded-[44px] border-[10px] border-slate-800 bg-slate-100 shadow-2xl shadow-black/30 overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-6 bg-slate-800 flex justify-center z-10"><span className="w-24 h-4 rounded-b-2xl bg-slate-900" /></div>
-          <StoryScreen step={active} />
+      <div className={`lg:order-2 sticky top-16 lg:top-28 z-10 -mx-4 px-4 pt-2 lg:mx-0 lg:px-0 lg:pt-0 h-[316px] sm:h-[376px] lg:h-[560px] flex justify-center pointer-events-none bg-gradient-to-b ${fade} lg:bg-none`}>
+        <PhoneShell className="origin-top scale-[0.56] sm:scale-[0.68] lg:scale-100">
+          {screen(active)}
           {/* Avancement : un point par étape */}
-          <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-10">
-            {STEPS.map((_, i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}`} />)}
+          <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-20">
+            {steps.map((_, i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === active ? `w-5 ${accent}` : 'w-1.5 bg-slate-300'}`} />)}
           </div>
-        </div>
+        </PhoneShell>
       </div>
       <div className="lg:order-1">
-        {STEPS.map((k, i) => (
-          <div key={k} className="min-h-[62vh] lg:min-h-[80vh] flex items-end lg:items-center pb-6 lg:pb-0">
-            <div ref={el => { refs.current[i] = el; }} data-step={i} className={`w-full rounded-3xl bg-white/95 lg:bg-transparent shadow-lg lg:shadow-none border border-slate-200 lg:border-0 p-5 lg:p-0 transition-all duration-500 ${active === i ? 'opacity-100 translate-y-0' : 'opacity-40 lg:opacity-30 lg:translate-y-2'}`}>
-              <p className="text-sm font-bold text-indigo-600">{i + 1} / {STEPS.length}</p>
-              <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-slate-900">{t(`landing.fx.${k}.title`)}</h3>
-              <p className="mt-3 text-slate-600 leading-relaxed text-base sm:text-lg max-w-md">{t(`landing.fx.${k}.text`)}</p>
+        {steps.map((s, i) => (
+          <div key={i} className="min-h-[62vh] lg:min-h-[80vh] flex items-end lg:items-center pb-6 lg:pb-0">
+            <div ref={el => { refs.current[i] = el; }} data-step={i}
+              className={`w-full rounded-3xl lg:bg-transparent shadow-lg lg:shadow-none border lg:border-0 p-5 lg:p-0 transition-all duration-500 ${dark ? 'bg-[#3a1012]/95 border-white/10' : 'bg-white/95 border-slate-200'} ${active === i ? 'opacity-100 translate-y-0' : 'opacity-40 lg:opacity-30 lg:translate-y-2'}`}>
+              <p className={`text-sm font-bold ${label}`}>{i + 1} / {steps.length}</p>
+              <h3 className={`mt-2 font-serif text-2xl sm:text-3xl font-bold ${dark ? 'text-white' : 'text-slate-900'}`}>{s.title}</h3>
+              <p className={`mt-3 leading-relaxed text-base sm:text-lg max-w-md ${dark ? 'text-rose-50/85' : 'text-slate-600'}`}>{s.text}</p>
             </div>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+/** Section « Comment ça marche » : le téléphone reste en place et son écran change à chaque étape du défilement */
+export function StoryScroll() {
+  return <StickyStory steps={STEPS.map(k => ({ title: t(`landing.fx.${k}.title`), text: t(`landing.fx.${k}.text`) }))}
+    screen={step => <StoryScreen step={step} />} fade="from-slate-50 via-slate-50 to-slate-50/0" />;
 }
 
 // ------------------------------------------------------------------------------------------------ Navigation de côté

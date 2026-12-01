@@ -2632,6 +2632,16 @@ public et les fonctions du public choisi mises en avant (« Pour toi ») dans «
 progression sous l'en-tête (`SideNav`, sections `accueil`, `comment`, `en-bref`, `pour-qui`, `fonctions`, `sorties`, `confiance`, `questions`),
 chiffres qui défilent dans « Confiance » (`CountUp`), cartes qui s'inclinent (`Tilt`), boutons aimantés (`Magnetic`), apparitions au défilement
 (`Reveal`). Sans bibliothèque ; tout s'arrête avec `prefers-reduced-motion`.
+**Accroche, Secret Santa et « En bref » en téléphones dessinés** (2026-12-01, demande de l'utilisateur : « comme Comment ça marche »,
+`components/landing/LandingPhones.tsx`, textes `landing.heroPhone`, `landing.santaStory`, `landing.brief`) : cadre commun `PhoneShell` et histoire
+au défilement générique `StickyStory` (`LandingFx.tsx`, aussi utilisée par `StoryScroll`). **Accroche sur fond clair** (dégradé orange pâle, deux
+halos) avec `HeroPhone` : invitation sur l'écran verrouillé (2,6 s ou toucher), réponses qui arrivent, « Je suis in » à toucher (confettis ; seul au
+bout de 9 s), puis l'événement complet (qui apporte quoi, voiture, dépenses, chat) ; trois bulles flottent à droite du téléphone sur très grand écran.
+**Secret Santa** (`SantaStory`, section `#secret-santa`, toujours de saison) : 5 étapes collées au téléphone (création, envies, tirage animé, messages
+anonymes rouge / vert, révélation avec confettis), boutons en haut et en bas. **La section est en `overflow-clip`, jamais `overflow-hidden`** : sinon
+le téléphone ne reste pas collé. **« En bref »** (`BriefPhone`) : feuille dessinée dont les lignes arrivent une à une, la puce de gauche allumée
+s'entoure avec ses lignes dans le téléphone (défile toute seule, s'arrête quand on touche une puce), puis « Copier le résumé » devient un message
+dans le groupe avec le lien sans compte. Les captures `public/landing/en-bref-<langue>.png` ne servent plus.
 
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
 **PageVisit** (pages `funnel_*`, comme le compteur de la page Découvrir). Clics comptés par le site

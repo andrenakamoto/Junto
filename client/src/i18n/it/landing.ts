@@ -224,5 +224,76 @@ const landing: Dict['landing'] = {
       },
       "featured": "Per te"
   },
+  heroPhone: {
+    "day": "Sabato",
+    "now": "ora",
+    "notifTitle": "Julie",
+    "notifText": "ti invita: Aperitivo sul tetto 🌅",
+    "tapNotif": "Tocca la notifica",
+    "youIn": "Ci sei ✅",
+    "chat": "ho preso il ghiaccio 🧊",
+    "bubbleIn": "Noah: Ci sono ✅",
+    "bubbleBring": "🍷 Tom porta il vino",
+    "bubbleCar": "🚗 2 posti nell’auto di Noah"
+},
+  santaStory: {
+    "kicker": "Secret Santa, passo dopo passo",
+    "s1": {
+        "title": "Crei l’evento",
+        "text": "«Natale in famiglia», il giorno dello scambio e un budget. Inviti tutti con un link."
+    },
+    "s2": {
+        "title": "Ognuno scrive i suoi desideri",
+        "text": "Una lista dei desideri, oppure «nessun desiderio particolare». Vedi chi ha già risposto."
+    },
+    "s3": {
+        "title": "L’estrazione si fa da sola",
+        "text": "Un tocco, e ognuno scopre in segreto chi deve viziare. Le coppie possono essere separate."
+    },
+    "s4": {
+        "title": "Messaggi anonimi",
+        "text": "Fai le tue domande alla persona che vizi, senza tradirti. Anche il tuo Babbo Natale segreto può scriverti."
+    },
+    "s5": {
+        "title": "La grande rivelazione",
+        "text": "Il giorno dello scambio tutti scoprono chi viziava chi. Risate garantite."
+    },
+    "eventTitle": "Natale in famiglia 🎄",
+    "eventWhen": "24 dicembre · 19:00",
+    "budget": "Budget: 30 CHF",
+    "participants": "6 partecipanti",
+    "wishTitle": "La mia lista dei desideri",
+    "wish1": "📚 Un bel romanzo",
+    "wish2": "🧦 Calzini divertenti",
+    "wish3": "☕ Una bella tazza",
+    "wishStatus": "5 su 6 hanno risposto",
+    "drawTitle": "Estrazione",
+    "drawYou": "Tu vizi…",
+    "drawName": "la nonna",
+    "drawGift": "Preparale un bel regalo 🎁",
+    "giveTitle": "La persona che TU vizi",
+    "give1": "Preferisci il tè o il caffè?",
+    "give2": "Il tè, sempre! 🍵",
+    "getTitle": "La persona che vizia TE",
+    "get1": "Il tuo regalo è pronto 🤫",
+    "revealTitle": "Il tuo Babbo Natale segreto era…",
+    "revealName": "Tom!",
+    "revealText": "Grazie per il libro 📚"
+},
+  brief: {
+    "sheet": "In breve",
+    "title": "Raclette da Tom 🧀",
+    "l1": "📅 Sabato 19:00 · Da Tom",
+    "l2": "✅ 6 ci sono · 1 forse · anche tu",
+    "l3": "🚗 Con Noah, partenza 18:30",
+    "l4": "🧺 Manca ancora: il pane",
+    "l5": "💸 Devi 14 CHF a Léa",
+    "copy": "Copia il riassunto",
+    "copied": "Copiato!",
+    "group": "Gli amici",
+    "msg": "Raclette da Tom 🧀\nSabato 19:00, da Tom\n6 vengono · manca il pane\nRispondi qui, senza account:",
+    "link": "evly.ch/invitation…",
+    "again": "Rivedi"
+},
 };
 export default landing;

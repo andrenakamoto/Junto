@@ -224,5 +224,76 @@ const landing: Dict['landing'] = {
       },
       "featured": "Für dich"
   },
+  heroPhone: {
+    "day": "Samstag",
+    "now": "jetzt",
+    "notifTitle": "Julie",
+    "notifText": "lädt dich ein: Apéro auf der Dachterrasse 🌅",
+    "tapNotif": "Tippe auf die Mitteilung",
+    "youIn": "Du bist dabei ✅",
+    "chat": "ich hab das Eis gekauft 🧊",
+    "bubbleIn": "Noah: Ich bin dabei ✅",
+    "bubbleBring": "🍷 Tom bringt den Wein",
+    "bubbleCar": "🚗 2 Plätze in Noahs Auto"
+},
+  santaStory: {
+    "kicker": "Wichteln, Schritt für Schritt",
+    "s1": {
+        "title": "Du erstellst das Event",
+        "text": "«Weihnachten mit der Familie», der Tag der Bescherung und ein Budget. Alle lädst du mit einem Link ein."
+    },
+    "s2": {
+        "title": "Alle notieren ihre Wünsche",
+        "text": "Eine Wunschliste oder «kein besonderer Wunsch». Du siehst, wer schon geantwortet hat."
+    },
+    "s3": {
+        "title": "Die Auslosung macht sich von selbst",
+        "text": "Ein Tipp, und alle erfahren im Geheimen, wen sie beschenken. Paare können getrennt werden."
+    },
+    "s4": {
+        "title": "Anonyme Nachrichten",
+        "text": "Stell der Person, die du beschenkst, deine Fragen, ohne dich zu verraten. Dein Wichtel kann dir auch schreiben."
+    },
+    "s5": {
+        "title": "Die grosse Enthüllung",
+        "text": "Am Tag der Bescherung erfahren alle, wer wen beschenkt hat. Lacher garantiert."
+    },
+    "eventTitle": "Weihnachten mit der Familie 🎄",
+    "eventWhen": "24. Dezember · 19:00",
+    "budget": "Budget: 30 CHF",
+    "participants": "6 Teilnehmende",
+    "wishTitle": "Meine Wunschliste",
+    "wish1": "📚 Ein guter Roman",
+    "wish2": "🧦 Lustige Socken",
+    "wish3": "☕ Eine schöne Tasse",
+    "wishStatus": "5 von 6 haben geantwortet",
+    "drawTitle": "Auslosung",
+    "drawYou": "Du beschenkst…",
+    "drawName": "Oma",
+    "drawGift": "Mach ihr ein schönes Geschenk 🎁",
+    "giveTitle": "Die Person, die DU beschenkst",
+    "give1": "Lieber Tee oder Kaffee?",
+    "give2": "Tee, immer! 🍵",
+    "getTitle": "Die Person, die DICH beschenkt",
+    "get1": "Dein Geschenk ist bereit 🤫",
+    "revealTitle": "Dein Wichtel war…",
+    "revealName": "Tom!",
+    "revealText": "Danke für das Buch 📚"
+},
+  brief: {
+    "sheet": "Kurz & bündig",
+    "title": "Raclette bei Tom 🧀",
+    "l1": "📅 Samstag 19:00 · Bei Tom",
+    "l2": "✅ 6 dabei · 1 vielleicht · du auch",
+    "l3": "🚗 Mit Noah, Abfahrt 18:30",
+    "l4": "🧺 Es fehlt noch: das Brot",
+    "l5": "💸 Du schuldest Léa 14 CHF",
+    "copy": "Zusammenfassung kopieren",
+    "copied": "Kopiert!",
+    "group": "Die Freunde",
+    "msg": "Raclette bei Tom 🧀\nSamstag 19:00, bei Tom\n6 kommen · es fehlt das Brot\nAntworte hier, ohne Konto:",
+    "link": "evly.ch/invitation…",
+    "again": "Nochmals"
+},
 };
 export default landing;
