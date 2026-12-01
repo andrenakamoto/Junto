@@ -25,6 +25,8 @@ export function AlbumCard({ plan }: { plan: Plan }) {
   const [posterBusy, setPosterBusy] = useState(false);
   const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Tous les hooks avant le `return null` ci-dessous (sinon React plante quand l'album se charge : écran noir, 2026-12-01)
+  const [savedToPhotos, setSavedToPhotos] = useState(false);
 
   async function load() {
     try { setSt((await api.get<State>(`/albums/plan/${plan.id}`)).data); } catch { setSt(null); }
@@ -58,7 +60,6 @@ export function AlbumCard({ plan }: { plan: Plan }) {
   }
   function closePoster() { if (poster) URL.revokeObjectURL(poster.url); setPoster(null); setSavedToPhotos(false); }
   // Apps : enregistrer l'affiche dans les photos du téléphone (album « EvLY » sur Android, Photos sur iPhone), comme la story
-  const [savedToPhotos, setSavedToPhotos] = useState(false);
   async function savePosterToPhotos() {
     if (!a || !poster) return;
     setError('');
