@@ -329,13 +329,14 @@ function demoSummary(id: string) {
   for (const m of p.members) counts[m.rsvp === 'maybe' ? 'maybe' : m.rsvp === 'out' ? 'out' : 'in']++;
   const rides: any[] = on('trajets') ? fixtures![`GET /rides/plan/${id}`]?.rides ?? [] : [];
   const requests: any[] = on('trajets') ? fixtures![`GET /rides/plan/${id}`]?.requests ?? [] : [];
-  const offers = rides.map(r => ({ driver: nameOf(r.driverId), seatsFree: r.seats - r.passengers.length })).filter(o => o.seatsFree > 0).sort((a, b) => b.seatsFree - a.seatsFree);
+  const taken = (r: any) => r.passengers.reduce((n: number, x: any) => n + Math.max(1, x.seats ?? 1), 0);
+  const offers = rides.map(r => ({ driver: nameOf(r.driverId), seatsFree: r.seats - taken(r) })).filter(o => o.seatsFree > 0).sort((a, b) => b.seatsFree - a.seatsFree);
   const driving = rides.find(r => r.driverId === me.id);
   const aboard = rides.find(r => r.passengers.some((x: any) => x.userId === me.id));
   const request = requests.find(r => r.userId === me.id);
-  const ride = driving ? { role: 'driver', seatsFree: Math.max(driving.seats - driving.passengers.length, 0), passengers: driving.passengers.length, departure: driving.departure, departureAt: driving.departureAt }
-    : aboard ? { role: 'passenger', driver: nameOf(aboard.driverId), departure: aboard.departure, departureAt: aboard.departureAt }
-    : request ? { role: 'searching', from: request.fromLocation }
+  const ride = driving ? { role: 'driver', seatsFree: Math.max(driving.seats - taken(driving), 0), passengers: taken(driving), departure: driving.departure, departureAt: driving.departureAt }
+    : aboard ? { role: 'passenger', driver: nameOf(aboard.driverId), departure: aboard.departure, departureAt: aboard.departureAt, seats: aboard.passengers.find((x: any) => x.userId === me.id)?.seats ?? 1 }
+    : request ? { role: 'searching', from: request.fromLocation, seats: request.seats ?? 1 }
     : offers.length ? { role: 'none', offers } : null;
   const items: any[] = on('depenses') ? p.items ?? [] : [];
   const label = (i: any) => (i.quantity ? `${i.label} (${i.quantity})` : i.label);
@@ -1562,7 +1563,7 @@ function route(method: string, path: string, body: any): any {
   if ((m = path.match(/^\/rides\/plan\/([^/]+)\/request$/))) {
     const r = rides(m[1]);
     r.requests = r.requests.filter((x: any) => x.userId !== me.id);
-    if (method === 'POST') r.requests.push({ id: newId('rq'), fromLocation: body.fromLocation, createdAt: now(), planId: m[1], userId: me.id, user: meRef() });
+    if (method === 'POST') r.requests.push({ id: newId('rq'), fromLocation: body.fromLocation, seats: Number(body.seats) || 1, createdAt: now(), planId: m[1], userId: me.id, user: meRef() });
     fire('rides-updated', { planId: m[1] });
     return { ok: true };
   }
@@ -1577,10 +1578,17 @@ function route(method: string, path: string, body: any): any {
       else if (!m[2] && method === 'PUT') Object.assign(ride, { departure: body.departure, seats: Number(body.seats) || ride.seats, departureAt: body.departureAt ?? null, note: body.note ?? null });
       else if (method === 'DELETE') ride.passengers = ride.passengers.filter((x: any) => x.userId !== me.id);
       else {
-        if (ride.passengers.length >= ride.seats) throw new DemoError(409, 'Plus de place dans ce trajet');
-        for (const other of data.rides) other.passengers = other.passengers.filter((x: any) => x.userId !== me.id);
-        data.requests = data.requests.filter((x: any) => x.userId !== me.id);
-        ride.passengers.push({ rideId: ride.id, userId: me.id, planId: mm[1], createdAt: now(), user: meRef() });
+        // Covoiturage à plusieurs : places prises par chacun (1 par défaut)
+        const seats = Number(body?.seats) || 1;
+        const others = ride.passengers.filter((x: any) => x.userId !== me.id).reduce((n: number, x: any) => n + Math.max(1, x.seats ?? 1), 0);
+        if (others + seats > ride.seats) throw new DemoError(409, 'Plus de place dans ce trajet');
+        const mineHere = ride.passengers.find((x: any) => x.userId === me.id);
+        if (mineHere) mineHere.seats = seats;
+        else {
+          for (const other of data.rides) other.passengers = other.passengers.filter((x: any) => x.userId !== me.id);
+          data.requests = data.requests.filter((x: any) => x.userId !== me.id);
+          ride.passengers.push({ rideId: ride.id, userId: me.id, planId: mm[1], seats, createdAt: now(), user: meRef() });
+        }
       }
       fire('rides-updated', { planId: mm[1] });
       return { ok: true };

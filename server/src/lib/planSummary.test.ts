@@ -11,7 +11,13 @@ describe('rideSummary', () => {
   ];
   it('passager', () => expect(rideSummary(rides, [], 'me')).toMatchObject({ role: 'passenger', driver: 'Nico', departure: 'Gare' }));
   it('conducteur : places restantes', () => expect(rideSummary(rides, [], 'nico')).toMatchObject({ role: 'driver', seatsFree: 2, passengers: 1 }));
-  it('en recherche', () => expect(rideSummary(rides, [{ userId: 'tom', fromLocation: 'Sion' }], 'tom')).toEqual({ role: 'searching', from: 'Sion' }));
+  it('en recherche', () => expect(rideSummary(rides, [{ userId: 'tom', fromLocation: 'Sion' }], 'tom')).toEqual({ role: 'searching', from: 'Sion', seats: 1 }));
+  it('en recherche à plusieurs', () => expect(rideSummary(rides, [{ userId: 'tom', fromLocation: 'Sion', seats: 3 }], 'tom')).toMatchObject({ seats: 3 }));
+  it('une famille de 3 prend 3 places', () => {
+    const family = [{ ...rides[0], seats: 4, passengers: [{ userId: 'me', seats: 3 }] }];
+    expect(rideSummary(family, [], 'nico')).toMatchObject({ seatsFree: 1, passengers: 3 });
+    expect(rideSummary(family, [], 'me')).toMatchObject({ role: 'passenger', seats: 3 });
+  });
   it('sans trajet : places proposées, la plus grande offre en tête', () =>
     expect(rideSummary(rides, [], 'tom')).toEqual({ role: 'none', offers: [{ driver: 'lea_m', seatsFree: 4 }, { driver: 'Nico', seatsFree: 2 }] }));
   it('rien du tout', () => expect(rideSummary([], [], 'tom')).toBeNull());

@@ -14,8 +14,8 @@ import { useNavigate } from 'react-router-dom';
 
 type Ride =
   | { role: 'driver'; seatsFree: number; passengers: number; departure: string; departureAt: string | null }
-  | { role: 'passenger'; driver: string; departure: string; departureAt: string | null }
-  | { role: 'searching'; from: string }
+  | { role: 'passenger'; driver: string; departure: string; departureAt: string | null; seats?: number }
+  | { role: 'searching'; from: string; seats?: number }
   | { role: 'none'; offers: { driver: string; seatsFree: number }[] };
 
 interface Summary {
@@ -67,8 +67,8 @@ function rows(s: Summary): Row[] {
   if (r) {
     const departure = (place: string, at: string | null) => (at ? t('plan.summary.rideDeparture', { when: shortDateTime(at), place }) : place);
     if (r.role === 'driver') out.push({ key: 'ride', Icon: Car, text: r.seatsFree ? t('plan.summary.rideDriver', { count: r.seatsFree }) : t('plan.summary.rideDriverFull'), sub: departure(r.departure, r.departureAt), tab: 'trajets' });
-    else if (r.role === 'passenger') out.push({ key: 'ride', Icon: Car, text: t('plan.summary.ridePassenger', { driver: r.driver }), sub: departure(r.departure, r.departureAt), tab: 'trajets' });
-    else if (r.role === 'searching') out.push({ key: 'ride', Icon: Car, text: t('plan.summary.rideSearching', { from: r.from }), tab: 'trajets' });
+    else if (r.role === 'passenger') out.push({ key: 'ride', Icon: Car, text: (r.seats ?? 1) > 1 ? t('plan.summary.ridePassengerMany', { driver: r.driver, count: r.seats }) : t('plan.summary.ridePassenger', { driver: r.driver }), sub: departure(r.departure, r.departureAt), tab: 'trajets' });
+    else if (r.role === 'searching') out.push({ key: 'ride', Icon: Car, text: (r.seats ?? 1) > 1 ? t('plan.summary.rideSearchingMany', { from: r.from, count: r.seats }) : t('plan.summary.rideSearching', { from: r.from }), tab: 'trajets' });
     else out.push({ key: 'ride', Icon: Car, text: t('plan.summary.rideOffer', { count: r.offers[0].seatsFree, driver: r.offers[0].driver }), tab: 'trajets' });
   }
   if (s.bring?.mine.length) out.push({ key: 'bring', Icon: ShoppingBasket, text: t('plan.summary.bringMine', { items: list(s.bring.mine) }), tab: 'depenses' });

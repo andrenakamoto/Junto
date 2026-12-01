@@ -268,7 +268,7 @@ const groups: Group[] = [
         id: 'trajets', emoji: '🚗', title: 'Fahrten (Fahrgemeinschaft)', summary: 'Anbieten, mitfahren, einen Platz suchen',
         body: <P>Eine fahrende Person bietet eine Hinfahrt an (Abfahrt, Zeit, Plätze, Notiz für die Rückfahrt). Mitfahrende
           tippen auf <strong>«Ich fahre mit»</strong>; ohne Auto <strong>«Ich suche einen Platz»</strong>. Wer «Abwesend»
-          antwortet, wird aus seiner Fahrt genommen.</P>,
+          antwortet, wird aus seiner Fahrt genommen. <strong>Zu mehreren</strong> (mit Kindern…): Wähle die Anzahl Plätze mit − / + vor dem Einsteigen oder in deiner Anfrage; sie startet bei der Personenzahl aus «Mitglieder» und lässt sich an Bord ändern.</P>,
       },
       {
         id: 'transports', emoji: '🚌', title: 'Mit dem ÖV', summary: 'Fahrpläne, gemeinsam reisen, letzte Rückfahrt',

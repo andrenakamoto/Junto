@@ -1564,6 +1564,13 @@ Junto/
   déborde déjà sur mobile), l'onglet Historique a été retiré : l'historique
   des modifications s'ouvre maintenant dans une modale depuis les actions
   du Plan (icône sur desktop, menu ⋮ sur mobile).
+  **Covoiturage à plusieurs** (2026-12-01, demande de l'utilisateur : familles avec enfants ; `lib/rideSeats.ts` testé, migration
+  `20261209100000_ride_seats`) : `RidePassenger.seats` / `RideRequest.seats` = places prises / cherchées, **la personne comprise** (1 par défaut).
+  Une voiture est pleine quand la **somme** des places atteint `Ride.seats` (`takenSeats`, vérifié dans la transaction de POST `/:rideId/join
+  {seats}`) ; déjà à bord, le même appel change son nombre (conducteur prévenu) ; le conducteur ne descend pas sous les places prises.
+  POST `/plan/:planId/request {seats}`. Sans `seats` (apps ≤ 1.0.63) : 1. Client (`CarpoolSection`) : compteur « Nous sommes » (demande, monter)
+  qui part de `PlanMember.partySize` (rubrique Membres), « Places pour nous » à bord, « @julie +2 » ; « En bref » donne `seats`. Les apps
+  installées comptent encore un passager = une place pour l'affichage.
 - **En transports publics** (2026-10-12, `lib/transit.ts` testé, `routes/transit.ts` monté dans le routeur des Plans,
   `components/plans/TransitSection.tsx` sous le covoiturage dans l'onglet **Trajets**, soumis à la fonction `trajets`,
   migration `20261014100000_transit`) : horaires de **tous les transports publics suisses** (CFF, bus et trams TPG…) via

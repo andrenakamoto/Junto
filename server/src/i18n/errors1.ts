@@ -9,6 +9,8 @@ export const ERRORS_1: Record<string, [string, string, string]> = {
   '{0} candidats maximum': ['Höchstens {0} Kandidierende', 'Al massimo {0} candidati', '{0} candidates at most'],
   '{0} caractères maximum': ['Höchstens {0} Zeichen', 'Al massimo {0} caratteri', '{0} characters at most'],
   '{0} nom{1} maximum': ['Höchstens {0} Name(n)', 'Al massimo {0} nome/i', '{0} name(s) at most'],
+  '{0} place(s) sont déjà prises, il faut au moins autant de places': ['{0} Platz/Plätze sind schon belegt, es braucht mindestens so viele Plätze', '{0} posto/i già occupato/i, servono almeno altrettanti posti', '{0} seat(s) already taken, you need at least as many seats'],
+  'Il ne reste que {0} place(s) dans ce trajet': ['In dieser Fahrt ist nur noch {0} Platz/Plätze frei', 'In questo passaggio resta/no solo {0} posto/i', 'Only {0} seat(s) left in this ride'],
   '{0} passager(s) sont déjà inscrits, il faut au moins autant de places': ['{0} Mitfahrende sind schon eingetragen, es braucht mindestens so viele Plätze', '{0} passeggero/i già iscritto/i, servono almeno altrettanti posti', '{0} passenger(s) already signed up, you need at least as many seats'],
   '{0} personne(s) participent déjà, la limite doit être au moins {1}': ['{0} Person(en) nehmen schon teil, die Grenze muss mindestens {1} sein', '{0} persona/e partecipano già, il limite deve essere almeno {1}', '{0} person(s) already taking part, the limit must be at least {1}'],
   '{0} personnes sont déjà inscrites : retire d’abord des inscrits': ['{0} Personen sind schon eingetragen: Entferne zuerst Eingetragene', '{0} persone sono già iscritte: togli prima degli iscritti', '{0} people are already signed up: remove some first'],

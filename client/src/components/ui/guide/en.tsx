@@ -259,7 +259,7 @@ const groups: Group[] = [
         id: 'trajets', emoji: '🚗', title: 'Rides (car sharing)', summary: 'Offer, ride along, look for a seat',
         body: <P>A driver offers an outbound ride (departure, time, seats, note for the way back). Passengers tap{' '}
           <strong>“I’m in”</strong>; without a car, <strong>“I’m looking for a seat”</strong>. Replying “Can’t make it”
-          takes you off your ride.</P>,
+          takes you off your ride. <strong>Several of you</strong> (with children…): pick the number of seats with − / + before getting in or in your request; it starts from the number of people set in Members, and can be changed once aboard.</P>,
       },
       {
         id: 'transports', emoji: '🚌', title: 'By public transport', summary: 'Timetables, travelling together, last ride back',

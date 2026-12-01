@@ -6,6 +6,7 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 import { emitRidesUpdated, notifyRide } from '../lib/rides';
 import { touchPlanSection } from '../lib/planActivity';
 import { FEATURE_DISABLED_ERROR } from '../lib/settings';
+import { MAX_SEATS, parseSeatCount, takenSeats } from '../lib/rideSeats';
 
 const router = Router();
 router.use(requireAuth as any);
@@ -16,8 +17,6 @@ router.use(lockEndedPlans(async req => {
   const ride = await prisma.ride.findUnique({ where: { id: a }, select: { planId: true } });
   return ride ? { planId: ride.planId } : null;
 }));
-
-const MAX_SEATS = 8;
 
 const rideInclude = {
   driver: { select: { id: true, pseudo: true } },
@@ -135,6 +134,9 @@ router.post('/plan/:planId/request', async (req: AuthRequest, res) => {
     if (!fromLocation || fromLocation.length > 100) {
       res.status(400).json({ error: 'Indique d\'où tu pars (100 caractères max)' }); return;
     }
+    // Places cherchées, la personne comprise (les anciennes apps n'envoient rien : 1 à la création, inchangé ensuite)
+    const seats = parseSeatCount(req.body.seats, 0);
+    if (seats === null) { res.status(400).json({ error: `Nombre de places invalide (1 à ${MAX_SEATS})` }); return; }
 
     const [isDriver, isPassenger] = await Promise.all([
       prisma.ride.findUnique({ where: { planId_driverId: { planId, driverId: userId } } }),
@@ -145,8 +147,8 @@ router.post('/plan/:planId/request', async (req: AuthRequest, res) => {
 
     const request = await prisma.rideRequest.upsert({
       where: { planId_userId: { planId, userId } },
-      create: { planId, userId, fromLocation },
-      update: { fromLocation },
+      create: { planId, userId, fromLocation, seats: seats || 1 },
+      update: seats ? { fromLocation, seats } : { fromLocation },
     });
 
     emitRidesUpdated(req.app.get('io'), planId);
@@ -177,15 +179,16 @@ router.put('/:rideId', async (req: AuthRequest, res) => {
   try {
     const ride = await prisma.ride.findUnique({
       where: { id: req.params.rideId },
-      include: { _count: { select: { passengers: true } } },
+      include: { passengers: { select: { seats: true } } },
     });
     if (!ride) { res.status(404).json({ error: 'Trajet introuvable' }); return; }
     if (ride.driverId !== req.userId) { res.status(403).json({ error: 'Réservé au conducteur' }); return; }
 
     const input = parseRideInput(req.body);
     if ('error' in input) { res.status(400).json({ error: input.error }); return; }
-    if (input.data.seats < ride._count.passengers) {
-      res.status(400).json({ error: `${ride._count.passengers} passager(s) sont déjà inscrits, il faut au moins autant de places` });
+    const taken = takenSeats(ride.passengers);
+    if (input.data.seats < taken) {
+      res.status(400).json({ error: `${taken} place(s) sont déjà prises, il faut au moins autant de places` });
       return;
     }
 
@@ -229,7 +232,8 @@ router.delete('/:rideId', async (req: AuthRequest, res) => {
   }
 });
 
-// POST /api/rides/:rideId/join — « Je monte » (bascule automatiquement depuis un autre trajet)
+// POST /api/rides/:rideId/join {seats?} — « Je monte » (bascule automatiquement depuis un autre trajet).
+// `seats` = places prises, la personne comprise (1 si absent : anciennes apps) ; déjà à bord : change son nombre.
 router.post('/:rideId/join', async (req: AuthRequest, res) => {
   try {
     const userId = req.userId!;
@@ -240,36 +244,63 @@ router.post('/:rideId/join', async (req: AuthRequest, res) => {
     const access = await getMembership(ride.planId, userId, true);
     if ('error' in access) { res.status(access.status).json({ error: access.error }); return; }
 
+    const seats = parseSeatCount(req.body?.seats, 1);
+    if (seats === null) { res.status(400).json({ error: `Nombre de places invalide (1 à ${MAX_SEATS})` }); return; }
+
     const isDriver = await prisma.ride.findUnique({ where: { planId_driverId: { planId: ride.planId, driverId: userId } } });
     if (isDriver) {
       res.status(409).json({ error: 'Tu proposes déjà ton propre trajet pour ce Plan' }); return;
     }
 
+    let freedSeats = 1;
     const result = await prisma.$transaction(async (tx) => {
-      const already = await tx.ridePassenger.findUnique({ where: { rideId_userId: { rideId: ride.id, userId } } });
-      if (already) return { ok: true as const, previousDriverId: null };
+      const aboard = await tx.ridePassenger.findMany({ where: { rideId: ride.id }, select: { userId: true, seats: true } });
+      const free = ride.seats - takenSeats(aboard, userId);
+      if (seats > free) return { ok: false as const, free: Math.max(free, 0) };
 
-      const taken = await tx.ridePassenger.count({ where: { rideId: ride.id } });
-      if (taken >= ride.seats) return { ok: false as const };
+      const already = aboard.find(p => p.userId === userId);
+      if (already) {
+        if (already.seats === seats) return { ok: true as const, previousDriverId: null, changed: false };
+        await tx.ridePassenger.update({ where: { rideId_userId: { rideId: ride.id, userId } }, data: { seats } });
+        return { ok: true as const, previousDriverId: null, changed: true };
+      }
 
       const previous = await tx.ridePassenger.findUnique({
         where: { planId_userId: { planId: ride.planId, userId } },
         include: { ride: { select: { driverId: true } } },
       });
       if (previous) {
+        freedSeats = previous.seats;
         await tx.ridePassenger.delete({ where: { rideId_userId: { rideId: previous.rideId, userId } } });
       }
-      await tx.ridePassenger.create({ data: { rideId: ride.id, userId, planId: ride.planId } });
+      await tx.ridePassenger.create({ data: { rideId: ride.id, userId, planId: ride.planId, seats } });
       await tx.rideRequest.deleteMany({ where: { planId: ride.planId, userId } });
-      return { ok: true as const, previousDriverId: previous?.ride.driverId ?? null };
+      return { ok: true as const, previousDriverId: previous?.ride.driverId ?? null, changed: null };
     });
 
-    if (!result.ok) { res.status(409).json({ error: 'Ce trajet est complet' }); return; }
+    if (!result.ok) {
+      res.status(409).json({
+        error: result.free === 0 || seats === 1 ? 'Ce trajet est complet' : `Il ne reste que ${result.free} place(s) dans ce trajet`,
+        free: result.free,
+      });
+      return;
+    }
 
     const io = req.app.get('io');
-    notifyRide(io, ride.driverId, access.plan, req.pseudo!, `@${req.pseudo} monte dans ta voiture`);
+    if (result.changed === false) { res.json({ ok: true }); return; }
+    if (result.changed) {
+      notifyRide(io, ride.driverId, access.plan, req.pseudo!, `@${req.pseudo} vient maintenant à ${seats} dans ta voiture`);
+      emitRidesUpdated(io, ride.planId);
+      res.json({ ok: true });
+      return;
+    }
+    notifyRide(io, ride.driverId, access.plan, req.pseudo!, seats > 1
+      ? `@${req.pseudo} monte dans ta voiture à ${seats}`
+      : `@${req.pseudo} monte dans ta voiture`);
     if (result.previousDriverId) {
-      notifyRide(io, result.previousDriverId, access.plan, req.pseudo!, `@${req.pseudo} a changé de trajet : une place se libère`);
+      notifyRide(io, result.previousDriverId, access.plan, req.pseudo!, freedSeats > 1
+        ? `@${req.pseudo} a changé de trajet : ${freedSeats} places se libèrent`
+        : `@${req.pseudo} a changé de trajet : une place se libère`);
     }
     emitRidesUpdated(io, ride.planId);
     res.json({ ok: true });
@@ -288,10 +319,14 @@ router.delete('/:rideId/join', async (req: AuthRequest, res) => {
     });
     if (!ride) { res.status(404).json({ error: 'Trajet introuvable' }); return; }
 
+    const seat = await prisma.ridePassenger.findUnique({ where: { rideId_userId: { rideId: ride.id, userId: req.userId! } } });
     const { count } = await prisma.ridePassenger.deleteMany({ where: { rideId: ride.id, userId: req.userId! } });
     if (count > 0) {
       const io = req.app.get('io');
-      notifyRide(io, ride.driverId, ride.plan, req.pseudo!, `@${req.pseudo} descend : une place se libère`);
+      const n = seat?.seats ?? 1;
+      notifyRide(io, ride.driverId, ride.plan, req.pseudo!, n > 1
+        ? `@${req.pseudo} descend : ${n} places se libèrent`
+        : `@${req.pseudo} descend : une place se libère`);
       emitRidesUpdated(io, ride.planId);
     }
     res.json({ ok: true });

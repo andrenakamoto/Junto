@@ -35,8 +35,8 @@ router.get('/:id/summary', async (req: AuthRequest, res) => {
 
   const [waitlist, rides, requests, items, expenses, reimbursements, polls, matches, pot, shifts, tasks, photos] = await Promise.all([
     prisma.planWaitlist.count({ where: { planId } }),
-    on('trajets') ? prisma.ride.findMany({ where: { planId }, include: { driver: person, passengers: { select: { userId: true } } } }) : [],
-    on('trajets') ? prisma.rideRequest.findMany({ where: { planId }, select: { userId: true, fromLocation: true } }) : [],
+    on('trajets') ? prisma.ride.findMany({ where: { planId }, include: { driver: person, passengers: { select: { userId: true, seats: true } } } }) : [],
+    on('trajets') ? prisma.rideRequest.findMany({ where: { planId }, select: { userId: true, fromLocation: true, seats: true } }) : [],
     on('depenses') ? prisma.bringItem.findMany({ where: { planId }, select: { label: true, quantity: true, claimedBy: true } }) : [],
     on('depenses') ? prisma.expense.findMany({ where: { planId }, select: { amount: true, currency: true, paidById: true, splitWith: { select: { userId: true } } } }) : [],
     on('depenses') ? prisma.reimbursement.findMany({ where: { planId }, select: { amount: true, currency: true, fromUserId: true, toUserId: true } }) : [],

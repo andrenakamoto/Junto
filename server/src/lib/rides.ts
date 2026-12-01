@@ -48,7 +48,9 @@ export async function removeUserFromRides(io: Server | undefined, planId: string
   });
   if (seat) {
     await prisma.ridePassenger.delete({ where: { rideId_userId: { rideId: seat.rideId, userId } } });
-    notifyRide(io, seat.ride.driverId, plan, pseudo, `@${pseudo} ne vient plus : une place se libère`);
+    notifyRide(io, seat.ride.driverId, plan, pseudo, seat.seats > 1
+      ? `@${pseudo} ne vient plus : ${seat.seats} places se libèrent`
+      : `@${pseudo} ne vient plus : une place se libère`);
     changed = true;
   }
 

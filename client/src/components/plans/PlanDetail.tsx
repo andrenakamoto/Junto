@@ -1170,7 +1170,7 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
           {activeTab === 'depenses' && <DepensesTab planId={plan.id} members={plan.members} userId={user.id} plan={plan} pseudo={user.pseudo} onPlanUpdated={onPlanUpdated} />}
           {activeTab === 'trajets' && (
             <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 bg-slate-50 short:flex-none short:overflow-visible">
-              <CarpoolSection planId={plan.id} userId={user.id} isAbsent={myMember?.rsvp === 'out'} />
+              <CarpoolSection planId={plan.id} userId={user.id} isAbsent={myMember?.rsvp === 'out'} partySize={Math.max(1, myMember?.partySize ?? 1)} />
               <TransitSection planId={plan.id} userId={user.id} isAbsent={myMember?.rsvp === 'out'} reloadKey={plan} />
             </div>
           )}

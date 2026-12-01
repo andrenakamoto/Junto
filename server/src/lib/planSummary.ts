@@ -6,32 +6,38 @@
 export type Person = { id: string; pseudo: string; firstName: string | null };
 export const personName = (u?: Person | null) => (u ? u.firstName ?? u.pseudo : '?');
 
+import { takenSeats } from './rideSeats';
+
+// `passengers` = places prises (une famille de 3 compte 3) ; `seats` = places de la personne, elle comprise
 export type RideSummary =
   | { role: 'driver'; seatsFree: number; passengers: number; departure: string; departureAt: string | null }
-  | { role: 'passenger'; driver: string; departure: string; departureAt: string | null }
-  | { role: 'searching'; from: string }
+  | { role: 'passenger'; driver: string; departure: string; departureAt: string | null; seats: number }
+  | { role: 'searching'; from: string; seats: number }
   | { role: 'none'; offers: { driver: string; seatsFree: number }[] };
 
 // Mon trajet : conducteur, passager, en recherche, ou places proposées par d'autres
 export function rideSummary(
-  rides: { driverId: string; driver: Person; departure: string; departureAt: Date | null; seats: number; passengers: { userId: string }[] }[],
-  requests: { userId: string; fromLocation: string }[],
+  rides: { driverId: string; driver: Person; departure: string; departureAt: Date | null; seats: number; passengers: { userId: string; seats?: number | null }[] }[],
+  requests: { userId: string; fromLocation: string; seats?: number | null }[],
   userId: string,
 ): RideSummary | null {
   const mine = rides.find(r => r.driverId === userId);
-  if (mine) return { role: 'driver', seatsFree: Math.max(mine.seats - mine.passengers.length, 0), passengers: mine.passengers.length, departure: mine.departure, departureAt: mine.departureAt?.toISOString() ?? null };
+  if (mine) return { role: 'driver', seatsFree: Math.max(mine.seats - takenSeats(mine.passengers), 0), passengers: takenSeats(mine.passengers), departure: mine.departure, departureAt: mine.departureAt?.toISOString() ?? null };
   const aboard = rides.find(r => r.passengers.some(p => p.userId === userId));
-  if (aboard) return { role: 'passenger', driver: personName(aboard.driver), departure: aboard.departure, departureAt: aboard.departureAt?.toISOString() ?? null };
+  if (aboard) {
+    const seats = aboard.passengers.find(p => p.userId === userId)?.seats ?? 1;
+    return { role: 'passenger', driver: personName(aboard.driver), departure: aboard.departure, departureAt: aboard.departureAt?.toISOString() ?? null, seats };
+  }
   const request = requests.find(r => r.userId === userId);
-  if (request) return { role: 'searching', from: request.fromLocation };
+  if (request) return { role: 'searching', from: request.fromLocation, seats: request.seats ?? 1 };
   const offers = rideOffers(rides);
   return offers.length ? { role: 'none', offers } : null;
 }
 
 // Places libres proposées par les conducteurs (aussi dans le texte « Copier le résumé »)
-export function rideOffers(rides: { driver: Person; seats: number; passengers: unknown[] }[]) {
+export function rideOffers(rides: { driver: Person; seats: number; passengers: { seats?: number | null }[] }[]) {
   return rides
-    .map(r => ({ driver: personName(r.driver), seatsFree: r.seats - r.passengers.length }))
+    .map(r => ({ driver: personName(r.driver), seatsFree: r.seats - takenSeats(r.passengers) }))
     .filter(o => o.seatsFree > 0)
     .sort((a, b) => b.seatsFree - a.seatsFree);
 }

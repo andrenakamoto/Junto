@@ -384,6 +384,8 @@ export interface ExpensesData {
 
 export interface RidePassenger {
   userId: string;
+  /** Places prises, la personne comprise (1 par défaut ; covoiturage à plusieurs, 2026-12-01) */
+  seats?: number;
   user: { id: string; pseudo: string };
 }
 
@@ -400,6 +402,8 @@ export interface Ride {
 export interface RideRequest {
   id: string;
   fromLocation: string;
+  /** Places cherchées, la personne comprise */
+  seats?: number;
   user: { id: string; pseudo: string };
 }
 

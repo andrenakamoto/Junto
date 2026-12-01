@@ -263,7 +263,7 @@ const groups: Group[] = [
         id: 'trajets', emoji: '🚗', title: 'Passaggi (car pooling)', summary: 'Offrire, salire, cercare un posto',
         body: <P>Un conducente offre un passaggio di andata (partenza, ora, posti, nota per il ritorno). I passeggeri toccano{' '}
           <strong>«Salgo»</strong>; senza auto, <strong>«Cerco un posto»</strong>. Rispondere «Assente» ti toglie dal tuo
-          passaggio.</P>,
+          passaggio. <strong>In più persone</strong> (con bambini…): scegli il numero di posti con − / + prima di salire o nella tua richiesta; parte dal numero di persone indicato in Membri e si cambia anche a bordo.</P>,
       },
       {
         id: 'transports', emoji: '🚌', title: 'Con i mezzi pubblici', summary: 'Orari, viaggiare insieme, ultimo ritorno',

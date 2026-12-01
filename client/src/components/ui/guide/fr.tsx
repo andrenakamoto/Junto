@@ -262,7 +262,7 @@ const groups: Group[] = [
         id: 'trajets', emoji: '🚗', title: 'Trajets (covoiturage)', summary: 'Proposer, monter, chercher une place',
         body: <P>Un conducteur propose un trajet aller (départ, heure, places, note pour le retour). Les passagers touchent{' '}
           <strong>« Je monte »</strong> ; sans voiture, <strong>« Je cherche une place »</strong>. Passer « Absent(e) » te retire
-          de ton trajet.</P>,
+          de ton trajet. <strong>À plusieurs</strong> (avec des enfants…) : choisis le nombre de places avec − / + avant de monter ou dans ta demande ; il part du nombre de personnes indiqué dans Membres, et se change une fois à bord.</P>,
       },
       {
         id: 'transports', emoji: '🚌', title: 'En transports publics', summary: 'Horaires, voyager ensemble, dernier retour',

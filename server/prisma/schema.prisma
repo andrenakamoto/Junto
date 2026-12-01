@@ -654,6 +654,8 @@ model RidePassenger {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   planId    String
+  // Places prises : la personne comprise (famille, enfants…), 1 par défaut (2026-12-01)
+  seats     Int      @default(1)
   createdAt DateTime @default(now())
 
   @@id([rideId, userId])
@@ -664,6 +666,8 @@ model RidePassenger {
 model RideRequest {
   id           String   @id @default(cuid())
   fromLocation String
+  // Places cherchées, la personne comprise (1 par défaut, 2026-12-01)
+  seats        Int      @default(1)
   createdAt    DateTime @default(now())
 
   planId String

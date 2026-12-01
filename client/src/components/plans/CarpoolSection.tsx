@@ -10,12 +10,20 @@ import api from '../../services/api';
 import { DateTimeField } from '../ui/DateTimeField';
 import { intlLocale, t } from '../../i18n';
 import { Trans } from 'react-i18next';
+import { PartyStepper } from './PartyStepper';
 
 interface Props {
   planId: string;
   userId: string;
   isAbsent: boolean;
+  /** Personnes qui viennent avec ma réponse (rubrique Membres) : nombre de places proposé par défaut */
+  partySize?: number;
 }
+
+// Covoiturage à plusieurs (2026-12-01) : une famille prend ou cherche plusieurs places (serveur : lib/rideSeats.ts)
+const MAX_SEATS = 8;
+const seatsOf = (p: { seats?: number }) => Math.max(1, p.seats ?? 1);
+const takenSeats = (ride: Ride) => ride.passengers.reduce((n, p) => n + seatsOf(p), 0);
 
 function localToISO(str: string): string {
   const [datePart, timePart] = str.split('T');
@@ -39,7 +47,7 @@ function formatDeparture(iso: string) {
 type RideForm = { departure: string; departureAt: string; seats: string; note: string };
 const emptyForm: RideForm = { departure: '', departureAt: '', seats: '3', note: '' };
 
-export function CarpoolSection({ planId, userId, isAbsent }: Props) {
+export function CarpoolSection({ planId, userId, isAbsent, partySize = 1 }: Props) {
   const isNew = useIsNew(); // ce qui a changé depuis la dernière visite (lib/newSince.tsx)
   const { token } = useAuth();
   const [rides, setRides] = useState<Ride[]>([]);
@@ -50,6 +58,9 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
   const [rideForm, setRideForm] = useState<RideForm | null>(null);
   const [editingRideId, setEditingRideId] = useState<string | null>(null);
   const [requestFrom, setRequestFrom] = useState<string | null>(null);
+  const [requestSeats, setRequestSeats] = useState(1);
+  // Nombre de places choisi pour monter dans chaque voiture (sinon : ma demande, puis la rubrique Membres)
+  const [joinSeats, setJoinSeats] = useState<Record<string, number>>({});
 
   const load = useCallback(async () => {
     try {
@@ -96,6 +107,7 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
   const myRide = rides.find(r => r.driver.id === userId);
   const mySeatRideId = rides.find(r => r.passengers.some(p => p.userId === userId))?.id;
   const myRequest = requests.find(r => r.user.id === userId);
+  const mySeatsElsewhere = rides.flatMap(r => r.passengers).find(p => p.userId === userId);
 
   async function submitRide() {
     if (!rideForm) return;
@@ -113,7 +125,7 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
 
   async function submitRequest() {
     if (requestFrom === null) return;
-    const ok = await run(() => api.post(`/rides/plan/${planId}/request`, { fromLocation: requestFrom }));
+    const ok = await run(() => api.post(`/rides/plan/${planId}/request`, { fromLocation: requestFrom, seats: requestSeats }));
     if (ok) setRequestFrom(null);
   }
 
@@ -135,7 +147,11 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
           {rides.map(ride => {
             const isDriver = ride.driver.id === userId;
             const isPassenger = ride.passengers.some(p => p.userId === userId);
-            const full = ride.passengers.length >= ride.seats;
+            const taken = takenSeats(ride);
+            const free = Math.max(ride.seats - taken, 0);
+            const full = free === 0;
+            const mine = ride.passengers.find(p => p.userId === userId);
+            const wanted = Math.min(joinSeats[ride.id] ?? mySeatsElsewhere?.seats ?? myRequest?.seats ?? partySize, free);
             return (
               <div key={ride.id} className={`p-3 rounded-xl border shadow-sm ${isDriver || isPassenger ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'} ${isNew('trajets', (ride as any).createdAt, ride.driver.id) ? NEW_CLASS : ''}`}>
                 {isNew('trajets', (ride as any).createdAt, ride.driver.id) && <NewBadge className="mb-1.5" />}
@@ -157,14 +173,14 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {ride.passengers.map(p => (
                           <span key={p.userId} className="text-xs px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
-                            @{p.user.pseudo}
+                            @{p.user.pseudo}{seatsOf(p) > 1 && <span className="font-semibold text-indigo-600"> +{seatsOf(p) - 1}</span>}
                           </span>
                         ))}
                       </div>
                     )}
                   </div>
                   <span className={`text-xs font-semibold px-2 py-1 rounded-lg flex-shrink-0 ${full ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-700'}`}>
-                    {full ? t('common.full') : t('plan.rides.seats', { count: ride.seats - ride.passengers.length })}
+                    {full ? t('common.full') : t('plan.rides.seats', { count: free })}
                   </span>
                 </div>
 
@@ -191,6 +207,14 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
                         </button>
                       </>
                     ) : isPassenger ? (
+                      <>
+                      {(free > 0 || seatsOf(mine!) > 1) && (
+                        <span className="flex items-center gap-1.5 mr-auto text-xs text-slate-500">
+                          {t('plan.rides.ourSeats')}
+                          <PartyStepper compact value={seatsOf(mine!)} max={Math.min(seatsOf(mine!) + free, MAX_SEATS)} busy={busy}
+                            onChange={n => run(() => api.post(`/rides/${ride.id}/join`, { seats: n }))} />
+                        </span>
+                      )}
                       <button
                         onClick={() => run(() => api.delete(`/rides/${ride.id}/join`))}
                         disabled={busy}
@@ -198,14 +222,24 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
                       >
                         {t('plan.rides.getOff')}
                       </button>
+                      </>
                     ) : !myRide && !full ? (
+                      <>
+                      {free > 1 && (
+                        <span className="flex items-center gap-1.5 mr-auto text-xs text-slate-500">
+                          {t('plan.rides.weAre')}
+                          <PartyStepper compact value={wanted} max={free} busy={busy}
+                            onChange={n => setJoinSeats(prev => ({ ...prev, [ride.id]: n }))} />
+                        </span>
+                      )}
                       <button
-                        onClick={() => run(() => api.post(`/rides/${ride.id}/join`))}
+                        onClick={() => run(() => api.post(`/rides/${ride.id}/join`, { seats: wanted }))}
                         disabled={busy}
                         className="text-xs px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
                       >
-                        {mySeatRideId ? t('plan.rides.switch') : t('plan.rides.getOn')}
+                        {mySeatRideId ? t('plan.rides.switch') : wanted > 1 ? t('plan.rides.getOnMany', { count: wanted }) : t('plan.rides.getOn')}
                       </button>
+                      </>
                     ) : null}
                   </div>
                 )}
@@ -217,7 +251,7 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
             <div key={req.id} className="flex items-center gap-2.5 p-3 rounded-xl border border-dashed border-amber-300 bg-amber-50">
               <Hand size={15} className="text-amber-600 flex-shrink-0" />
               <p className="flex-1 text-sm text-slate-700">
-                <Trans i18nKey="plan.rides.looking" values={{ pseudo: req.user.pseudo, from: req.fromLocation }} components={{ b: <span className="font-semibold" />, m: <span className="font-medium" /> }} />
+                <Trans i18nKey={seatsOf(req) > 1 ? 'plan.rides.lookingMany' : 'plan.rides.looking'} values={{ pseudo: req.user.pseudo, from: req.fromLocation, count: seatsOf(req) }} components={{ b: <span className="font-semibold" />, m: <span className="font-medium" /> }} />
               </p>
               {req.user.id === userId && (
                 <button
@@ -293,6 +327,11 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
           )}
 
           {requestFrom !== null && (
+            <div className="space-y-2">
+            <span className="flex items-center gap-2 text-xs text-slate-500">
+              {t('plan.rides.weAre')}
+              <PartyStepper compact value={requestSeats} max={MAX_SEATS} busy={busy} onChange={setRequestSeats} />
+            </span>
             <div className="flex gap-2">
               <input
                 autoFocus
@@ -317,6 +356,7 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
                 {t('common.cancel')}
               </button>
             </div>
+            </div>
           )}
 
           {error && <p className="text-xs text-red-500">{error}</p>}
@@ -336,7 +376,7 @@ export function CarpoolSection({ planId, userId, isAbsent }: Props) {
               )}
               {!myRide && !mySeatRideId && (
                 <button
-                  onClick={() => { setRequestFrom(myRequest?.fromLocation ?? ''); setError(''); }}
+                  onClick={() => { setRequestFrom(myRequest?.fromLocation ?? ''); setRequestSeats(Math.min(myRequest ? seatsOf(myRequest) : partySize, MAX_SEATS)); setError(''); }}
                   className="flex items-center gap-1.5 text-sm text-amber-700 hover:text-amber-800 font-medium"
                 >
                   <Hand size={14} />
