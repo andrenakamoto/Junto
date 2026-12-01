@@ -1,9 +1,11 @@
 import type { Category, NormalizedEvent, Region } from './model';
 import { cleanText, cleanUrl, TITLE_MAX } from './model';
+import { FR_DEPARTMENTS } from './france';
 
 // Connecteur DATAtourisme (France, 2026-11-01) : plateforme nationale des données touristiques, Licence Ouverte 2.0 d'Etalab.
 // API https://api.datatourisme.fr/v1 (clé `DATATOURISME_API_KEY`, en-tête X-API-Key ; 1 000 requêtes / heure), « fêtes et
-// manifestations » des départements choisis (d'abord l'Ain et la Haute-Savoie, la France voisine de Genève). La licence demande
+// manifestations » des départements choisis (d'abord l'Ain et la Haute-Savoie, la France voisine de Genève ; toute la France
+// métropolitaine depuis le 2026-12-01, une source par région administrative). La licence demande
 // de citer l'auteur de chaque donnée (`hasBeenCreatedBy`, souvent l'office de tourisme) et la date de sa dernière mise à jour :
 // `credit` de chaque événement, affiché sur sa carte.
 
@@ -12,7 +14,7 @@ export interface DatatourismeConfig { departments: string[] }
 const API = 'https://api.datatourisme.fr/v1/entertainmentAndEvent';
 const FIELDS = 'uuid,label,type,takesPlaceAt,isLocatedAt,hasBeenCreatedBy,lastUpdate,hasContact';
 // Département → région d'EvLY (codes des sources, comme les cantons)
-export const DEPARTMENT_REGION: Record<string, Region> = { '01': 'f01', '74': 'f74' };
+export const DEPARTMENT_REGION: Record<string, Region> = Object.fromEntries(Object.keys(FR_DEPARTMENTS).map(c => [c, `f${c}` as Region]));
 
 // Types DATAtourisme → catégories d'EvLY (le premier type reconnu, dans cet ordre)
 const TYPE_CATEGORY: [string, Category][] = [
@@ -110,7 +112,8 @@ export async function fetchDatatourisme(cfg: DatatourismeConfig, from: Date, to:
   });
   const out: (NormalizedEvent & { region?: Region; credit: string })[] = [];
   let next: string | null = `${API}?${params}`;
-  for (let page = 0; next && page < 60; page++) {
+  // Une région comme l'Île-de-France : quelques milliers d'événements, soit quelques dizaines de pages (1 000 requêtes / heure en tout)
+  for (let page = 0; next && page < 250; page++) {
     const r = await fetch(next, { headers: { 'X-API-Key': key, Accept: 'application/json' } });
     if (!r.ok) throw new Error(`DATAtourisme : HTTP ${r.status}`);
     const body: any = await r.json();

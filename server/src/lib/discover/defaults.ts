@@ -1,7 +1,8 @@
 import prisma from '../prisma';
 import { GENEVA_TYPE_MAP } from './openagenda';
 import { fillMissingCoords } from './geo';
-import { CANTONS, REGIONS } from './model';
+import { CANTONS, OSM_FRENCH_REGIONS, SWISS_REGIONS } from './model';
+import { FR_REGIONS } from './france';
 
 // Sources créées au démarrage si elles n'existent pas (l'état choisi ensuite dans le panneau admin est gardé).
 const ODBL = { license: 'ODbL', licenseUrl: 'https://www.openstreetmap.org/copyright', attribution: '© les contributeurs d’OpenStreetMap' };
@@ -14,11 +15,16 @@ const DEFAULT_SOURCES = [
     license: 'Licence Ouverte 2.0', licenseUrl: 'https://www.data.gouv.fr/pages/legal/licences/etalab-2.0/', attribution: 'Ville de Genève',
   },
   // Idées de sorties : un canton par source, toute la Suisse depuis le 2026-10-25 (avant : Genève, Vaud autour de Lausanne, Valais)
-  ...REGIONS.map(r => ({ key: `osm-${r}`, name: `OpenStreetMap – ${CANTONS[r].name}`, type: 'osm', region: r, status: 'active', autoPublish: true, config: { area: CANTONS[r].iso }, ...ODBL })),
+  // France : seulement la France voisine pour l'instant (toute la France = étape suivante, chargée à la demande)
+  ...[...SWISS_REGIONS, ...OSM_FRENCH_REGIONS].map(r => ({ key: `osm-${r}`, name: `OpenStreetMap – ${CANTONS[r].name}`, type: 'osm', region: r, status: 'active', autoPublish: true, config: { area: CANTONS[r].iso }, ...ODBL })),
   // DATAtourisme (France voisine, 2026-11-01) : fêtes et manifestations de l'Ain et de la Haute-Savoie, Licence Ouverte ; l'auteur de
   // chaque donnée est cité sur sa carte (crédit exigé par la licence)
-  { key: 'datatourisme', name: 'DATAtourisme (Ain, Haute-Savoie)', type: 'datatourisme', region: 'f74', status: 'active', autoPublish: true, config: { departments: ['01', '74'] },
-    license: 'Licence Ouverte 2.0', licenseUrl: 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/', attribution: 'DATAtourisme' },
+  // Toute la France métropolitaine depuis le 2026-12-01 : une source par région administrative (« datatourisme » = Auvergne-Rhône-Alpes,
+  // l'ancienne source de l'Ain et de la Haute-Savoie, élargie au démarrage ci-dessous)
+  ...Object.entries(FR_REGIONS).map(([code, r]) => ({
+    key: code === '84' ? 'datatourisme' : `datatourisme-${code}`, name: `DATAtourisme – ${r.name}`, type: 'datatourisme', region: `f${r.departments[0]}`,
+    status: 'active', autoPublish: true, config: { departments: r.departments },
+    license: 'Licence Ouverte 2.0', licenseUrl: 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/', attribution: 'DATAtourisme' })),
   // Suisse Tourisme (2026-11-14) : attractions et itinéraires de toute la Suisse, licence CC BY-SA 4.0 (source citée, lien vers
   // la page MySwitzerland de chaque lieu), clé MYSWITZERLAND_API_KEY
   { key: 'myswitzerland', name: 'Suisse Tourisme (MySwitzerland.com)', type: 'myswitzerland', region: 'la', status: 'active', autoPublish: true, config: {},
@@ -50,6 +56,9 @@ export async function ensureDiscoverSources() {
   for (const s of DEFAULT_SOURCES) {
     await prisma.discoverSource.upsert({ where: { key: s.key }, create: { ...s, config: s.config as any }, update: {} });
   }
+  // DATAtourisme : l'ancienne source de l'Ain et de la Haute-Savoie couvre toute la région Auvergne-Rhône-Alpes (2026-12-01)
+  await prisma.discoverSource.updateMany({ where: { key: 'datatourisme', name: 'DATAtourisme (Ain, Haute-Savoie)' },
+    data: { name: 'DATAtourisme – Auvergne-Rhône-Alpes', config: { departments: FR_REGIONS['84'].departments }, lastSyncAt: null } });
   // OpenStreetMap Vaud : l'ancienne source limitée à Lausanne couvre désormais tout le canton (synchronisée au prochain passage)
   await prisma.discoverSource.updateMany({ where: { key: 'osm-la', name: 'OpenStreetMap – région de Lausanne' }, data: { name: 'OpenStreetMap – canton de Vaud', config: { area: 'CH-VD' }, lastSyncAt: null } });
   // GeNEVERsleep : l'ancienne fiche « partenaire en attente », puis la source « Genève » du 25 octobre, deviennent la source unique

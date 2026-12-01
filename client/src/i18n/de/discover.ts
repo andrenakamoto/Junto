@@ -47,10 +47,13 @@ const discover: Dict['discover'] = {
     recent: "Zuletzt",
     cities: "Städte",
     done: "Anzeigen",
-    credit: "Ortschaften: © swisstopo · Gemeinden in Frankreich: geo.api.gouv.fr (Licence Ouverte)",
+    credit: "Ortschaften: © swisstopo · Gemeinden in Frankreich: geo.api.gouv.fr (Licence Ouverte) · Karte von Frankreich: © IGN",
     cantonLabel: "{{name}} (Kanton)",
     cantons: "Kantone",
     wholeCanton: "Ganzer Kanton",
+    frRegionLabel: "{{name}} (Region)",
+    wholeRegion: "Ganze Region",
+    franceCities: "Grosse Städte in Frankreich",
     departmentLabel: "{{name}} (Departement)",
     wholeDepartment: "Ganzes Departement",
     franceTag: "{{code}} · Frankreich",
@@ -252,7 +255,7 @@ const discover: Dict['discover'] = {
   public: {
     login: "Anmelden",
     signup: "Konto erstellen",
-    intro: "Die Events der Woche in der ganzen Schweiz und im angrenzenden Frankreich, rund um den Ort deiner Wahl. Mit EvLY schlägst du sie deinen Freunden vor und ihr organisiert euch im Handumdrehen.",
+    intro: "Die Events der Woche in der ganzen Schweiz und in Frankreich, rund um den Ort deiner Wahl. Mit EvLY schlägst du sie deinen Freunden vor und ihr organisiert euch im Handumdrehen.",
   },
 };
 export default discover;

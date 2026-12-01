@@ -64,11 +64,11 @@ const landing: Dict['landing'] = {
     money: { title: 'I conti, fatti per voi', text: 'Ognuno annota le sue spese, EvLY dice chi deve quanto a chi.' },
     travel: { title: 'Andarci insieme', text: 'Car pooling e orari dei trasporti pubblici svizzeri, fino all’ultimo ritorno della notte.' },
     games: { title: 'Giochi di gruppo', text: 'Quiz dal vivo, Killer, parola trappola, ruota della decisione, Secret Santa.' },
-    discover: { title: 'Idee per uscire', text: 'Gli eventi e i luoghi di tutta la Svizzera, vicino a te.' },
+    discover: { title: 'Idee per uscire', text: 'Gli eventi di Svizzera e Francia e i luoghi di tutta la Svizzera, vicino a te.' },
   },
   discover: {
     title: 'Nessuna idea per il fine settimana?',
-    text: 'Concerti, mostre, ristoranti, passeggiate… Le uscite di tutta la Svizzera, vicino a te, da proporre ai tuoi amici con un tocco.',
+    text: 'Concerti, mostre, ristoranti, passeggiate… Le uscite di Svizzera e Francia, vicino a te, da proporre ai tuoi amici con un tocco.',
     button: 'Guarda tutte le uscite',
   },
   trust: {

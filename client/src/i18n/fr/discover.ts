@@ -46,10 +46,13 @@ const discover = {
     recent: "Récemment",
     cities: "Villes",
     done: "Afficher",
-    credit: "Localités : © swisstopo · Communes de France : geo.api.gouv.fr (Licence Ouverte)",
+    credit: "Localités : © swisstopo · Communes de France : geo.api.gouv.fr (Licence Ouverte) · Carte de France : © IGN",
     cantonLabel: "{{name}} (canton)",
     cantons: "Cantons",
     wholeCanton: "Tout le canton",
+    frRegionLabel: "{{name}} (région)",
+    wholeRegion: "Toute la région",
+    franceCities: "Grandes villes de France",
     departmentLabel: "{{name}} (département)",
     wholeDepartment: "Tout le département",
     franceTag: "{{code}} · France",
@@ -251,7 +254,7 @@ const discover = {
   public: {
     login: "Se connecter",
     signup: "Créer un compte",
-    intro: "Les sorties de la semaine partout en Suisse et en France voisine, autour du lieu de ton choix. Avec EvLY, propose-les à tes amis et organisez-vous en un geste.",
+    intro: "Les sorties de la semaine partout en Suisse et en France, autour du lieu de ton choix. Avec EvLY, propose-les à tes amis et organisez-vous en un geste.",
   },
 };
 export default discover;

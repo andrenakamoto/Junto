@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import type { Region } from './model';
 import { isFrenchRegion } from './model';
+import { FR_DEPARTMENTS, FR_REGIONS } from './france';
 
 // Découvrir par lieu et rayon (2026-10-25). Localités suisses : répertoire officiel des localités de swisstopo (données
 // ouvertes, « © swisstopo »), réduit à [nom, canton, latitude, longitude] dans assets/localities.json (une ligne par
@@ -39,22 +40,27 @@ export const REGION_CENTERS: Record<Region, { lat: number; lon: number; name: st
   gl: { lat: 47.0396, lon: 9.0443, name: 'Glarus' },
   gr: { lat: 46.8398, lon: 9.5540, name: 'Chur' },
   ti: { lat: 46.2023, lon: 9.0150, name: 'Bellinzona' },
-  f01: { lat: 46.2052, lon: 5.2255, name: 'Bourg-en-Bresse' },
-  f74: { lat: 45.8992, lon: 6.1294, name: 'Annecy' },
+  // Départements français : leur commune la plus peuplée (france.ts)
+  ...Object.fromEntries(Object.entries(FR_DEPARTMENTS).map(([code, d]) => [`f${code}`, d.center])),
 };
 // Localité française (département) ou suisse (canton) : un canton suisse s'écrit en lettres, un département en chiffres
 export const isFrenchCode = (code: string) => /^\d/.test(code);
 
 export const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 
-let cache: { list: Locality[]; byName: Map<string, Locality[]> } | null = null;
+// Toute la France métropolitaine depuis le 2026-12-01 (34 836 communes) : noms normalisés une fois pour toutes, et un index par
+// pays pour qu'une source suisse ne trouve jamais une commune française du même nom (et inversement)
+type Country = 'CH' | 'FR';
+// `big` : commune française de 20 000 habitants ou plus (5e valeur du fichier), proposée avant les petites communes françaises
+let cache: { list: (Locality & { n: string; tier: number })[]; byName: Record<Country, Map<string, Locality[]>> } | null = null;
 function data() {
   if (cache) return cache;
   const file = path.join(__dirname, '..', '..', '..', 'assets', 'localities.json');
-  const raw = JSON.parse(readFileSync(file, 'utf8')) as [string, string, number, number][];
-  const list = raw.map(([name, canton, lat, lon]) => ({ name, canton, lat, lon }));
-  const byName = new Map<string, Locality[]>();
-  for (const l of list) byName.set(norm(l.name), [...(byName.get(norm(l.name)) ?? []), l]);
+  const raw = JSON.parse(readFileSync(file, 'utf8')) as [string, string, number, number, number?][];
+  // Ordre de la recherche : localités suisses et grandes villes françaises d'abord (« Gen » → Genève avant Genas)
+  const list = raw.map(([name, canton, lat, lon, big]) => ({ name, canton, lat, lon, n: norm(name), tier: !isFrenchCode(canton) || big ? 0 : 1 }));
+  const byName: Record<Country, Map<string, Locality[]>> = { CH: new Map(), FR: new Map() };
+  for (const l of list) { const m = byName[isFrenchCode(l.canton) ? 'FR' : 'CH']; m.set(l.n, [...(m.get(l.n) ?? []), l]); }
   cache = { list, byName };
   return cache;
 }
@@ -68,10 +74,10 @@ export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lo
 
 // Coordonnées d'une ville d'après son nom ; plusieurs localités du même nom (Carouge GE / VD) : la plus proche du centre
 // de la région de la source
-export function locateCity(city: string | null | undefined, near?: { lat: number; lon: number }): { lat: number; lon: number } | null {
+export function locateCity(city: string | null | undefined, near?: { lat: number; lon: number }, country: Country = 'CH'): { lat: number; lon: number } | null {
   if (!city) return null;
-  const key = norm(city.replace(/\s*\((GE|VD|VS|FR|NE|JU|BE)\)\s*$/i, '').replace(/^\d{4}\s+/, ''));
-  const found = data().byName.get(key);
+  const key = norm(city.replace(/\s*\((GE|VD|VS|FR|NE|JU|BE)\)\s*$/i, '').replace(/^\d{4,5}\s+/, ''));
+  const found = data().byName[country].get(key);
   if (!found?.length) return null;
   const best = near ? [...found].sort((a, b) => distanceKm(a, near) - distanceKm(b, near))[0] : found[0];
   return { lat: best.lat, lon: best.lon };
@@ -82,14 +88,17 @@ export function searchLocalities(q: string, limit = 8): Locality[] {
   const n = norm(q);
   if (n.length < 2) return [];
   const { list } = data();
-  const starts = list.filter(l => norm(l.name).startsWith(n));
-  const contains = n.length >= 3 ? list.filter(l => !norm(l.name).startsWith(n) && norm(l.name).includes(n)) : [];
-  return [...starts.sort((a, b) => a.name.length - b.name.length), ...contains].slice(0, limit);
+  // Nom exact d'abord (« Paris », « Lyon »), puis début de nom, du plus court au plus long, puis contenu
+  const starts = list.filter(l => l.n.startsWith(n)).sort((a, b) => a.tier - b.tier || Number(b.n === n) - Number(a.n === n) || a.name.length - b.name.length);
+  const contains = n.length >= 3 && starts.length < limit ? list.filter(l => !l.n.startsWith(n) && l.n.includes(n)) : [];
+  return [...starts, ...contains].slice(0, limit).map(({ n: _n, tier: _t, ...l }) => l);
 }
 
 // Région la plus proche d'un point (éléments sans position, recherche autour d'un point)
-export function nearestRegion(p: { lat: number; lon: number }): Region {
-  return (Object.keys(REGION_CENTERS) as Region[]).sort((a, b) => distanceKm(p, REGION_CENTERS[a]) - distanceKm(p, REGION_CENTERS[b]))[0];
+// `country` : une source suisse range ses lieux dans un canton, jamais dans un département français (2026-12-01)
+export function nearestRegion(p: { lat: number; lon: number }, country?: Country): Region {
+  const keys = (Object.keys(REGION_CENTERS) as Region[]).filter(r => !country || isFrenchRegion(r) === (country === 'FR'));
+  return keys.sort((a, b) => distanceKm(p, REGION_CENTERS[a]) - distanceKm(p, REGION_CENTERS[b]))[0];
 }
 
 // Rectangle englobant un cercle (filtre rapide en base avant le calcul exact de la distance)
@@ -100,14 +109,14 @@ export function boundingBox(c: { lat: number; lon: number }, km: number) {
 
 // Coordonnées manquantes : d'après la ville (événements de GeNEVERsleep, saisie manuelle, lieux sans position)
 // Sans ville reconnue : un nom de localité cité dans le lieu ou l'adresse (« Salle communale, Nyon », « … 1260 Nyon »)
-export function locateInText(text: string | null | undefined, near?: { lat: number; lon: number }): { lat: number; lon: number } | null {
+export function locateInText(text: string | null | undefined, near?: { lat: number; lon: number }, country: Country = 'CH'): { lat: number; lon: number } | null {
   if (!text) return null;
   const words = ` ${norm(text)} `;
   let best: string | null = null;
-  for (const key of data().byName.keys()) {
+  for (const key of data().byName[country].keys()) {
     if (key.length >= 3 && (!best || key.length > best.length) && words.includes(` ${key} `)) best = key;
   }
-  return best ? locateCity(best, near) : null;
+  return best ? locateCity(best, near, country) : null;
 }
 
 // Position complétée, et canton déduit de la position (recherche par canton, 2026-10-26)
@@ -121,8 +130,8 @@ export function withCoords<T extends { city?: string | null; place?: string | nu
   }
   const near = REGION_CENTERS[region];
   // Un nom trouvé dans le texte n'est retenu que près de la région (« Bar du Port » ≠ une localité nommée Port à 150 km)
-  const inText = (s: string | null | undefined) => { const p = locateInText(s, near); return p && distanceKm(p, near) <= 80 ? p : null; };
-  const pos = locateCity(d.city, near) ?? inText(d.address) ?? inText(d.place);
+  const inText = (s: string | null | undefined) => { const p = locateInText(s, near, country); return p && distanceKm(p, near) <= 80 ? p : null; };
+  const pos = locateCity(d.city, near, country) ?? inText(d.address) ?? inText(d.place);
   return pos ? { ...d, latitude: pos.lat, longitude: pos.lon, canton: cantonAt(pos.lat, pos.lon, country) } : { ...d, canton: null };
 }
 
@@ -156,6 +165,12 @@ export function nearestLocality(lat: number, lon: number, country: 'CH' | 'FR' =
   return null;
 }
 
+// Noms des départements dans les autres langues, quand ils diffèrent
+const DEPARTMENT_NAMES_I18N: Record<string, string[]> = {
+  '74': ['Hochsavoyen', 'Alta Savoia'], '73': ['Savoyen', 'Savoia'], '67': ['Unterelsass'], '68': ['Oberelsass'], '2A': ['Corse-du-Sud', 'Südkorsika', 'Corsica del Sud'],
+  '2B': ['Oberkorsika', 'Alta Corsica'], '06': ['Seealpen', 'Alpi Marittime'], '04': ['Alpi dell’Alta Provenza'], '05': ['Hautes-Alpes', 'Alte Alpi'],
+  '25': ['Doubs'], '39': ['Giura'], '75': ['Parigi'], '13': ['Bocche del Rodano'],
+};
 // Cantons (codes ISO) et noms cherchés, dans les 4 langues
 export const CANTON_NAMES: Record<string, string[]> = {
   GE: ['Genève', 'Genf', 'Ginevra', 'Geneva'], VD: ['Vaud', 'Waadt'], VS: ['Valais', 'Wallis', 'Vallese'], FR: ['Fribourg', 'Freiburg', 'Friburgo'],
@@ -167,10 +182,20 @@ export const CANTON_NAMES: Record<string, string[]> = {
   AR: ['Appenzell Rhodes-Extérieures', 'Appenzell Ausserrhoden', 'Appenzello Esterno', 'Appenzell Outer Rhodes'],
   AI: ['Appenzell Rhodes-Intérieures', 'Appenzell Innerrhoden', 'Appenzello Interno', 'Appenzell Inner Rhodes'],
   GL: ['Glaris', 'Glarus', 'Glarona'], GR: ['Grisons', 'Graubünden', 'Grigioni'], TI: ['Tessin', 'Ticino'],
-  // Départements français (2026-11-01)
-  '01': ['Ain'], '74': ['Haute-Savoie', 'Hochsavoyen', 'Alta Savoia'],
+  // Départements français (France voisine le 2026-11-01, toute la France métropolitaine le 2026-12-01)
+  ...Object.fromEntries(Object.entries(FR_DEPARTMENTS).map(([code, d]) => [code, [d.name, ...(DEPARTMENT_NAMES_I18N[code] ?? [])]])),
 };
-export const isCantonCode = (v: unknown): v is string => typeof v === 'string' && v in CANTON_NAMES;
+// Régions administratives françaises (2026-12-01) : code « R » + code INSEE (« R53 » = Bretagne), recherche dans tous leurs départements
+export const FR_REGION_NAMES_I18N: Record<string, string[]> = {
+  '11': ['Île-de-France', 'Paris region'], '44': ['Grand Est', 'Alsace', 'Lorraine', 'Elsass'], '53': ['Bretagne', 'Bretagna', 'Brittany'],
+  '93': ['Provence', 'Côte d’Azur', 'PACA', 'Provenza', 'Costa Azzurra', 'French Riviera'], '94': ['Corse', 'Korsika', 'Corsica'],
+  '28': ['Normandie', 'Normandia', 'Normandy'], '76': ['Occitanie', 'Okzitanien', 'Occitania'], '75': ['Nouvelle-Aquitaine', 'Neu-Aquitanien', 'Nuova Aquitania'],
+  '32': ['Hauts-de-France'], '27': ['Bourgogne', 'Franche-Comté', 'Burgund', 'Borgogna', 'Burgundy'], '24': ['Centre-Val de Loire', 'Loire'],
+  '52': ['Pays de la Loire'], '84': ['Auvergne-Rhône-Alpes', 'Auvergne', 'Rhône-Alpes', 'Savoie', 'Alpes'],
+};
+export const isFrenchRegionCode = (v: string) => /^R\d{2}$/.test(v) && v.slice(1) in FR_REGIONS;
+export const regionDepartments = (v: string) => FR_REGIONS[v.slice(1)]?.departments ?? [];
+export const isCantonCode = (v: unknown): v is string => typeof v === 'string' && (v in CANTON_NAMES || isFrenchRegionCode(v));
 
 // Régions connues (sans limites officielles) : un centre et un rayon de recherche (10 ou 25 km, ceux de l'app)
 export const AREAS: { name: string; keys: string[]; lat: number; lon: number; radius: 10 | 25 }[] = [
@@ -214,10 +239,12 @@ export const AREAS: { name: string; keys: string[]; lat: number; lon: number; ra
 ];
 
 const FRANCE_AREAS_FROM = AREAS.findIndex(a => a.name === 'Pays de Gex');
-export type PlaceHit = { kind: 'canton'; code: string } | { kind: 'region'; name: string; lat: number; lon: number; radius: number };
+export type PlaceHit = { kind: 'canton'; code: string } | { kind: 'region'; name: string; lat: number; lon: number; radius: number }
+  | { kind: 'frregion'; code: string; name: string };
 // Recherche des cantons et régions (champ « Ville ou village » de Découvrir, apps à partir de la 1.0.37)
 // `withFrance` : départements français et régions de la France voisine (site et apps qui savent les afficher, `v=3`)
-export function searchAreas(q: string, withFrance = false): PlaceHit[] {
+// `withRegions` (`v=4`, 2026-12-01) : aussi les régions administratives françaises (Bretagne, Provence…)
+export function searchAreas(q: string, withFrance = false, withRegions = false): PlaceHit[] {
   const n = norm(q);
   if (n.length < 2) return [];
   const hit = (k: string) => k.startsWith(n) || (n.length >= 3 && k.split(' ').some(w => w.startsWith(n)));
@@ -225,7 +252,10 @@ export function searchAreas(q: string, withFrance = false): PlaceHit[] {
     .filter(([code, names]) => (withFrance || !isFrenchCode(code)) && (n === code.toLowerCase() || names.some(x => hit(norm(x)))))
     .map(([code]) => ({ kind: 'canton' as const, code }));
   const areas = AREAS.filter((a, i) => (withFrance || i < FRANCE_AREAS_FROM) && (hit(norm(a.name)) || a.keys.some(hit))).map(a => ({ kind: 'region' as const, name: a.name, lat: a.lat, lon: a.lon, radius: a.radius }));
-  return [...cantons.slice(0, 3), ...areas.slice(0, 3)];
+  const regions = withRegions ? Object.entries(FR_REGIONS)
+    .filter(([code, r]) => [r.name, ...(FR_REGION_NAMES_I18N[code] ?? [])].some(x => hit(norm(x))))
+    .map(([code, r]) => ({ kind: 'frregion' as const, code: `R${code}`, name: r.name })) : [];
+  return [...regions.slice(0, 2), ...cantons.slice(0, 3), ...areas.slice(0, 3)];
 }
 
 // Rattrapage des positions manquantes (au démarrage : lignes enregistrées avant le 2026-10-25, saisies, annonces), puis du canton
@@ -248,9 +278,9 @@ export async function fillMissingCoords(prisma: any) {
     if (l) await prisma.discoverPlace.update({ where: { id: p.id }, data: { city: l.name } });
   }
   for (const model of [prisma.discoverEvent, prisma.discoverPlace]) {
-    const rows = await model.findMany({ where: { canton: null, latitude: { not: null } }, select: { id: true, latitude: true, longitude: true } });
+    const rows = await model.findMany({ where: { canton: null, latitude: { not: null } }, select: { id: true, latitude: true, longitude: true, region: true } });
     const byCanton = new Map<string, string[]>();
-    for (const r of rows) { const c = cantonAt(r.latitude, r.longitude); if (c) byCanton.set(c, [...(byCanton.get(c) ?? []), r.id]); }
+    for (const r of rows) { const c = cantonAt(r.latitude, r.longitude, isFrenchRegion(r.region) ? 'FR' : 'CH'); if (c) byCanton.set(c, [...(byCanton.get(c) ?? []), r.id]); }
     for (const [canton, ids] of byCanton) for (let i = 0; i < ids.length; i += 1000) await model.updateMany({ where: { id: { in: ids.slice(i, i + 1000) } }, data: { canton } });
   }
 }

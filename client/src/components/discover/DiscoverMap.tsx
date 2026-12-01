@@ -11,11 +11,28 @@ import { t } from '../../i18n';
 // idée de sortie (emoji de son type) et par événement (corail), regroupées quand on dézoome. Toucher une épingle affiche sa
 // fiche en bas de la carte (rendue par DiscoverView). Chargée à la demande (Leaflet n'alourdit pas le reste de l'app).
 // Les images de la carte viennent de wmts.geo.admin.ch : le navigateur de la personne les demande à swisstopo.
+// France (2026-12-01) : hors de Suisse, carte de l'IGN (Plan IGN, Géoplateforme data.geopf.fr, gratuite, sans clé, « © IGN »),
+// choisie d'après le centre de la carte à chaque déplacement.
 
 export type MapItem = { type: 'event'; e: DiscoverEvent } | { type: 'place'; p: DiscoverPlace };
 
 const TILES = 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg';
-const SWISS = L.latLngBounds([45.6, 5.7], [47.9, 10.6]);
+const IGN_TILES = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+// Suisse et France métropolitaine (Corse comprise)
+const AREA = L.latLngBounds([41.2, -5.5], [51.3, 10.7]);
+// Contour approximatif de la Suisse (choix du fond de carte seulement)
+const CH_OUTLINE: [number, number][] = [[46.13, 5.96], [46.27, 5.98], [46.44, 6.09], [46.6, 6.13], [46.78, 6.43], [46.99, 6.69], [47.1, 6.93], [47.25, 6.95],
+  [47.44, 6.94], [47.5, 7.13], [47.49, 7.45], [47.6, 7.59], [47.59, 8.1], [47.69, 8.47], [47.8, 8.6], [47.66, 8.88], [47.55, 9.55], [47.27, 9.53],
+  [47.06, 9.48], [46.95, 9.87], [46.98, 10.45], [46.55, 10.47], [46.62, 10.12], [46.25, 10.1], [46.45, 9.4], [46.03, 9.02], [45.82, 9.03], [46.1, 8.7],
+  [46.25, 8.45], [45.93, 7.88], [45.99, 7.04], [46.12, 6.87], [46.39, 6.8], [46.45, 6.5], [46.3, 6.22], [46.18, 6.13]];
+function inSwitzerland(lat: number, lon: number) {
+  let inside = false;
+  for (let i = 0, j = CH_OUTLINE.length - 1; i < CH_OUTLINE.length; j = i++) {
+    const [ay, ax] = CH_OUTLINE[i], [by, bx] = CH_OUTLINE[j];
+    if ((ay > lat) !== (by > lat) && lon < ((bx - ax) * (lat - ay)) / (by - ay) + ax) inside = !inside;
+  }
+  return inside;
+}
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const placeIcon = (kind: string) => L.divIcon({
@@ -42,10 +59,20 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
   // Création de la carte (une fois)
   useEffect(() => {
     if (!box.current) return;
-    const m = L.map(box.current, { zoomControl: true, attributionControl: true, maxBounds: SWISS.pad(0.3), minZoom: 7, maxZoom: 19 });
-    L.tileLayer(TILES, {
+    const m = L.map(box.current, { zoomControl: true, attributionControl: true, maxBounds: AREA.pad(0.1), minZoom: 5, maxZoom: 19 });
+    const swiss = L.tileLayer(TILES, {
       maxZoom: 19, attribution: '© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener noreferrer">swisstopo</a>',
-    }).addTo(m);
+    });
+    const ign = L.tileLayer(IGN_TILES, {
+      maxZoom: 19, maxNativeZoom: 18, attribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener noreferrer">IGN</a>',
+    });
+    // Fond de carte selon le pays au centre de la carte
+    const pickBase = () => {
+      const c = m.getCenter();
+      const [on, off] = inSwitzerland(c.lat, c.lng) ? [swiss, ign] : [ign, swiss];
+      if (!m.hasLayer(on)) { on.addTo(m); m.removeLayer(off); }
+    };
+    m.on('moveend', pickBase);
     m.attributionControl.setPrefix(false);
     const pins = L.markerClusterGroup({
       chunkedLoading: true, showCoverageOnHover: false, maxClusterRadius: 50,
@@ -57,6 +84,7 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
     m.on('click', () => setSelected(null));
     map.current = m; layers.current = { pins, area, me };
     m.setView([46.8, 8.2], 8);
+    pickBase();
     // La colonne peut changer de taille après l'affichage (téléphone, grand écran)
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(box.current);

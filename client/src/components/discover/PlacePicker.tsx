@@ -3,12 +3,13 @@ import { LocateFixed, Map as MapIcon, MapPin, Mountain, Search } from 'lucide-re
 import { Modal } from '../ui/Modal';
 import api from '../../services/api';
 import { t } from '../../i18n';
-import { BIG_CITIES, FRANCE_CITIES, NEARBY_DEPARTMENTS, RADII, ROMANDIE_CANTONS, Radius, Spot, SpotChoice, cantonLabel, isDepartment, norm, recentSpots } from '../../lib/discover';
+import { BIG_CITIES, FRANCE_BIG_CITIES, FRANCE_CITIES, NEARBY_DEPARTMENTS, RADII, ROMANDIE_CANTONS, Radius, Spot, SpotChoice, cantonLabel, isDepartment, norm, recentSpots } from '../../lib/discover';
 
 // « Où chercher ? » de Découvrir : autour de moi, une ville ou un village (répertoire de swisstopo, GET
-// /api/discover/localities?v=3), un canton ou un département entier ou une région connue (Riviera, Gruyère…), le rayon, les lieux récents, les
+// /api/discover/localities?v=4), un canton, un département ou une région française entière (Bretagne… depuis le 2026-12-01) ou une région connue (Riviera, Gruyère…), le rayon, les lieux récents, les
 // cantons romands et les grandes villes.
 type Hit = { kind: 'canton'; code: string } | { kind: 'region'; name: string; lat: number; lon: number; radius: number }
+  | { kind: 'frregion'; code: string; name: string }
   | { kind?: 'locality'; name: string; canton: string; lat: number; lon: number };
 export function PlacePicker({ value, onChange, onClose, hereError }: {
   value: SpotChoice; onChange: (c: SpotChoice) => void; onClose: () => void; hereError?: boolean;
@@ -21,7 +22,7 @@ export function PlacePicker({ value, onChange, onClose, hereError }: {
   useEffect(() => {
     if (norm(q).trim().length < 2) { setFound(null); return; }
     const timer = setTimeout(() => {
-      api.get('/discover/localities', { params: { q, v: 3 } }).then(r => setFound(r.data)).catch(() => setFound([]));
+      api.get('/discover/localities', { params: { q, v: 4 } }).then(r => setFound(r.data)).catch(() => setFound([]));
     }, 200);
     return () => clearTimeout(timer);
   }, [q]);
@@ -51,7 +52,13 @@ export function PlacePicker({ value, onChange, onClose, hereError }: {
           {found && (found.length === 0
             ? <p className="text-xs text-slate-500 px-1">{t('discover.place.noResult')}</p>
             : <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-                {found.map(h => h.kind === 'canton' ? (
+                {found.map(h => h.kind === 'frregion' ? (
+                  <button key={`fr-${h.code}`} onClick={() => pickCanton(h.code)} className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50">
+                    <MapIcon size={14} className="text-indigo-500 flex-shrink-0" />
+                    <span className="flex-1 min-w-0 truncate font-medium text-slate-800">{cantonLabel(h.code)}</span>
+                    <span className="text-xs text-slate-400">{t('discover.place.wholeRegion')}</span>
+                  </button>
+                ) : h.kind === 'canton' ? (
                   <button key={`c-${h.code}`} onClick={() => pickCanton(h.code)} className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50">
                     <MapIcon size={14} className="text-indigo-500 flex-shrink-0" />
                     <span className="flex-1 min-w-0 truncate font-medium text-slate-800">{cantonLabel(h.code)}</span>
@@ -103,6 +110,11 @@ export function PlacePicker({ value, onChange, onClose, hereError }: {
             {NEARBY_DEPARTMENTS.map(c => <button key={c} onClick={() => pickCanton(c)} className={pill(isCanton(c))}>{cantonLabel(c).replace(/ \(.*\)$/, '')}</button>)}
             {FRANCE_CITIES.map(s => <button key={s.name} onClick={() => pick(s)} className={pill(isCurrent(s))}>{s.name}</button>)}
           </div>
+        </div>
+        {/* Toute la France métropolitaine (2026-12-01) ; les départements et régions se cherchent dans le champ ci-dessus */}
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{t('discover.place.franceCities')}</p>
+          <div className="flex flex-wrap gap-1.5">{FRANCE_BIG_CITIES.map(s => <button key={s.name} onClick={() => pick(s)} className={pill(isCurrent(s))}>{s.name}</button>)}</div>
         </div>
 
         <button onClick={onClose} className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">{t('discover.place.done')}</button>

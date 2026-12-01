@@ -4,7 +4,7 @@ import prisma from '../lib/prisma';
 import { verifySessionToken } from '../middleware/auth';
 import { isRegion, parseProInterest, cleanText, isSessionSeries } from '../lib/discover/model';
 import { discoverCache } from '../lib/discover/sync';
-import { boundingBox, distanceKm, isCantonCode, isFrenchCode, nearestRegion, searchAreas, searchLocalities } from '../lib/discover/geo';
+import { boundingBox, distanceKm, isCantonCode, isFrenchCode, isFrenchRegionCode, nearestRegion, regionDepartments, searchAreas, searchLocalities } from '../lib/discover/geo';
 import { CANTONS, REGIONS, PLACE_KINDS_V3, PLACE_KINDS_V4 } from '../lib/discover/model';
 import { imageFile, isImageKey, largeImage } from '../lib/discover/images';
 import { dedupeEvents, dedupePlaces } from '../lib/discover/dedupe';
@@ -54,8 +54,8 @@ const RADII = [10, 25, 50];
 // Position arrondie au centième (~1 km) : rien de plus précis n'est utile, et le cache reste partagé
 function parsePoint(q: any): { lat: number; lon: number; radius: number } | null {
   const lat = Number(q.lat), lon = Number(q.lon);
-  // Suisse et France voisine (Ain, Haute-Savoie depuis le 2026-11-01)
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 45.4 || lat > 48 || lon < 4.6 || lon > 10.6) return null;
+  // Suisse et France métropolitaine (France voisine le 2026-11-01, toute la métropole le 2026-12-01, Corse comprise)
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 41.3 || lat > 51.2 || lon < -5.3 || lon > 10.6) return null;
   const r = Number(q.radius);
   return { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, radius: RADII.includes(r) ? r : 25 };
 }
@@ -89,9 +89,12 @@ router.get('/localities', (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400');
   const localities = searchLocalities(q).map(l => ({ name: l.name, canton: l.canton, lat: l.lat, lon: l.lon }));
   // v=2 (site et apps à partir de la 1.0.37) : cantons et régions en tête ; les anciennes apps ne reçoivent que des localités
-  // v=3 (2026-11-01) : aussi les départements et régions de la France voisine
+  // v=3 (2026-11-01) : aussi les départements et régions de la France voisine (Ain, Haute-Savoie : les apps ≤ 1.0.64 n'ont les noms
+  // que de ces deux départements) ; v=4 (2026-12-01) : tous les départements et les régions administratives françaises
   const v = req.query.v;
-  res.json(v === '2' || v === '3' ? [...searchAreas(q, v === '3'), ...localities.map(l => ({ kind: 'locality', ...l }))].slice(0, 10) : localities);
+  const areas = v === '4' ? searchAreas(q, true, true)
+    : searchAreas(q, v === '3').filter(h => h.kind !== 'canton' || !isFrenchCode(h.code) || h.code === '01' || h.code === '74');
+  res.json(v === '2' || v === '3' || v === '4' ? [...areas, ...localities.map(l => ({ kind: 'locality', ...l }))].slice(0, 10) : localities);
 });
 
 // GET /api/discover?lat=46.38&lon=6.24&radius=25&days=14 — événements à venir, idées de sorties et sources (licences à
@@ -101,7 +104,9 @@ router.get('/', async (req, res) => {
   // ?canton=VD : tout le canton (sans rayon ni distance)
   const canton = typeof req.query.canton === 'string' && isCantonCode(req.query.canton.toUpperCase()) ? req.query.canton.toUpperCase() : null;
   const point = canton ? null : parsePoint(req.query);
-  const cantonRegion = canton ? REGIONS.find(r => CANTONS[r].iso === (isFrenchCode(canton) ? `FR-${canton}` : `CH-${canton}`)) : undefined;
+  // Région française (« R53 ») : tous ses départements (2026-12-01)
+  const cantons = canton && isFrenchRegionCode(canton) ? regionDepartments(canton) : canton ? [canton] : [];
+  const cantonRegion = cantons.length ? REGIONS.find(r => CANTONS[r].iso === (isFrenchCode(cantons[0]) ? `FR-${cantons[0]}` : `CH-${cantons[0]}`)) : undefined;
   const region = cantonRegion ?? (point ? nearestRegion(point) : isRegion(req.query.region) ? req.query.region : 'ge');
   const days = Math.min(31, Math.max(1, Number(req.query.days) || 7));
   const key = canton ? `canton:${canton}|${days}` : point ? `${point.lat},${point.lon},${point.radius}|${days}` : `${region}|${days}`;
@@ -114,7 +119,7 @@ router.get('/', async (req, res) => {
   const until = new Date(now.getTime() + days * 24 * 3600e3);
   // Autour d'un point : tout ce qui est dans le rayon, plus les éléments sans position de la région la plus proche
   const box = point && boundingBox(point, point.radius);
-  const near = canton ? { canton } : box
+  const near = canton ? { canton: { in: cantons } } : box
     ? { OR: [{ latitude: { gte: box.minLat, lte: box.maxLat }, longitude: { gte: box.minLon, lte: box.maxLon } }, { latitude: null, region }] }
     : { region };
   const [allEvents, allPlaces, sources] = await Promise.all([

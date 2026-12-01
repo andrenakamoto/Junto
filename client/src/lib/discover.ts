@@ -1,11 +1,14 @@
 import { t, intlLocale } from '../i18n';
+import { FR_DEPARTMENT_NAMES, FR_REGION_NAMES } from './france';
 
 // « Découvrir » : événements publics et idées de sorties (serveur : lib/discover/, GET /api/discover)
 // Régions = cantons des sources (publication d'un Plan, panneau admin ; `la` = Vaud) ; la page Découvrir cherche par lieu et
-// rayon, dans toute la Suisse et, depuis le 2026-11-01, en France voisine (Ain `f01`, Haute-Savoie `f74`, codes « 01 », « 74 »)
-export const REGIONS = ['ge', 'la', 'vs', 'fr', 'ne', 'ju', 'be', 'so', 'bs', 'bl', 'ag', 'lu', 'zg', 'sz', 'ur', 'ow', 'nw', 'zh', 'sh',
-  'tg', 'sg', 'ar', 'ai', 'gl', 'gr', 'ti', 'f01', 'f74'] as const;
-export type DiscoverRegion = typeof REGIONS[number];
+// rayon, dans toute la Suisse et en France : France voisine (Ain `f01`, Haute-Savoie `f74`) depuis le 2026-11-01, toute la France
+// métropolitaine depuis le 2026-12-01 (départements `f` + numéro, codes « 75 », « 2A » ; régions administratives « R53 »)
+const SWISS_REGIONS = ['ge', 'la', 'vs', 'fr', 'ne', 'ju', 'be', 'so', 'bs', 'bl', 'ag', 'lu', 'zg', 'sz', 'ur', 'ow', 'nw', 'zh', 'sh',
+  'tg', 'sg', 'ar', 'ai', 'gl', 'gr', 'ti'] as const;
+export type DiscoverRegion = typeof SWISS_REGIONS[number] | `f${string}`;
+export const REGIONS: readonly DiscoverRegion[] = [...SWISS_REGIONS, ...Object.keys(FR_DEPARTMENT_NAMES).map(c => `f${c}` as DiscoverRegion)];
 
 export interface DiscoverEvent {
   id: string; title: string; place: string | null; city: string | null; category: string; family: boolean;
@@ -96,7 +99,12 @@ export const cuisineLabel = (c: string) => t(`discover.cuisines.${c}` as any);
 
 export const catLabel = (c: string) => t(`discover.cats.${c}` as any);
 export const kindLabel = (k: string) => t(`discover.kinds.${k}` as any);
-export const regionLabel = (r: string) => t(`discover.regions.${r}` as any);
+// Département français sans traduction propre : son nom officiel (les noms traduits de l'Ain et de la Haute-Savoie restent)
+export const regionLabel = (r: string) => {
+  const dept = /^f(\w+)$/.exec(r)?.[1];
+  if (dept && r !== 'f01' && r !== 'f74' && FR_DEPARTMENT_NAMES[dept]) return FR_DEPARTMENT_NAMES[dept];
+  return t(`discover.regions.${r}` as any);
+};
 
 // Recherche sans accents ni majuscules
 export const norm = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -141,7 +149,11 @@ export interface Spot { name: string; lat: number; lon: number; canton?: string 
 // Départements français : code en chiffres (« 74 »), région `f74`
 export const isDepartment = (code: string) => /^\d/.test(code);
 export const cantonRegion = (code: string) => (code === 'VD' ? 'la' : isDepartment(code) ? `f${code}` : code.toLowerCase());
-export const cantonLabel = (code: string) => t(isDepartment(code) ? 'discover.place.departmentLabel' : 'discover.place.cantonLabel', { name: regionLabel(cantonRegion(code)) });
+// Région administrative française (« R53 » = Bretagne)
+export const isFrRegion = (code: string) => /^R\d{2}$/.test(code);
+export const cantonLabel = (code: string) => isFrRegion(code)
+  ? t('discover.place.frRegionLabel', { name: FR_REGION_NAMES[code] ?? code })
+  : t(isDepartment(code) ? 'discover.place.departmentLabel' : 'discover.place.cantonLabel', { name: regionLabel(cantonRegion(code)) });
 export const ROMANDIE_CANTONS = ['GE', 'VD', 'VS', 'FR', 'NE', 'JU'];
 // France voisine : départements et villes proches de Genève (communes de geo.api.gouv.fr)
 export const NEARBY_DEPARTMENTS = ['01', '74'];
@@ -149,6 +161,14 @@ export const FRANCE_CITIES: Spot[] = [
   { name: 'Annemasse', lat: 46.1934, lon: 6.2342 }, { name: 'Saint-Julien-en-Genevois', lat: 46.1442, lon: 6.0819 },
   { name: 'Gex', lat: 46.3333, lon: 6.0578 }, { name: 'Thonon-les-Bains', lat: 46.3705, lon: 6.4797 },
   { name: 'Annecy', lat: 45.8992, lon: 6.1294 }, { name: 'Chamonix-Mont-Blanc', lat: 45.9237, lon: 6.8694 },
+];
+// Grandes villes de France (toute la France métropolitaine, 2026-12-01)
+export const FRANCE_BIG_CITIES: Spot[] = [
+  { name: 'Paris', lat: 48.8589, lon: 2.347 }, { name: 'Lyon', lat: 45.758, lon: 4.8351 }, { name: 'Marseille', lat: 43.2803, lon: 5.3806 },
+  { name: 'Toulouse', lat: 43.6007, lon: 1.4328 }, { name: 'Nice', lat: 43.7032, lon: 7.2528 }, { name: 'Nantes', lat: 47.2382, lon: -1.5603 },
+  { name: 'Strasbourg', lat: 48.5691, lon: 7.7621 }, { name: 'Montpellier', lat: 43.61, lon: 3.8742 }, { name: 'Bordeaux', lat: 44.8624, lon: -0.5848 },
+  { name: 'Lille', lat: 50.6311, lon: 3.0468 }, { name: 'Rennes', lat: 48.1159, lon: -1.6884 }, { name: 'Grenoble', lat: 45.1842, lon: 5.7155 },
+  { name: 'Dijon', lat: 47.3319, lon: 5.0322 }, { name: 'Besançon', lat: 47.2602, lon: 6.0123 }, { name: 'Mulhouse', lat: 47.7526, lon: 7.3255 },
 ];
 export interface SpotChoice { spot: Spot | null; here: boolean; radius: Radius }
 // Raccourcis : grandes villes de toute la Suisse (noms et coordonnées du répertoire de swisstopo)

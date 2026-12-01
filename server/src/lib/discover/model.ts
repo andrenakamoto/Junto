@@ -1,13 +1,20 @@
+import { FR_DEPARTMENTS } from './france';
 // « Découvrir » : événements publics et idées de sorties de Suisse romande (2026-10-23). Les données viennent de
 // sources (DiscoverSource) : agendas ouverts (OpenAgenda), OpenStreetMap, flux iCal autorisés, saisie manuelle dans
 // le panneau admin. Les sources « pending » (partenaires en attente d'accord) ne sont jamais synchronisées.
 
 // Régions des sources = cantons (synchronisation, anciennes apps ; `la` = Vaud, nom historique) ; Découvrir cherche par lieu et
 // rayon depuis le 2026-10-25, dans toute la Suisse
-// France voisine depuis le 2026-11-01 : départements, codes `f` + numéro (`f74` = Haute-Savoie), code « canton » = le numéro (« 74 »)
-export const REGIONS = ['ge', 'la', 'vs', 'fr', 'ne', 'ju', 'be', 'so', 'bs', 'bl', 'ag', 'lu', 'zg', 'sz', 'ur', 'ow', 'nw', 'zh', 'sh',
-  'tg', 'sg', 'ar', 'ai', 'gl', 'gr', 'ti', 'f01', 'f74'] as const;
-// Nom français et code ISO de chaque canton (sources OpenStreetMap)
+// France : départements, codes `f` + numéro (`f74` = Haute-Savoie), code « canton » = le numéro (« 74 ») ; France voisine (Ain,
+// Haute-Savoie) depuis le 2026-11-01, toute la France métropolitaine depuis le 2026-12-01 (france.ts, généré)
+export const SWISS_REGIONS = ['ge', 'la', 'vs', 'fr', 'ne', 'ju', 'be', 'so', 'bs', 'bl', 'ag', 'lu', 'zg', 'sz', 'ur', 'ow', 'nw', 'zh', 'sh',
+  'tg', 'sg', 'ar', 'ai', 'gl', 'gr', 'ti'] as const;
+export type Region = typeof SWISS_REGIONS[number] | `f${string}`;
+export const FRENCH_REGIONS: Region[] = Object.keys(FR_DEPARTMENTS).map(c => `f${c}` as Region);
+export const REGIONS: readonly Region[] = [...SWISS_REGIONS, ...FRENCH_REGIONS];
+// Départements avec une source OpenStreetMap (idées de sorties) : seulement la France voisine pour l'instant
+export const OSM_FRENCH_REGIONS: Region[] = ['f01', 'f74'];
+// Nom français et code ISO de chaque canton / département (sources OpenStreetMap)
 export const CANTONS: Record<Region, { name: string; iso: string }> = {
   ge: { name: 'canton de Genève', iso: 'CH-GE' }, la: { name: 'canton de Vaud', iso: 'CH-VD' }, vs: { name: 'Valais', iso: 'CH-VS' },
   fr: { name: 'canton de Fribourg', iso: 'CH-FR' }, ne: { name: 'canton de Neuchâtel', iso: 'CH-NE' }, ju: { name: 'canton du Jura', iso: 'CH-JU' },
@@ -18,11 +25,10 @@ export const CANTONS: Record<Region, { name: string; iso: string }> = {
   sh: { name: 'canton de Schaffhouse', iso: 'CH-SH' }, tg: { name: 'Thurgovie', iso: 'CH-TG' }, sg: { name: 'canton de Saint-Gall', iso: 'CH-SG' },
   ar: { name: 'Appenzell Rhodes-Extérieures', iso: 'CH-AR' }, ai: { name: 'Appenzell Rhodes-Intérieures', iso: 'CH-AI' },
   gl: { name: 'canton de Glaris', iso: 'CH-GL' }, gr: { name: 'Grisons', iso: 'CH-GR' }, ti: { name: 'Tessin', iso: 'CH-TI' },
-  f01: { name: 'Ain (France)', iso: 'FR-01' }, f74: { name: 'Haute-Savoie (France)', iso: 'FR-74' },
+  ...Object.fromEntries(Object.entries(FR_DEPARTMENTS).map(([code, d]) => [`f${code}`, { name: `${d.name} (France)`, iso: `FR-${code}` }])),
 };
 // Région française (département) : position cherchée parmi les communes françaises, pas les localités suisses
 export const isFrenchRegion = (r: string | null | undefined) => !!r && /^f\d/.test(r);
-export type Region = typeof REGIONS[number];
 export const isRegion = (v: unknown): v is Region => typeof v === 'string' && (REGIONS as readonly string[]).includes(v);
 
 // Catégories d'événements (libellés côté client, dans les 4 langues)

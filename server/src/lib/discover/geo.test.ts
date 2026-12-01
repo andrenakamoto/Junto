@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { distanceKm, locateCity, locateInText, searchLocalities, withCoords, nearestRegion, boundingBox } from './geo';
+import { distanceKm, locateCity, locateInText, searchLocalities, withCoords, nearestRegion, boundingBox, isCantonCode, regionDepartments } from './geo';
 
 describe('geo (Découvrir par lieu et rayon)', () => {
   it('distance Genève – Lausanne ≈ 51 km', () => {
@@ -53,5 +53,27 @@ describe('cantons et régions', () => {
     expect(searchAreas('riviera').map(h => h.kind === 'region' && h.name)).toContain('Riviera');
     expect(searchAreas('oberwallis').some(h => h.kind === 'region')).toBe(true);
     expect(searchAreas('x')).toEqual([]);
+  });
+});
+
+describe('toute la France (2026-12-01)', () => {
+  it('trouve une commune française loin de la frontière', () => {
+    expect(searchLocalities('Paris')[0]).toMatchObject({ name: 'Paris', canton: '75' });
+    expect(searchLocalities('Quimper')[0]).toMatchObject({ canton: '29' });
+  });
+  it('une source suisse ne prend jamais une commune française du même nom', () => {
+    expect(locateCity('Paris')).toBeNull();
+    expect(locateCity('Paris', undefined, 'FR')).not.toBeNull();
+  });
+  it('range un lieu suisse dans un canton, même près de la France', () => {
+    expect(nearestRegion({ lat: 47.42, lon: 7.07 }, 'CH')).toBe('ju');
+    expect(nearestRegion({ lat: 48.11, lon: -1.68 })).toBe('f35');
+  });
+  it('cherche les régions administratives et leurs départements', () => {
+    expect(searchAreas('Bretagne', true, true)[0]).toEqual({ kind: 'frregion', code: 'R53', name: 'Bretagne' });
+    expect(searchAreas('Bretagne', true, false).some(h => h.kind === 'frregion')).toBe(false);
+    expect(isCantonCode('R53')).toBe(true);
+    expect(regionDepartments('R53')).toEqual(['22', '29', '35', '56']);
+    expect(searchAreas('Finistère', true)[0]).toEqual({ kind: 'canton', code: '29' });
   });
 });

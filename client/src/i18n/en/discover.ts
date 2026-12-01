@@ -47,10 +47,13 @@ const discover: Dict['discover'] = {
     recent: "Recent",
     cities: "Towns",
     done: "Show",
-    credit: "Localities: © swisstopo · French communes: geo.api.gouv.fr (Licence Ouverte)",
+    credit: "Localities: © swisstopo · French communes: geo.api.gouv.fr (Licence Ouverte) · Map of France: © IGN",
     cantonLabel: "{{name}} (canton)",
     cantons: "Cantons",
     wholeCanton: "Whole canton",
+    frRegionLabel: "{{name}} (region)",
+    wholeRegion: "Whole region",
+    franceCities: "Big cities in France",
     departmentLabel: "{{name}} (department)",
     wholeDepartment: "Whole department",
     franceTag: "{{code}} · France",
@@ -252,7 +255,7 @@ const discover: Dict['discover'] = {
   public: {
     login: "Log in",
     signup: "Create an account",
-    intro: "This week’s outings all over Switzerland and nearby France, around the place of your choice. With EvLY, suggest them to your friends and get organised in a tap.",
+    intro: "This week’s outings all over Switzerland and France, around the place of your choice. With EvLY, suggest them to your friends and get organised in a tap.",
   },
 };
 export default discover;

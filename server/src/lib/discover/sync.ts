@@ -29,7 +29,8 @@ async function saveEvents(source: DiscoverSource, region: Region, events: Normal
   const keep = new Set(located.map(e => e.externalId));
   for (const e of located) {
     const { externalId, region: own, ...data } = e;
-    const r = own ?? (regionFromPlace && data.latitude != null && data.longitude != null ? nearestRegion({ lat: data.latitude, lon: data.longitude }) : region);
+    // Sources suisses (GeNEVERsleep, Eventfrog) : toujours un canton, jamais un département français (2026-12-01)
+    const r = own ?? (regionFromPlace && data.latitude != null && data.longitude != null ? nearestRegion({ lat: data.latitude, lon: data.longitude }, 'CH') : region);
     await prisma.discoverEvent.upsert({
       where: { sourceId_externalId: { sourceId: source.id, externalId } },
       create: { ...data, externalId, sourceId: source.id, region: r, state: source.autoPublish ? 'published' : 'pending' },
@@ -52,7 +53,7 @@ async function savePlaces(source: DiscoverSource, region: Region, places: Normal
   const keep = new Set(places.map(p => p.externalId));
   for (const p of places) {
     const { externalId, ...data } = withCoords(p, region);
-    const r = regionFromPlace && data.latitude != null && data.longitude != null ? nearestRegion({ lat: data.latitude, lon: data.longitude }) : region;
+    const r = regionFromPlace && data.latitude != null && data.longitude != null ? nearestRegion({ lat: data.latitude, lon: data.longitude }, 'CH') : region;
     await prisma.discoverPlace.upsert({
       where: { sourceId_externalId: { sourceId: source.id, externalId } },
       create: { ...data, externalId, sourceId: source.id, region: r, state: 'published' },
