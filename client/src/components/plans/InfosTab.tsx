@@ -9,7 +9,9 @@ import { mediaUrl } from '../../lib/media';
 import { isEnabled } from '../../lib/settings';
 import { ImportantInfoCard } from './ImportantInfoCard';
 import { AlbumCard } from './AlbumCard';
-import { downloadPlanPhotos } from '../../lib/planPhotos';
+import { downloadPlanPhotos, planPhotoSources } from '../../lib/planPhotos';
+import { savePhotosMode } from '../../lib/savePhotos';
+import { SavePhotosModal } from '../ui/SavePhotosModal';
 import { isVoiceNote } from '../../lib/media';
 import { intlLocale, t } from '../../i18n';
 import { RichText } from '../../lib/richText';
@@ -41,7 +43,11 @@ export function InfosTab({ plan, onPlanUpdated, pseudo, userId }: Props) {
   const [zipError, setZipError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Téléphone et apps : directement dans les photos (SavePhotosModal) ; ordinateur : ZIP (2026-12-01)
+  const saveMode = savePhotosMode();
+  const [saving, setSaving] = useState(false);
   async function handleDownloadAllPhotos() {
+    if (saveMode !== 'zip') { setSaving(true); return; }
     setZipping(true);
     setZipError('');
     try {
@@ -175,12 +181,15 @@ export function InfosTab({ plan, onPlanUpdated, pseudo, userId }: Props) {
               {zipping ? <Loader2 size={16} className="animate-spin" /> : <Images size={16} />}
               {zipping
                 ? t('plan.infos.preparing')
-                : t('plan.infos.downloadAll', { count: imageAttachments.length })}
+                : saveMode === 'zip' ? t('plan.infos.downloadAll', { count: imageAttachments.length }) : t('photos.save.saveAll', { count: imageAttachments.length })}
             </button>
             <p className="text-xs text-indigo-700/80 text-center mt-2">
               {t('plan.infos.deletedOn', { date: new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'long' }).format(new Date(plan.endDate)) })}
             </p>
             {zipError && <p className="text-xs text-red-500 text-center mt-1">{zipError}</p>}
+            {saving && saveMode !== 'zip' && (
+              <SavePhotosModal mode={saveMode} title={plan.title} load={() => planPhotoSources(plan)} zip={() => downloadPlanPhotos(plan)} onClose={() => setSaving(false)} />
+            )}
           </div>
           <div className="grid grid-cols-3 gap-2">
             {imageAttachments.map(att => (

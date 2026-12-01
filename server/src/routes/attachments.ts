@@ -220,6 +220,20 @@ function uniqueZipEntryName(name: string, used: Set<string>): string {
   return candidate;
 }
 
+// GET /api/attachments/plans/:planId/photos/list — les mêmes photos que le ZIP, une par une (2026-12-01, demande de l'utilisateur :
+// sur téléphone, les photos vont directement dans la galerie ou le menu de partage au lieu d'un ZIP). Le client les lit ensuite par
+// /:id/view avec le jeton photo du Plan.
+router.get('/plans/:planId/photos/list', async (req: AuthRequest, res) => {
+  if (!req.userId) { res.status(401).json({ error: 'Non authentifié' }); return; }
+  const access = await getPlanAccess(req.userId, req.params.planId);
+  if (!access?.canView) { res.status(403).json({ error: 'Accès refusé' }); return; }
+  const photos = await prisma.attachment.findMany({
+    where: { planId: req.params.planId, mimeType: { startsWith: 'image/' }, matchOption: null, section: null, NOT: [{ name: { startsWith: 'match-' } }, { name: { startsWith: 'quiz-' } }] },
+    orderBy: { createdAt: 'asc' }, select: { id: true, name: true },
+  });
+  res.json({ photos });
+});
+
 // GET /api/attachments/plans/:planId/photos/download — ZIP de toutes les photos du Plan
 // Accepte Bearer header (web) ou ?token= query param (mobile), comme /:id/download
 router.get('/plans/:planId/photos/download', async (req: AuthRequest, res) => {

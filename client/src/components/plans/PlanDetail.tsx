@@ -48,7 +48,9 @@ import { AssemblyTab } from './AssemblyTab';
 import { ExpiryChip } from './ExpiryChip';
 import { GoWithCircleModal } from './GoWithCircleModal';
 import { SourceEventCard } from './SourceEventCard';
-import { downloadPlanPhotos, planImageCount } from '../../lib/planPhotos';
+import { downloadPlanPhotos, planImageCount, planPhotoSources } from '../../lib/planPhotos';
+import { savePhotosMode } from '../../lib/savePhotos';
+import { SavePhotosModal } from '../ui/SavePhotosModal';
 import { downloadPlanRecap } from '../../lib/planRecap';
 import { EditPlanModal } from './EditPlanModal';
 import { getSocket } from '../../lib/socket';
@@ -703,7 +705,9 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
     catch { alert(t('plan.detail.recapError')); }
     finally { setRecapBusy(false); }
   }
+  const [savingPhotos, setSavingPhotos] = useState(false);
   async function downloadPhotos() {
+    if (savePhotosMode() !== 'zip') { setSavingPhotos(true); return; }
     setZipping(true);
     try { await downloadPlanPhotos(plan); }
     catch { alert(t('plan.detail.zipError')); }
@@ -1182,6 +1186,9 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
         </>
       )}
 
+      {savingPhotos && savePhotosMode() !== 'zip' && (
+        <SavePhotosModal mode={savePhotosMode() as 'native' | 'share'} title={plan.title} load={() => planPhotoSources(plan)} zip={() => downloadPlanPhotos(plan)} onClose={() => setSavingPhotos(false)} />
+      )}
       {showInvite && (
         <InviteModal
           circleName={circleName}

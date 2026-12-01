@@ -1,3 +1,5 @@
+import { savePhotosMode } from '../lib/savePhotos';
+import { SavePhotosModal } from '../components/ui/SavePhotosModal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Camera, Download, EyeOff, Eye, Heart, Loader2, Images, Trash2 } from 'lucide-react';
@@ -31,6 +33,9 @@ export default function AlbumPage() {
   const navigate = useNavigate();
   const [manageBusy, setManageBusy] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
+  // Enregistrer toutes les photos sur téléphone (2026-12-01) ; avant tout return anticipé
+  const saveMode = savePhotosMode();
+  const [savingPhotos, setSavingPhotos] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const loggedIn = (() => { try { return !!localStorage.getItem('estelle_token'); } catch { return false; } })();
 
@@ -227,12 +232,24 @@ export default function AlbumPage() {
           </div>
         )}
 
-        {visible.length > 0 && canDownload && blocked && (
+        {/* Téléphone et apps : directement dans les photos ; ordinateur : ZIP (2026-12-01) */}
+        {visible.length > 0 && canDownload && saveMode !== 'zip' && (
+          <button onClick={() => setSavingPhotos(true)} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
+            <Download size={18} />{t('photos.save.saveShort')}
+          </button>
+        )}
+        {savingPhotos && saveMode !== 'zip' && (
+          <SavePhotosModal mode={saveMode} title={album.title} onClose={() => setSavingPhotos(false)} zip={zipAsManager}
+            load={async () => visible.map(p => ({ name: `evly-${p.key.slice(0, 8)}.jpg`, fetch: async () => {
+              const r = await fetch(albumPhotoUrl(token, p.key)); if (!r.ok) throw new Error(String(r.status)); return r.blob();
+            } }))} />
+        )}
+        {visible.length > 0 && canDownload && blocked && saveMode === 'zip' && (
           <button onClick={zipAsManager} disabled={zipBusy} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
             {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}{t('album.page.zip')}
           </button>
         )}
-        {visible.length > 0 && !blocked && (
+        {visible.length > 0 && !blocked && saveMode === 'zip' && (
           <a href={albumZipUrl(token)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
             <Download size={18} />{t('album.page.zip')}
           </a>

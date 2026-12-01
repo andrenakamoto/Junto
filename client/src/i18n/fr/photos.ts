@@ -15,5 +15,27 @@ const photos = {
   reportSend: "Signaler",
   reported: "Merci, la photo a été signalée. Elle sera examinée rapidement.",
   historyPhoto: "photo",
+  // Enregistrer toutes les photos d’un événement ou d’un album (2026-12-01)
+  save: {
+      "saveAll": "Enregistrer dans mes photos ({{count}})",
+      "saveShort": "Enregistrer dans mes photos",
+      "title": "Enregistrer les photos",
+      "preparing": "Préparation des photos… {{done}} / {{total}}",
+      "saving": "Enregistrement… {{done}} / {{total}}",
+      "done_one": "{{count}} photo enregistrée dans tes photos.",
+      "done_other": "{{count}} photos enregistrées dans tes photos.",
+      "androidAlbum": "Tu les trouves dans l’album « EvLY » de ta galerie.",
+      "failed_one": "{{count}} photo n’a pas pu être enregistrée.",
+      "failed_other": "{{count}} photos n’ont pas pu être enregistrées.",
+      "ready": "Les photos sont prêtes. Touche le bouton, puis choisis « Enregistrer les images » (ou ta galerie).",
+      "readyBatches": "Les photos sont prêtes, en {{count}} paquets. Touche chaque bouton, puis choisis « Enregistrer les images » (ou ta galerie).",
+      "shareAll": "Enregistrer les {{count}} photos",
+      "shareBatch": "Enregistrer les photos {{from}} à {{to}}",
+      "batchDone": "Fait",
+      "zipInstead": "Télécharger plutôt un fichier ZIP",
+      "error": "Impossible d’enregistrer les photos. Réessaie.",
+      "permission": "EvLY n’a pas l’autorisation d’ajouter des photos. Autorise-la dans les réglages du téléphone, puis réessaie.",
+      "close": "Fermer"
+  },
 };
 export default photos;

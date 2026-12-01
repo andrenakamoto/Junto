@@ -596,6 +596,9 @@ Conséquences pratiques :
     **Version 1.0.65** (2026-12-01) : Android `versionCode` 67 (`evly-1.0.65-(67).aab`), iOS build 72 envoyé — « Plan » devient « événement »,
     Découvrir dans toute la France (recherche par région, carte IGN), covoiturage à plusieurs, albums souvenirs dans le Cercle, session qui ne
     revient plus à l'ancien compte, écran noir de l'onglet Infos corrigé.
+    **Version 1.0.66** (2026-12-01) : Android `versionCode` 68 (`evly-1.0.66-(68).aab`), iOS build 73 envoyé — photos enregistrées
+    directement dans la galerie (plus de ZIP sur téléphone), compteur de points (fenêtre simplifiée, saisie d'un nombre de points),
+    championnat en manches et joueurs ajoutés à la main, idées de sorties dans toute la France.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
@@ -1888,6 +1891,14 @@ info disparaîtrait avec le Plan (cascade sur Expense/Reimbursement).
   InfosTab, pour récupérer les souvenirs avant la suppression automatique).
   `archiver` est épinglé en v7 : la v8 est ESM-only, incompatible avec le
   build CommonJS du serveur.
+  **Enregistrer les photos sans ZIP sur téléphone** (2026-12-01, demande de l'utilisateur, `lib/savePhotos.ts`,
+  `components/ui/SavePhotosModal.tsx`) : « Télécharger toutes les photos » (Infos, barre d'actions, menu ⋯) et l'album souvenir
+  deviennent **« Enregistrer dans mes photos »** sur téléphone. Apps : chaque photo va dans la galerie (`saveImage`, album « EvLY »
+  sur Android), avec la progression. Site sur téléphone (`pointer: coarse` + `navigator.canShare` avec fichiers) : les photos sont
+  préparées puis partagées par paquets de 30 (`SHARE_BATCH`), **un toucher par paquet** (le partage exige un geste). Ordinateur, ou
+  téléphone qui ne sait pas partager : le ZIP comme avant, toujours proposé en secours. Liste des photos : GET
+  `/attachments/plans/:planId/photos/list` (mêmes photos que le ZIP), lues par `/:id/view` avec le jeton photo du Plan ; album :
+  `albumPhotoUrl`. Album au téléchargement coupé : seulement pour l'organisation (`canDownload`).
 - **invitations.ts** : /status (twilioEnabled), /sms (Twilio), /email (Resend
   — toujours disponible, pas de flag "enabled" côté client contrairement au SMS)
 

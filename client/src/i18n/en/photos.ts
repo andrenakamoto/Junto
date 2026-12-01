@@ -16,5 +16,27 @@ const photos: Dict['photos'] = {
   reportSend: "Report",
   reported: "Thanks, the photo has been reported. It will be reviewed quickly.",
   historyPhoto: "photo",
+  // Enregistrer toutes les photos d’un événement ou d’un album (2026-12-01)
+  save: {
+      "saveAll": "Save to my photos ({{count}})",
+      "saveShort": "Save to my photos",
+      "title": "Save the photos",
+      "preparing": "Getting the photos ready… {{done}} / {{total}}",
+      "saving": "Saving… {{done}} / {{total}}",
+      "done_one": "{{count}} photo saved to your photos.",
+      "done_other": "{{count}} photos saved to your photos.",
+      "androidAlbum": "You’ll find them in the “EvLY” album of your gallery.",
+      "failed_one": "{{count}} photo could not be saved.",
+      "failed_other": "{{count}} photos could not be saved.",
+      "ready": "The photos are ready. Tap the button, then choose “Save Images” (or your gallery).",
+      "readyBatches": "The photos are ready, in {{count}} batches. Tap each button, then choose “Save Images” (or your gallery).",
+      "shareAll": "Save the {{count}} photos",
+      "shareBatch": "Save photos {{from}} to {{to}}",
+      "batchDone": "Done",
+      "zipInstead": "Download a ZIP file instead",
+      "error": "The photos could not be saved. Try again.",
+      "permission": "EvLY isn’t allowed to add photos. Allow it in your phone settings, then try again.",
+      "close": "Close"
+  },
 };
 export default photos;

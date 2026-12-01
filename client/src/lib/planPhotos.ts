@@ -1,5 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import api from '../services/api';
+import { mediaUrl } from './media';
+import type { PhotoSource } from './savePhotos';
 
 // Toutes les photos d'un Plan dans un ZIP. Apps : ouvert dans le navigateur du téléphone (lien
 // signé temporaire) ; site : téléchargement direct. Partagé par l'onglet Infos et la barre
@@ -20,6 +22,19 @@ export async function downloadPlanPhotos(plan: { id: string; title: string }) {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Les photos d'un événement une par une (mêmes photos que le ZIP), lues avec le jeton photo du Plan (2026-12-01) */
+export async function planPhotoSources(plan: { id: string; mediaToken?: string }): Promise<PhotoSource[]> {
+  const { data } = await api.get(`/attachments/plans/${plan.id}/photos/list`);
+  return (data.photos as { id: string; name: string }[]).map(p => ({
+    name: p.name,
+    fetch: async () => {
+      const r = await fetch(mediaUrl(p.id, plan.mediaToken));
+      if (!r.ok) throw new Error(String(r.status));
+      return r.blob();
+    },
+  }));
 }
 
 export function planImageCount(plan: { attachments?: { mimeType: string }[] }) {
