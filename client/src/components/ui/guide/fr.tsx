@@ -319,7 +319,8 @@ const groups: Group[] = [
         id: 'deroule', emoji: '🎬', title: 'Déroulé', summary: 'Le programme de la soirée, minute par minute',
         body: <P>Ajoute les moments dans l'ordre (accueil, discours, repas…) avec leur <strong>durée</strong> : chacun commence à la fin
           du précédent, le premier au début de l’événement, et les heures se recalculent toutes seules. Un moment peut aussi commencer à une
-          <strong> heure fixe</strong>. Pour chacun : lieu ou salle, responsables (prévenus <strong>10 minutes avant</strong>), matériel et
+          <strong> heure précise</strong> : il se range tout seul à sa place, <strong>en séquence</strong> (la suite vient après lui) ou
+          <strong> en parallèle</strong> (en même temps que d'autres moments, sans décaler la suite). Pour chacun : lieu ou salle, responsables (prévenus <strong>10 minutes avant</strong>), matériel et
           technique, remarques ; les bénévoles du Planning prévus à ce moment s'affichent aussi. Le soir même, le moment en cours est
           mis en évidence avec le suivant, et <strong>« +15 min »</strong> décale toute la suite quand on prend du retard. « Copier le
           programme » donne les heures et les titres, à coller dans l’événement qui annonce la soirée aux invités ; « Feuille de route » crée

@@ -5,7 +5,8 @@ import { notifyUser } from './push';
 // Déroulé d'un Plan (fonction à activer « deroule », pour un Plan réservé à l'équipe d'organisation) : les
 // moments de l'événement dans l'ordre (accueil, discours, repas…). Chaque moment a une durée et commence à la fin
 // du précédent — le premier au début du Plan —, sauf s'il a une heure fixe : changer une durée décale toute la
-// suite. Le soir même : moment en cours et suivant mis en évidence, « +15 min » quand on prend du retard, rappel
+// suite. Un moment « en parallèle » (2026-12-02, demande de l'utilisateur) a une heure fixe et se déroule en même temps que
+// les autres sans décaler la suite. Un moment à heure fixe se range à sa place dans la frise d'après son heure. Le soir même : moment en cours et suivant mis en évidence, « +15 min » quand on prend du retard, rappel
 // aux responsables 10 minutes avant leur moment. Feuille de route PDF (lib/programPdf.ts).
 
 export const PROGRAM_FEATURE = 'deroule';
@@ -29,6 +30,7 @@ export interface ProgramInput {
   title: string;
   durationMin: number;
   fixedStart: Date | null;
+  parallel: boolean;
   place: string | null;
   tech: string | null;
   note: string | null;
@@ -55,25 +57,35 @@ export function parseProgramInput(body: any): ProgramInput | { error: string } {
   if ((tech?.length ?? 0) > PROGRAM_TEXT_MAX || (note?.length ?? 0) > PROGRAM_TEXT_MAX) return { error: `Détails : ${PROGRAM_TEXT_MAX} caractères maximum` };
   const ids = body?.assigneeIds ?? [];
   if (!Array.isArray(ids) || ids.length > 10 || ids.some((x: unknown) => typeof x !== 'string')) return { error: 'Responsables : 10 au plus' };
-  return { title, durationMin, fixedStart, place, tech, note, assigneeIds: [...new Set(ids as string[])] };
+  // En parallèle : seulement avec une heure (sinon il commencerait à la fin du précédent, donc en séquence)
+  const parallel = body?.parallel === true && fixedStart !== null;
+  return { title, durationMin, fixedStart, parallel, place, tech, note, assigneeIds: [...new Set(ids as string[])] };
 }
 
 export interface Timed { start: Date | null; end: Date | null }
 
-// Heures de chaque moment : heure fixe, sinon fin du moment précédent (le premier : début du Plan)
-export function scheduleItems<T extends { durationMin: number; fixedStart: Date | null }>(items: T[], planStart: Date | null): (T & Timed)[] {
+// Heures de chaque moment : heure fixe, sinon fin du moment précédent (le premier : début du Plan). Un moment en
+// parallèle ne décale pas la suite : le suivant commence à la fin du dernier moment en séquence.
+export function scheduleItems<T extends { durationMin: number; fixedStart: Date | null; parallel?: boolean }>(items: T[], planStart: Date | null): (T & Timed)[] {
   let cursor = planStart;
   return items.map(item => {
+    const parallel = !!item.parallel && !!item.fixedStart;
     const start = item.fixedStart ?? cursor;
     const end = start ? new Date(start.getTime() + item.durationMin * 60000) : null;
-    cursor = end;
+    if (!parallel) cursor = end;
     return { ...item, start, end };
   });
 }
 
+// Place d'un moment à heure fixe dans la frise : avant le premier moment qui commence plus tard (à heure égale, après)
+export function indexForStart(scheduled: Timed[], start: Date): number {
+  const i = scheduled.findIndex(x => x.start !== null && x.start.getTime() > start.getTime());
+  return i < 0 ? scheduled.length : i;
+}
+
 // « +15 min » : `extend` prolonge le moment (en cours) ; `shift` le fait commencer plus tard, avec la suite.
 // Renvoie les changements à appliquer (durée d'un moment, heure fixe d'un autre).
-export function delayChanges<T extends { id: string; durationMin: number; fixedStart: Date | null }>(
+export function delayChanges<T extends { id: string; durationMin: number; fixedStart: Date | null; parallel?: boolean }>(
   items: T[], itemId: string, minutes: number, mode: 'extend' | 'shift', planStart: Date | null,
 ): { id: string; durationMin?: number; fixedStart?: Date }[] | null {
   const i = items.findIndex(x => x.id === itemId);
@@ -81,7 +93,10 @@ export function delayChanges<T extends { id: string; durationMin: number; fixedS
   const item = items[i];
   if (mode === 'extend') return [{ id: item.id, durationMin: Math.min(DURATION_MAX, Math.max(0, item.durationMin + minutes)) }];
   if (item.fixedStart) return [{ id: item.id, fixedStart: new Date(item.fixedStart.getTime() + minutes * 60000) }];
-  if (i > 0) return [{ id: items[i - 1].id, durationMin: Math.min(DURATION_MAX, Math.max(0, items[i - 1].durationMin + minutes)) }];
+  // Le moment en séquence qui le précède s'allonge (un moment en parallèle ne décale rien)
+  let p = i - 1;
+  while (p >= 0 && items[p].parallel && items[p].fixedStart) p--;
+  if (p >= 0) return [{ id: items[p].id, durationMin: Math.min(DURATION_MAX, Math.max(0, items[p].durationMin + minutes)) }];
   // Premier moment sans heure fixe : il prend le début du Plan décalé
   return planStart ? [{ id: item.id, fixedStart: new Date(planStart.getTime() + minutes * 60000) }] : null;
 }

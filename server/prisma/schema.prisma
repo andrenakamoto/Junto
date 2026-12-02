@@ -1200,6 +1200,8 @@ model PlanProgramItem {
   durationMin   Int                   @default(30)
   // Heure fixe (sinon : fin du moment précédent)
   fixedStart    DateTime?
+  // En parallèle : à son heure fixe, en même temps que les autres, sans décaler la suite (2026-12-02)
+  parallel      Boolean               @default(false)
   place         String?
   // Matériel et technique (micro, vidéo à lancer…)
   tech          String?

@@ -316,8 +316,9 @@ const groups: Group[] = [
       {
         id: 'deroule', emoji: '🎬', title: 'Run of show', summary: 'The evening’s programme, minute by minute',
         body: <P>Add the items in order (guests arrive, speech, dinner…) with their <strong>duration</strong>: each one starts when the
-          previous one ends, the first when the event starts, and the times are worked out for you. An item can also start at a <strong>fixed
-          time</strong>. For each: place or room, people in charge (notified <strong>10 minutes before</strong>), equipment and tech, notes;
+          previous one ends, the first when the event starts, and the times are worked out for you. An item can also start at a <strong>set
+          time</strong>: it is placed automatically, <strong>in sequence</strong> (the rest follows it) or <strong>in parallel</strong> (at the
+          same time as other items, without moving the rest). For each: place or room, people in charge (notified <strong>10 minutes before</strong>), equipment and tech, notes;
           volunteers from the Schedule on duty at that time are shown too. On the night, the current and next items are highlighted, and
           <strong> “+15 min”</strong> moves everything after it when you run late. “Copy the programme” gives the times and titles to paste
           into the event for guests; “Run sheet” creates a full PDF to print for the team and suppliers.</P>,

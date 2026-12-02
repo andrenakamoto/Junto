@@ -320,7 +320,8 @@ const groups: Group[] = [
         id: 'deroule', emoji: '🎬', title: 'Scaletta', summary: 'Il programma della serata, minuto per minuto',
         body: <P>Aggiungi i momenti in ordine (accoglienza, discorso, cena…) con la loro <strong>durata</strong>: ognuno inizia alla fine del
           precedente, il primo all'inizio dell’evento, e gli orari si ricalcolano da soli. Un momento può anche iniziare a un'<strong>ora
-          fissa</strong>. Per ciascuno: luogo o sala, responsabili (avvisati <strong>10 minuti prima</strong>), materiale e tecnica,
+          precisa</strong>: si colloca da solo al suo posto, <strong>in sequenza</strong> (il resto viene dopo) o <strong>in parallelo</strong>
+          (in contemporanea con altri momenti, senza spostare il resto). Per ciascuno: luogo o sala, responsabili (avvisati <strong>10 minuti prima</strong>), materiale e tecnica,
           osservazioni; compaiono anche i volontari dei Turni previsti in quel momento. La sera stessa il momento in corso e il successivo
           sono evidenziati, e <strong>«+15 min»</strong> sposta tutto il resto quando si è in ritardo. «Copia il programma» dà orari e
           titoli da incollare nell’evento per gli invitati; «Scaletta» crea un PDF completo da stampare per la squadra e i fornitori.</P>,

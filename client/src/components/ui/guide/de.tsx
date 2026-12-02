@@ -327,7 +327,8 @@ const groups: Group[] = [
         id: 'deroule', emoji: '🎬', title: 'Ablauf', summary: 'Das Programm des Abends, Minute für Minute',
         body: <P>Füge die Programmpunkte der Reihe nach hinzu (Empfang, Ansprache, Essen…) mit ihrer <strong>Dauer</strong>: Jeder beginnt am
           Ende des vorherigen, der erste zu Beginn des Events, und die Zeiten werden automatisch neu berechnet. Ein Programmpunkt kann auch zu
-          einer <strong>festen Uhrzeit</strong> beginnen. Für jeden: Ort oder Raum, Verantwortliche (benachrichtigt <strong>10 Minuten
+          einer <strong>bestimmten Uhrzeit</strong> beginnen: Er wird automatisch richtig eingeordnet, <strong>nacheinander</strong> (der Rest folgt
+          danach) oder <strong>parallel</strong> (gleichzeitig mit anderen Punkten, ohne den Rest zu verschieben). Für jeden: Ort oder Raum, Verantwortliche (benachrichtigt <strong>10 Minuten
           vorher</strong>), Material und Technik, Bemerkungen; die im Einsatzplan eingeteilten Helfenden erscheinen ebenfalls. Am Abend selbst
           werden der laufende und der nächste Punkt hervorgehoben, und <strong>«+15 Min.»</strong> verschiebt alles Folgende, wenn es länger
           dauert. «Programm kopieren» liefert Zeiten und Titel zum Einfügen in das Event für die Gäste; «Ablaufplan» erstellt ein vollständiges

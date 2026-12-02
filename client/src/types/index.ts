@@ -492,6 +492,8 @@ export interface ProgramItem {
   title: string;
   durationMin: number;
   fixedStart: string | null;
+  /** En même temps que les autres, sans décaler la suite (Déroulé, 2026-12-02) */
+  parallel?: boolean;
   place: string | null;
   tech: string | null;
   note: string | null;

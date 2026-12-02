@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { delayChanges, moveItem, parseProgramInput, reminderDueFor, scheduleItems } from './program';
+import { delayChanges, indexForStart, moveItem, parseProgramInput, reminderDueFor, scheduleItems } from './program';
 
 const at = (hhmm: string) => new Date(`2026-12-04T${hhmm}:00Z`);
 const item = (id: string, durationMin: number, fixedStart: Date | null = null) => ({ id, durationMin, fixedStart });
@@ -13,6 +13,25 @@ describe('scheduleItems', () => {
   it('une heure fixe repart de là, la suite s’enchaîne après elle', () => {
     const s = scheduleItems([item('accueil', 30), item('repas', 90, at('20:00')), item('quiz', 30)], at('18:00'));
     expect(s.map(x => x.start?.toISOString().slice(11, 16))).toEqual(['18:00', '20:00', '21:30']);
+  });
+  it('un moment en parallèle ne décale pas la suite', () => {
+    const cocktails = { ...item('cocktails', 15, at('18:00')), parallel: true };
+    const s = scheduleItems([item('salle', 30), cocktails, item('arrivee', 30)], at('18:00'));
+    expect(s.map(x => x.start?.toISOString().slice(11, 16))).toEqual(['18:00', '18:00', '18:30']);
+  });
+  it('un moment à heure précise se range d’après son heure', () => {
+    const s = scheduleItems([item('salle', 30), item('arrivee', 30), item('apero', 60)], at('18:00'));
+    expect(indexForStart(s, at('18:15'))).toBe(1);
+    expect(indexForStart(s, at('18:30'))).toBe(2);
+    expect(indexForStart(s, at('22:00'))).toBe(3);
+  });
+  it('« +15 min » allonge le dernier moment en séquence, pas un moment en parallèle', () => {
+    const items = [item('salle', 30), { ...item('cocktails', 15, at('18:00')), parallel: true }, item('arrivee', 30)];
+    expect(delayChanges(items, 'arrivee', 15, 'shift', at('18:00'))).toEqual([{ id: 'salle', durationMin: 45 }]);
+  });
+  it('en parallèle seulement avec une heure', () => {
+    expect(parseProgramInput({ title: 'X', parallel: true })).toMatchObject({ parallel: false });
+    expect(parseProgramInput({ title: 'X', parallel: true, fixedStart: '2026-12-04T18:00:00Z' })).toMatchObject({ parallel: true });
   });
   it('sans début d’événement ni heure fixe : pas d’heure', () => {
     expect(scheduleItems([item('a', 10)], null)[0].start).toBeNull();

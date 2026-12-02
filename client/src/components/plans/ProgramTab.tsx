@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Clock, Copy, FileDown, HandHeart, MapPin, Pencil, Pin, Plus, Timer, Trash2, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Clock, Columns2, Copy, FileDown, HandHeart, MapPin, Pencil, Pin, Plus, Timer, Trash2, Wrench } from 'lucide-react';
 import { Plan, ProgramItem, VolunteerShift } from '../../types';
 import api from '../../services/api';
 import { displayName } from '../../lib/names';
@@ -206,6 +206,7 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                     <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"><Clock size={10} />{t('program.minutes', { count: i.durationMin })}</span>
                     {i.fixedStart && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800"><Pin size={10} />{t('program.fixed')}</span>}
+                    {i.parallel && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800"><Columns2 size={10} />{t('program.parallel')}</span>}
                     {i.place && <span className="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"><MapPin size={10} />{i.place}</span>}
                     {i.assignees.map(a => (
                       <span key={a.userId} className={`text-[11px] px-1.5 py-0.5 rounded-full ${a.userId === userId ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{personName(a.user)}</span>
@@ -285,6 +286,8 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
   const [title, setTitle] = useState(item?.title ?? '');
   const [duration, setDuration] = useState(String(item?.durationMin ?? 30));
   const [fixed, setFixed] = useState(!!item?.fixedStart);
+  // En parallèle : en même temps que les autres, sans décaler la suite (seulement à une heure précise)
+  const [parallel, setParallel] = useState(!!item?.parallel);
   const initial = item?.fixedStart ?? item?.start ?? plan.eventDate;
   const [time, setTime] = useState(initial ? (() => { const d = new Date(initial); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; })() : '19:00');
   const [place, setPlace] = useState(item?.place ?? '');
@@ -308,7 +311,7 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
     e.preventDefault();
     if (!title.trim()) { setMissing(true); return; }
     setBusy(true);
-    await onSubmit({ title, durationMin: Math.max(0, Math.round(Number(duration) || 0)), fixedStart: fixed ? fixedIso() : null, place, tech, note, assigneeIds: assignees });
+    await onSubmit({ title, durationMin: Math.max(0, Math.round(Number(duration) || 0)), fixedStart: fixed ? fixedIso() : null, parallel: fixed && parallel, place, tech, note, assigneeIds: assignees });
     setBusy(false);
   }
 
@@ -330,13 +333,35 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
             ))}
           </div>
         </div>
+        {/* Quand ? (2026-12-02) : à la suite du moment précédent, ou à une heure précise — en séquence ou en parallèle */}
         <div>
-          <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-            <input type="checkbox" checked={fixed} onChange={e => setFixed(e.target.checked)} className="accent-indigo-600" />
-            {t('program.form.fixed')}
-            {fixed && <input type="time" value={time} onChange={e => setTime(e.target.value)} className="ml-1 px-2 py-1 rounded-lg border border-slate-300 text-sm" />}
-          </label>
-          <p className="text-[11px] text-slate-400 mt-1">{t('program.form.fixedHint')}</p>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">{t('program.form.when')}</label>
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+            {([[false, 'whenAfter'], [true, 'whenAt']] as const).map(([v, k]) => (
+              <button type="button" key={k} onClick={() => setFixed(v)} aria-pressed={fixed === v}
+                className={`py-2 rounded-lg text-sm ${fixed === v ? 'bg-white text-indigo-700 font-semibold shadow-sm' : 'text-slate-600'}`}>{t(`program.form.${k}`)}</button>
+            ))}
+          </div>
+          {!fixed && <p className="text-[11px] text-slate-400 mt-1">{t('program.form.whenAfterHint')}</p>}
+          {fixed && (
+            <div className="mt-2 space-y-2">
+              <div className="flex items-center gap-2">
+                <Clock size={15} className="text-slate-400" />
+                <input type="time" value={time} onChange={e => setTime(e.target.value)} className="px-2 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <p className="text-xs font-semibold text-slate-600">{t('program.form.flow')}</p>
+              <div className="grid sm:grid-cols-2 gap-1.5">
+                {([[false, 'sequence', 'sequenceHint'], [true, 'parallelOpt', 'parallelHint']] as const).map(([v, k, h]) => (
+                  <button type="button" key={k} onClick={() => setParallel(v)} aria-pressed={parallel === v}
+                    className={`text-left p-2.5 rounded-xl border-2 ${parallel === v ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-200'}`}>
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">{v ? <Columns2 size={14} /> : <ArrowDown size={14} />}{t(`program.form.${k}`)}</span>
+                    <span className="block text-[11px] text-slate-500 mt-0.5 leading-snug">{t(`program.form.${h}`)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-400">{t('program.form.placedHint')}</p>
+            </div>
+          )}
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">{t('program.form.place')}</label>

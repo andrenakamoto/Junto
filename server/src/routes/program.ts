@@ -6,7 +6,7 @@ import { requestLocale } from '../lib/i18n';
 import { assignablePeople } from '../lib/tasks';
 import {
   canManageProgram, delayChanges, moveItem, orderedItems, parseProgramInput, programEnabled, PROGRAM_DISABLED_ERROR,
-  PROGRAM_MAX_ITEMS, ProgramInput, scheduleItems,
+  PROGRAM_MAX_ITEMS, ProgramInput, scheduleItems, indexForStart,
 } from '../lib/program';
 import { buildProgramPdf } from '../lib/programPdf';
 
@@ -45,7 +45,7 @@ router.get('/:id/program', async (req: AuthRequest, res) => {
   const [items, people] = await Promise.all([orderedItems(req.params.id), assignablePeople(req.params.id)]);
   res.json({
     items: scheduleItems(items, plan?.eventDate ?? null).map(i => ({
-      id: i.id, title: i.title, durationMin: i.durationMin, fixedStart: i.fixedStart, place: i.place, tech: i.tech, note: i.note,
+      id: i.id, title: i.title, durationMin: i.durationMin, fixedStart: i.fixedStart, parallel: i.parallel && !!i.fixedStart, place: i.place, tech: i.tech, note: i.note,
       createdById: i.createdById, start: i.start, end: i.end,
       assignees: i.assignees.map(a => ({ userId: a.userId, user: a.user })),
     })),
@@ -72,10 +72,13 @@ router.post('/:id/program', async (req: AuthRequest, res) => {
   if ('error' in input) { res.status(400).json({ error: input.error }); return; }
   const problem = await checkPeople(plan.id, input);
   if (problem) { res.status(400).json({ error: problem }); return; }
-  const items = await prisma.planProgramItem.findMany({ where: { planId: plan.id }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true } });
+  const items = await prisma.planProgramItem.findMany({ where: { planId: plan.id }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, durationMin: true, fixedStart: true, parallel: true } });
   if (items.length >= PROGRAM_MAX_ITEMS) { res.status(400).json({ error: `${PROGRAM_MAX_ITEMS} moments au plus` }); return; }
+  // Heure précise : rangé d'après son heure ; sinon à la fin, ou juste après `afterId`
   const after = typeof req.body?.afterId === 'string' ? items.findIndex(i => i.id === req.body.afterId) : -1;
-  const index = after >= 0 ? after + 1 : items.length;
+  const index = input.fixedStart
+    ? indexForStart(scheduleItems(items, plan.eventDate ?? null), input.fixedStart)
+    : after >= 0 ? after + 1 : items.length;
   const { assigneeIds, ...data } = input;
   const created = await prisma.$transaction(async tx => {
     // Les moments suivants reculent d'un cran
@@ -96,6 +99,15 @@ router.put('/program/:itemId', async (req: AuthRequest, res) => {
   const problem = await checkPeople(item.planId, input);
   if (problem) { res.status(400).json({ error: problem }); return; }
   const { assigneeIds, ...data } = input;
+  // Heure précise changée : le moment va à sa place dans la frise
+  const timeChanged = !!data.fixedStart && (item.fixedStart?.getTime() !== data.fixedStart.getTime() || item.parallel !== data.parallel);
+  if (timeChanged) {
+    const others = (await prisma.planProgramItem.findMany({ where: { planId: item.planId }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, durationMin: true, fixedStart: true, parallel: true } }))
+      .filter(x => x.id !== item.id);
+    const index = indexForStart(scheduleItems(others, item.plan.eventDate ?? null), data.fixedStart!);
+    const order = [...others.slice(0, index).map(x => x.id), item.id, ...others.slice(index).map(x => x.id)];
+    await prisma.$transaction(order.map((id, position) => prisma.planProgramItem.update({ where: { id }, data: { position } })));
+  }
   await prisma.$transaction([
     prisma.planProgramItem.update({ where: { id: item.id }, data }),
     prisma.planProgramAssignee.deleteMany({ where: { itemId: item.id, userId: { notIn: assigneeIds } } }),
