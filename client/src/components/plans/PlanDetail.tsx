@@ -760,6 +760,7 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
           <div className="flex items-start gap-2 flex-1 min-w-0">
             <button
               onClick={onBack}
+              aria-label={t('common.back')}
               className="md:hidden p-1 -ml-1 mt-0.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors flex-shrink-0"
             >
               <ChevronLeft size={18} />

@@ -2612,6 +2612,28 @@ activer d'un Plan créé (quiz, Killer, assemblée…) renvoient le message « p
 `/plans/:id/guest-link` renvoie un lien fictif ; les amis d'un Secret Santa de ce Cercle arrivent en invités quand le lien est demandé
 (`santaByLink`). Parcours filmé dans la vidéo 48 refaite.
 
+**Démo mise à jour le 2026-12-02** (demande de l'utilisateur) : données refaites avec le serveur du jour (`seed.js` + `capture.js`), plus une
+**Soirée jeux de société 🎲** (Les copains, compteur de points : Uno terminé, Skyjo en cours ; exemple `?voir=jeux`), Julie **à deux** à la raclette
+et cherchant **2 places** en covoiturage, une **réponse citée** dans le chat, un **moment en parallèle** dans le Déroulé ; chat enregistré par
+`?all=1` (réponses comprises) et marqué lu (sinon tout était entouré de « Nouveau ») ; `demoAdapter` répond « rien » aux albums et aux noms de
+famille. Bandeau de démo marqué `data-demo-banner` (masqué dans les vidéos).
+
+**Bouton Aide et vidéos d'aide** (2026-12-02, demande de l'utilisateur ; `components/ui/HelpModal.tsx`, `lib/helpVideos.ts`, textes `ui.help`) :
+icône **« ? »** entre la cloche et le menu ☰ de `CircleSidebar` → fenêtre **Aide** : « EvLY en vidéo » (une ligne par vidéo : image, titre, explication,
+durée, « Vu » sur l'appareil — `evly_help_seen`), puis Guide complet, Essayer la démo (hors démo), Proposer une amélioration, info@evly.ch.
+Lecteur plein écran `HelpPlayer` (Échap, retour Android). Section **« EvLY en vidéo »** (`#videos`) sur la page d'accueil (`HelpVideosSection`).
+**7 vidéos**, sans voix : 1 Un Cercle, 2 Inviter, 3 Événement simple, 4 Partir d'un modèle, 5 Répondre et s'organiser, 6 Découvrir, 7 Rester
+informé (20 à 36 s). **Français seulement pour l'instant** (les autres langues affichent les vidéos françaises avec une phrase ; à tourner plus
+tard, demande de l'utilisateur) : `HELP_AVAILABLE` liste les vidéos et leur durée par langue — une vidéo absente n'apparaît pas. **Fichiers hors
+du code** (les apps ne grossissent pas) : `/srv/evly/videos/<langue>-<n°>.mp4` + `.jpg` (image d'attente), servis par nginx à
+`www.evly.ch/aide/videos/` (bloc `location ^~ /aide/videos/` ajouté dans `deploy/infomaniak/nginx-evly.conf` **et à la main sur le serveur**),
+envoyés à la main (`scp` vers `evly@…:/srv/evly/videos/`). **Fabrication** : `tuto.js` dans `~/Desktop/01-EvLY/03_Marketing/04_Videos/Vidéos d'aide
+(sources)/` — la démo (`/demo?voir=amis` : un seul Cercle) filmée par la capture continue de Chrome (l'enregistrement vidéo de Playwright reste à la
+taille CSS), carte de titre, légende et rond à chaque toucher ajoutés par-dessus, code de démo et adresse locale remplacés à l'image, rythme
+`PACE` = 1,4 (choisi par l'utilisateur : ni trop lent ni trop rapide), montage par `ffmpeg-static` (720 px, H.264). Lancer la démo en local
+(`npx vite --port 5173`), puis `node tuto.js <dossier> <n°> [langue]`. Vidéos rendues : `Vidéos d'aide/` du même dossier. Une vidéo à refaire
+quand l'écran qu'elle montre change.
+
 **Campagne « Père Noël secret »** (2026-10-29, page publique **`/pere-noel`** = `pages/SantaPage.tsx`, textes `i18n/<langue>/noel.ts`) :
 explique la fonction (étapes, fonctions, pour qui, FAQ), en décor de Noël (`components/noel/ChristmasDecor.tsx` : neige qui tombe,
 guirlande, sapin et cadeaux en SVG, sol enneigé ; animations coupées avec `prefers-reduced-motion`) ; « Organiser mon Père Noël secret » mémorise l'intention sur l'appareil 7 jours

@@ -2,13 +2,14 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { photoUrl } from '../../lib/photos';
 import { CircleMembersSheet } from './CircleMembersSheet';
 import { useMutes } from '../../contexts/MuteContext';
-import { Plus, Users, ShieldCheck, LogOut, ScrollText, Calendar, CalendarDays, KeyRound, Bell, UserPlus, Check, X, Menu, BookOpen, UserRound, UserX, Lightbulb, BellOff, Vote, ChevronRight, Search, Contact as ContactIcon, Compass, Megaphone, CalendarPlus, CalendarRange, Sparkles, ChevronLeft, ChevronDown, Network, Settings, Gauge } from 'lucide-react';
+import { Plus, Users, ShieldCheck, LogOut, ScrollText, Calendar, CalendarDays, KeyRound, Bell, UserPlus, Check, X, Menu, BookOpen, UserRound, UserX, Lightbulb, BellOff, Vote, ChevronRight, Search, Contact as ContactIcon, Compass, Megaphone, CalendarPlus, CalendarRange, Sparkles, ChevronLeft, ChevronDown, Network, Settings, Gauge, CircleHelp } from 'lucide-react';
 import { LogoFull } from '../ui/Logo';
 import { PLAN_KINDS, type PlanKind } from '../../lib/planKinds';
 import { isCircleManager } from '../../lib/settings';
 import { useBackClose } from '../../lib/backClose';
 import { TermsModal } from '../ui/TermsModal';
 import { GuideModal } from '../ui/GuideModal';
+import { HelpModal } from '../ui/HelpModal';
 import { ProfileModal } from '../ui/ProfileModal';
 import { NotificationSettingsModal } from '../ui/NotificationSettingsModal';
 import { SuggestionModal } from '../ui/SuggestionModal';
@@ -81,6 +82,7 @@ export function CircleSidebar({ circles, selectedId, onSelect, onCreated, onNewP
   const [showJoin, setShowJoin] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifSettings, setShowNotifSettings] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -505,6 +507,16 @@ export function CircleSidebar({ circles, selectedId, onSelect, onCreated, onNewP
           )}
         </button>
 
+        {/* Aide (2026-12-02) : vidéos, guide complet, démo, contact */}
+        <button
+          onClick={() => setShowHelp(true)}
+          title={t('ui.help.button')}
+          aria-label={t('ui.help.button')}
+          className="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-indigo-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+        >
+          <CircleHelp size={18} />
+        </button>
+
         {/* Séparation nette entre la cloche et le menu (cibles distinctes au doigt) */}
         <span className="w-px h-6 bg-slate-300 mx-1.5" aria-hidden />
 
@@ -576,6 +588,9 @@ export function CircleSidebar({ circles, selectedId, onSelect, onCreated, onNewP
       )}
       {showGuide && (
         <GuideModal onClose={() => setShowGuide(false)} />
+      )}
+      {showHelp && (
+        <HelpModal onClose={() => setShowHelp(false)} onGuide={() => setShowGuide(true)} onSuggest={() => setShowSuggestions(true)} />
       )}
       {showProfile && (
         <ProfileModal onClose={() => setShowProfile(false)} />

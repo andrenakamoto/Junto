@@ -3,13 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Garland, Snowfall } from '../components/noel/ChristmasDecor';
 import { requestNewPlan } from '../lib/newPlanIntent';
 import { santaSeason } from '../lib/season';
-import { ArrowRight, Banknote, Check, Compass, Dices, EyeOff, FileDown, Gift, HeartHandshake, Lock, MapPin, Mountain, ShieldCheck, Sparkles, Ticket, TrainFront, Users } from 'lucide-react';
+import { ArrowRight, Banknote, Check, Play, Compass, Dices, EyeOff, FileDown, Gift, HeartHandshake, Lock, MapPin, Mountain, ShieldCheck, Sparkles, Ticket, TrainFront, Users } from 'lucide-react';
 import { LogoFull } from '../components/ui/Logo';
 import { LanguagePicker } from '../components/ui/LanguagePicker';
 import { countStep } from '../lib/funnel';
 import { CountUp, Magnetic, Reveal, RotatingWords, SideNav, StoryScroll, Tilt, WordReveal } from '../components/landing/LandingFx';
 import { BriefPhone, HeroPhone, SantaStory, pickBrief } from '../components/landing/LandingPhones';
 import { siteUrl } from '../lib/siteUrl';
+import { HELP_AVAILABLE, HELP_VIDEOS, helpLang, helpPosterUrl, type HelpVideo } from '../lib/helpVideos';
+import { HelpPlayer } from '../components/ui/HelpModal';
 import { discoverImageUrl, type DiscoverData, type DiscoverEvent } from '../lib/discover';
 import api from '../services/api';
 import { currentLang, intlLocale, t } from '../i18n';
@@ -147,11 +149,44 @@ function SantaHighlight() {
   );
 }
 
+function HelpVideosSection() {
+  const [playing, setPlaying] = useState<HelpVideo | null>(null);
+  const lang = helpLang();
+  const durations = HELP_AVAILABLE[lang] ?? {};
+  const list = HELP_VIDEOS.filter(n => durations[n]);
+  if (!list.length) return null;
+  return (
+    <Section id="videos">
+      <H2>{t('landing.videos.title')}</H2>
+      <p className="mt-4 text-center text-slate-600 max-w-2xl mx-auto">{t('landing.videos.text')}</p>
+      {lang !== currentLang() && <p className="mt-1 text-center text-xs text-slate-500">{t('landing.videos.frenchOnly')}</p>}
+      <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        {list.map((n, i) => (
+          <Reveal key={n} delay={i * 60}>
+            <button onClick={() => setPlaying(n)} className="group w-full text-left">
+              <span className="relative block aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 shadow-md group-hover:shadow-xl transition-shadow">
+                <img src={helpPosterUrl(lang, n)} alt="" loading="lazy" className="w-full h-full object-cover object-top" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-12 h-12 rounded-full bg-white/90 text-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><Play size={20} className="ml-0.5" /></span>
+                </span>
+                <span className="absolute bottom-2 right-2 rounded-full bg-black/60 text-white text-[11px] font-semibold px-2 py-0.5">{t('ui.help.seconds', { count: durations[n] })}</span>
+              </span>
+              <span className="mt-2 block text-sm font-semibold text-slate-900">{t(`ui.help.v${n}` as 'ui.help.v1')}</span>
+              <span className="block text-xs text-slate-500 leading-snug">{t(`ui.help.v${n}Hint` as 'ui.help.v1Hint')}</span>
+            </button>
+          </Reveal>
+        ))}
+      </div>
+      {playing && <HelpPlayer lang={lang} n={playing} onClose={() => setPlaying(null)} />}
+    </Section>
+  );
+}
+
 export function LandingPage() {
   const [audience, setAudience] = useState<typeof AUDIENCES[number]['key']>('friends');
   const [brief, setBrief] = useState(0);
-  const navSections = useMemo(() => (['accueil', 'comment', 'en-bref', 'pour-qui', 'fonctions', 'sorties', 'confiance', 'questions'] as const)
-    .map((id, i) => ({ id, label: t(`landing.fx.nav.${(['hero', 'story', 'compare', 'audiences', 'features', 'discover', 'trust', 'faq'] as const)[i]}`) })), []);
+  const navSections = useMemo(() => (['accueil', 'comment', 'en-bref', 'pour-qui', 'fonctions', 'videos', 'sorties', 'confiance', 'questions'] as const)
+    .map((id, i) => ({ id, label: t(`landing.fx.nav.${(['hero', 'story', 'compare', 'audiences', 'features', 'videos', 'discover', 'trust', 'faq'] as const)[i]}`) })), []);
 
   useEffect(() => {
     countStep('home', 'visit');
@@ -327,6 +362,9 @@ export function LandingPage() {
           })}
         </div>
       </Section>
+
+      {/* EvLY en vidéo (2026-12-02) : les vidéos d'aide de l'app (lib/helpVideos.ts), lues en plein écran */}
+      <HelpVideosSection />
 
       {/* Découvrir en direct */}
       <Section id="sorties">

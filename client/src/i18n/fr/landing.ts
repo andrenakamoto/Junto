@@ -189,6 +189,7 @@ export default {
           "compare": "En bref",
           "audiences": "Pour qui",
           "features": "Fonctions",
+          "videos": "Vidéos",
           "discover": "Sorties",
           "trust": "Confiance",
           "faq": "Questions"
@@ -291,4 +292,10 @@ export default {
     "link": "evly.ch/invitation…",
     "again": "Revoir"
 },
+  // Vidéos d’aide sur la page d’accueil (2026-12-02)
+  videos: {
+      "title": "EvLY en vidéo",
+      "text": "7 petites vidéos, de ton premier Cercle aux sorties près de chez toi.",
+      "frenchOnly": "Les vidéos sont en français pour l’instant."
+  },
 };

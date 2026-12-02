@@ -190,6 +190,7 @@ const landing: Dict['landing'] = {
           "compare": "At a glance",
           "audiences": "Who it’s for",
           "features": "Features",
+          "videos": "Videos",
           "discover": "Outings",
           "trust": "Trust",
           "faq": "Questions"
@@ -292,5 +293,11 @@ const landing: Dict['landing'] = {
     "link": "evly.ch/invitation…",
     "again": "Replay"
 },
+  // Vidéos d’aide sur la page d’accueil (2026-12-02)
+  videos: {
+      "title": "EvLY on video",
+      "text": "7 short videos, from your first Circle to outings near you.",
+      "frenchOnly": "The videos are in French for now."
+  },
 };
 export default landing;
