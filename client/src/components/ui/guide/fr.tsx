@@ -539,7 +539,7 @@ const groups: Group[] = [
         id: 'suppression', emoji: '⏳', title: 'Suppression automatique', summary: 'Un événement disparaît 24 h après sa fin',
         body: <P>À sa date de fin, un événement passe <strong>« Terminé »</strong> : il reste visible <strong>24 heures en lecture seule</strong>, puis il est
           supprimé avec tout son contenu (c'est voulu, EvLY reste léger). Pendant ces 24 h : télécharge les photos, le récapitulatif ou
-          le procès-verbal ; ceux qui avaient répondu « Je suis in » sont prévenus 4 h avant la suppression. L'évènement déborde ?
+          le procès-verbal ; ceux qui avaient répondu « Je suis in » sont prévenus 4 h avant la suppression. L'événement déborde ?
           Repousse la date de fin dans « Modifier ». Le temps restant s'affiche dans la fiche (⏳).</P>,
       },
     ],

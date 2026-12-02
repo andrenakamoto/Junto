@@ -14,7 +14,7 @@ const CONTENT: Record<Lang, ReactNode> = {
       <header>
         <h1 className="text-2xl font-bold text-slate-900">EvLY — Normes de sécurité des enfants</h1>
         <p className="mt-3">
-          EvLY (« Events Linked to You ») est une application d'organisation d'évènements entre amis, en famille, en club ou en association,
+          EvLY (« Events Linked to You ») est une application d'organisation d'événements entre amis, en famille, en club ou en association,
           réservée aux personnes de 16 ans et plus. EvLY applique une tolérance zéro envers les abus et
           l'exploitation sexuelle des enfants.
         </p>

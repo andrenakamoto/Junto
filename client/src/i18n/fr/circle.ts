@@ -359,7 +359,7 @@ export default {
     muted: 'Cercle en silence',
     color: 'Couleur du Cercle',
     pending: 'Demandes en attente',
-    nextEvent: 'Prochain évènement',
+    nextEvent: 'Prochain événement',
     closesOn: 'Clôture le {{date}}',
     noColor: 'Aucune couleur',
     notifications: 'Notifications',
