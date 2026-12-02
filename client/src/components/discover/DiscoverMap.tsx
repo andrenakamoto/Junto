@@ -12,7 +12,7 @@ import { t } from '../../i18n';
 // fiche en bas de la carte (rendue par DiscoverView). Chargée à la demande (Leaflet n'alourdit pas le reste de l'app).
 // Les images de la carte viennent de wmts.geo.admin.ch : le navigateur de la personne les demande à swisstopo.
 // France (2026-12-01) : hors de Suisse, carte de l'IGN (Plan IGN, Géoplateforme data.geopf.fr, gratuite, sans clé, « © IGN »),
-// choisie d'après le centre de la carte à chaque déplacement.
+// choisie d'après le centre de la carte à chaque déplacement ; swisstopo jusqu'à 25 km de la frontière (elle couvre la France voisine).
 
 export type MapItem = { type: 'event'; e: DiscoverEvent } | { type: 'place'; p: DiscoverPlace };
 
@@ -33,6 +33,24 @@ function inSwitzerland(lat: number, lon: number) {
   }
   return inside;
 }
+
+// Distance (km) du point au contour de la Suisse : la carte de swisstopo couvre aussi la France voisine (Genevois, Pays de Gex,
+// Chablais…), alors que celle de l'IGN laisse la Suisse en blanc. Près de la frontière, on garde donc swisstopo (2026-12-02 :
+// en zoomant sur Genève, le centre tombait hors du contour approximatif et la carte passait à l'IGN, toute blanche).
+function kmToSwitzerland(lat: number, lon: number) {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), ky = 110.57;
+  let best = Infinity;
+  for (let i = 0, j = CH_OUTLINE.length - 1; i < CH_OUTLINE.length; j = i++) {
+    const ax = (CH_OUTLINE[j][1] - lon) * kx, ay = (CH_OUTLINE[j][0] - lat) * ky;
+    const bx = (CH_OUTLINE[i][1] - lon) * kx, by = (CH_OUTLINE[i][0] - lat) * ky;
+    const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+const SWISS_MARGIN_KM = 25;
+const useSwissMap = (lat: number, lon: number) => inSwitzerland(lat, lon) || kmToSwitzerland(lat, lon) < SWISS_MARGIN_KM;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const placeIcon = (kind: string) => L.divIcon({
@@ -69,7 +87,7 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
     // Fond de carte selon le pays au centre de la carte
     const pickBase = () => {
       const c = m.getCenter();
-      const [on, off] = inSwitzerland(c.lat, c.lng) ? [swiss, ign] : [ign, swiss];
+      const [on, off] = useSwissMap(c.lat, c.lng) ? [swiss, ign] : [ign, swiss];
       if (!m.hasLayer(on)) { on.addTo(m); m.removeLayer(off); }
     };
     m.on('moveend', pickBase);
