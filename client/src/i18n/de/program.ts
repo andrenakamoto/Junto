@@ -35,6 +35,7 @@ const program: Dict['program'] = {
   minutes: '{{count}} Min.',
   fixed: 'Feste Uhrzeit',
   parallel: "Parallel",
+  together: "Gleichzeitig",
   tech: 'Material und Technik',
   volunteers: 'Einsatzplan',
   form: {

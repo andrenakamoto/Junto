@@ -34,6 +34,7 @@ const program = {
   minutes: '{{count}} min',
   fixed: 'Heure fixe',
   parallel: "En parallèle",
+  together: "En même temps",
   tech: 'Matériel et technique',
   volunteers: 'Planning',
   form: {

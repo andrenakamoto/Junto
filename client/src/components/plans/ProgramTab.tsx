@@ -93,6 +93,86 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
     return shifts.filter(s => s.needed > 0 && s.startsAt && s.signups.length > 0 && +new Date(s.startsAt) < b && (s.endsAt ? +new Date(s.endsAt) : +new Date(s.startsAt)) > a);
   };
 
+  // Frise : un moment en parallèle rejoint le moment en séquence qui le précède (affichés ensemble)
+  // (simple calcul, pas de hook : on est après le return anticipé du chargement)
+  const groups: { main: ProgramItem; side: ProgramItem[] }[] = [];
+  for (const i of items) {
+    if (i.parallel && groups.length) groups[groups.length - 1].side.push(i);
+    else groups.push({ main: i, side: [] });
+  }
+  const cardFor = (i: ProgramItem, side = false) => {
+    const k = items.indexOf(i);
+    const current = live.current?.id === i.id;
+    const past = !!i.end && +new Date(i.end) <= now && !current;
+    const open = openId === i.id;
+    const team = shiftsFor(i);
+    return (
+          <div key={i.id} className={`min-w-0 rounded-xl border shadow-sm ${side ? 'border-l-4 border-l-sky-400' : ''} ${past && !open ? 'opacity-55' : ''} ${current ? 'bg-white border-indigo-300 ring-1 ring-indigo-200' : side ? 'bg-sky-50/40 border-sky-200' : 'bg-white border-slate-200'}`}>
+            <button onClick={() => setOpenId(open ? null : i.id)} className="w-full text-left p-3">
+              {side && (
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-sky-700 mb-1">
+                  <Columns2 size={12} />{t('program.together')} · {hm(i.start)}{i.end ? ` – ${hm(i.end)}` : ''}
+                </p>
+              )}
+              <div className="flex items-start gap-2">
+                <p className="flex-1 min-w-0 text-sm font-semibold text-slate-800 break-words">{i.title}</p>
+                {current && <span className="flex-shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">{t('program.now')}</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"><Clock size={10} />{t('program.minutes', { count: i.durationMin })}</span>
+                {i.fixedStart && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800"><Pin size={10} />{t('program.fixed')}</span>}
+                {i.parallel && !side && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800"><Columns2 size={10} />{t('program.parallel')}</span>}
+                {i.place && <span className="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"><MapPin size={10} />{i.place}</span>}
+                {i.assignees.map(a => (
+                  <span key={a.userId} className={`text-[11px] px-1.5 py-0.5 rounded-full ${a.userId === userId ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{personName(a.user)}</span>
+                ))}
+              </div>
+              {i.tech && <p className="flex items-start gap-1.5 text-xs text-slate-600 mt-1.5"><Wrench size={12} className="flex-shrink-0 mt-0.5 text-slate-400" /><span className="whitespace-pre-wrap break-words">{i.tech}</span></p>}
+              {i.note && <p className="text-xs text-slate-500 mt-1 whitespace-pre-wrap break-words">{i.note}</p>}
+              {team.length > 0 && (
+                <div className="mt-1.5 space-y-0.5">
+                  {team.map(s => (
+                    <p key={s.id} className="flex items-start gap-1.5 text-xs text-emerald-700"><HandHeart size={12} className="flex-shrink-0 mt-0.5" />
+                      <span><span className="font-semibold">{s.title}</span> : {s.signups.map(x => displayName(x.user) || `@${x.user.pseudo}`).join(', ')}</span></p>
+                  ))}
+                </div>
+              )}
+            </button>
+            {open && (
+              <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 pt-2 border-t border-slate-100">
+                <button disabled={k === 0} onClick={() => run(() => api.post(`/plans/program/${i.id}/move`, { dir: 'up' }))} title={t('program.moveUp')} aria-label={t('program.moveUp')}
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"><ArrowUp size={14} /></button>
+                <button disabled={k === items.length - 1} onClick={() => run(() => api.post(`/plans/program/${i.id}/move`, { dir: 'down' }))} title={t('program.moveDown')} aria-label={t('program.moveDown')}
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"><ArrowDown size={14} /></button>
+                {i.start && (
+                  <button onClick={() => run(() => api.post(`/plans/program/${i.id}/delay`, { minutes: 15, mode: current ? 'extend' : 'shift' }))}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100">
+                    <Timer size={13} />{current ? t('program.extend') : t('program.shift')}
+                  </button>
+                )}
+                <button onClick={() => setForm({ afterId: i.id })} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100">
+                  <Plus size={13} />{t('program.addAfter')}
+                </button>
+                {canShifts && (shiftMade(i) ? (
+                  <span className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700"><Check size={13} />{t('program.shiftMade')}</span>
+                ) : (
+                  <button onClick={() => setShiftFrom(i)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100">
+                    <HandHeart size={13} />{t('program.toShift')}
+                  </button>
+                ))}
+                <span className="flex-1" />
+                <button onClick={() => setForm({ item: i })} title={t('program.edit')} aria-label={t('program.edit')} className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"><Pencil size={15} /></button>
+                {(i.createdById === userId || canManage) && (
+                  <button onClick={() => { if (confirm(t('program.deleteConfirm', { title: i.title }))) run(() => api.delete(`/plans/program/${i.id}`)); }} title={t('program.delete')} aria-label={t('program.delete')}
+                    className="p-1.5 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={15} /></button>
+                )}
+              </div>
+            )}
+          </div>
+    );
+  };
+
+
   async function copyProgram() {
     const day = first?.start ? dayFmt.format(new Date(first.start)) : '';
     const lines = items.map(i => `${i.start ? hm(i.start) : '—'}  ${i.title}`);
@@ -182,75 +262,27 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
 
       {/* Frise : l'heure à gauche, le moment à droite */}
       <ol className="relative">
-        {items.map((i, k) => {
+        {groups.map((g, gk) => {
+          const i = g.main;
           const current = live.current?.id === i.id;
           const past = !!i.end && +new Date(i.end) <= now && !current;
-          const open = openId === i.id;
-          const team = shiftsFor(i);
           return (
-            <li key={i.id} className={`relative flex gap-3 pb-3 ${past && !open ? 'opacity-55' : ''}`}>
-              <div className="w-14 flex-shrink-0 text-right pt-2.5">
+            <li key={i.id} className="relative flex gap-3 pb-3">
+              <div className={`w-14 flex-shrink-0 text-right pt-2.5 ${past ? 'opacity-55' : ''}`}>
                 <p className={`text-sm font-bold tabular-nums ${current ? 'text-indigo-600' : 'text-slate-800'}`}>{hm(i.start)}</p>
                 {i.end && <p className="text-[11px] text-slate-400 tabular-nums">{hm(i.end)}</p>}
               </div>
               <div className="relative flex flex-col items-center pt-3.5">
                 <span className={`w-3 h-3 rounded-full border-2 ${current ? 'bg-indigo-600 border-indigo-600 ring-4 ring-indigo-100' : past ? 'bg-slate-300 border-slate-300' : 'bg-white border-indigo-400'}`} />
-                {k < items.length - 1 && <span className="flex-1 w-0.5 bg-slate-200 mt-1" />}
+                {gk < groups.length - 1 && <span className="flex-1 w-0.5 bg-slate-200 mt-1" />}
               </div>
-              <div className={`flex-1 min-w-0 rounded-xl border shadow-sm ${current ? 'bg-white border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-200'}`}>
-                <button onClick={() => setOpenId(open ? null : i.id)} className="w-full text-left p-3">
-                  <div className="flex items-start gap-2">
-                    <p className="flex-1 min-w-0 text-sm font-semibold text-slate-800 break-words">{i.title}</p>
-                    {current && <span className="flex-shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">{t('program.now')}</span>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"><Clock size={10} />{t('program.minutes', { count: i.durationMin })}</span>
-                    {i.fixedStart && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800"><Pin size={10} />{t('program.fixed')}</span>}
-                    {i.parallel && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800"><Columns2 size={10} />{t('program.parallel')}</span>}
-                    {i.place && <span className="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"><MapPin size={10} />{i.place}</span>}
-                    {i.assignees.map(a => (
-                      <span key={a.userId} className={`text-[11px] px-1.5 py-0.5 rounded-full ${a.userId === userId ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{personName(a.user)}</span>
-                    ))}
-                  </div>
-                  {i.tech && <p className="flex items-start gap-1.5 text-xs text-slate-600 mt-1.5"><Wrench size={12} className="flex-shrink-0 mt-0.5 text-slate-400" /><span className="whitespace-pre-wrap break-words">{i.tech}</span></p>}
-                  {i.note && <p className="text-xs text-slate-500 mt-1 whitespace-pre-wrap break-words">{i.note}</p>}
-                  {team.length > 0 && (
-                    <div className="mt-1.5 space-y-0.5">
-                      {team.map(s => (
-                        <p key={s.id} className="flex items-start gap-1.5 text-xs text-emerald-700"><HandHeart size={12} className="flex-shrink-0 mt-0.5" />
-                          <span><span className="font-semibold">{s.title}</span> : {s.signups.map(x => displayName(x.user) || `@${x.user.pseudo}`).join(', ')}</span></p>
-                      ))}
-                    </div>
-                  )}
-                </button>
-                {open && (
-                  <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 pt-2 border-t border-slate-100">
-                    <button disabled={k === 0} onClick={() => run(() => api.post(`/plans/program/${i.id}/move`, { dir: 'up' }))} title={t('program.moveUp')} aria-label={t('program.moveUp')}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"><ArrowUp size={14} /></button>
-                    <button disabled={k === items.length - 1} onClick={() => run(() => api.post(`/plans/program/${i.id}/move`, { dir: 'down' }))} title={t('program.moveDown')} aria-label={t('program.moveDown')}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30"><ArrowDown size={14} /></button>
-                    {i.start && (
-                      <button onClick={() => run(() => api.post(`/plans/program/${i.id}/delay`, { minutes: 15, mode: current ? 'extend' : 'shift' }))}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100">
-                        <Timer size={13} />{current ? t('program.extend') : t('program.shift')}
-                      </button>
-                    )}
-                    <button onClick={() => setForm({ afterId: i.id })} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100">
-                      <Plus size={13} />{t('program.addAfter')}
-                    </button>
-                    {canShifts && (shiftMade(i) ? (
-                      <span className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700"><Check size={13} />{t('program.shiftMade')}</span>
-                    ) : (
-                      <button onClick={() => setShiftFrom(i)} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100">
-                        <HandHeart size={13} />{t('program.toShift')}
-                      </button>
-                    ))}
-                    <span className="flex-1" />
-                    <button onClick={() => setForm({ item: i })} title={t('program.edit')} aria-label={t('program.edit')} className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"><Pencil size={15} /></button>
-                    {(i.createdById === userId || canManage) && (
-                      <button onClick={() => { if (confirm(t('program.deleteConfirm', { title: i.title }))) run(() => api.delete(`/plans/program/${i.id}`)); }} title={t('program.delete')} aria-label={t('program.delete')}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50"><Trash2 size={15} /></button>
-                    )}
+              <div className="flex-1 min-w-0">
+                {g.side.length === 0 ? cardFor(i) : (
+                  // En parallèle (2026-12-02, demande de l'utilisateur : « on dirait que c'est en séquence ») : côte à côte sur grand écran,
+                  // décalé avec un trait bleu sur téléphone
+                  <div className="grid gap-2 lg:grid-cols-2 items-start">
+                    {cardFor(i)}
+                    <div className="space-y-2 ml-4 pl-3 border-l-2 border-sky-300 lg:ml-0 lg:pl-0 lg:border-l-0">{g.side.map(x => cardFor(x, true))}</div>
                   </div>
                 )}
               </div>

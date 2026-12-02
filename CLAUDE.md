@@ -1122,7 +1122,8 @@ Junto/
   **Heure précise, en séquence ou en parallèle** (2026-12-02, demande de l'utilisateur, migration `20261214100000_program_parallel`) : la fenêtre
   d'un moment demande « Quand ? » — **À la suite** (fin du moment précédent) ou **À une heure précise** —, puis « Et les moments suivants ? » :
   **En séquence** (la suite vient après lui) ou **En parallèle** (`PlanProgramItem.parallel`, seulement avec une heure : `scheduleItems` ne fait
-  pas avancer l'heure de la suite, « +15 min » allonge le dernier moment **en séquence**, étiquette bleue « En parallèle »). **Un moment à heure
+  pas avancer l'heure de la suite, « +15 min » allonge le dernier moment **en séquence** ; **affiché à côté du moment en séquence qui le précède**
+  — `groups` / `cardFor` de `ProgramTab`, côte à côte sur grand écran, décalé avec un trait bleu sur téléphone, en-tête « En même temps · 18:00 – 18:30 »). **Un moment à heure
   précise se range tout seul d'après son heure** (`indexForStart` : avant le premier moment qui commence plus tard, à heure égale après), à la
   création et quand son heure change (PUT) ; avant, il allait à la fin. Les apps ≤ 1.0.66 n'envoient pas `parallel` (en séquence) mais profitent
   du rangement. Fiche « Déroulé » du guide.
