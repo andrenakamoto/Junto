@@ -353,6 +353,17 @@ ROWS += [
  ("Le foot de la semaine est complet, inscrivez-vous sur la liste d’attente ⚽", "Der Fussball dieser Woche ist voll, tragt euch auf der Warteliste ein ⚽", "Il calcio della settimana è completo, iscrivetevi alla lista d’attesa ⚽", "This week’s football is full, join the waiting list ⚽"),
  ("Les affiches de la fête sont prêtes, je les dépose dans les commerces 📌", "Die Plakate fürs Fest sind bereit, ich verteile sie in den Läden 📌", "I manifesti della festa sono pronti, li porto nei negozi 📌", "The fair posters are ready, I’ll drop them off in the shops 📌"),
 ]
+
+# Démo complétée le 2026-12-02 : soirée jeux (compteur de points), moment en parallèle, réponse citée
+ROWS += [
+ ("Soirée jeux de société 🎲", "Spieleabend 🎲", "Serata giochi da tavolo 🎲", "Board game night 🎲"),
+ ("Skyjo, Uno et jeux de cartes. Chacun amène son jeu préféré !", "Skyjo, Uno und Kartenspiele. Alle bringen ihr Lieblingsspiel mit!", "Skyjo, Uno e giochi di carte. Ognuno porta il suo gioco preferito!", "Skyjo, Uno and card games. Everyone brings their favourite game!"),
+ ("Chez Alex", "Bei Alex", "Da Alex", "At Alex’s"),
+ ("Bar à cocktails", "Cocktailbar", "Bar dei cocktail", "Cocktail bar"),
+ ("Cafétéria", "Cafeteria", "Caffetteria", "Cafeteria"),
+ ("Glaçons et shakers", "Eiswürfel und Shaker", "Ghiaccio e shaker", "Ice and shakers"),
+ ("Il me reste 2 places, je passe par Martigny 😉", "Ich habe noch 2 Plätze frei und fahre über Martigny 😉", "Mi restano 2 posti, passo da Martigny 😉", "I’ve got 2 seats left, I’m going via Martigny 😉"),
+]
 out = {'de': {}, 'it': {}, 'en': {}}
 for fr, de, it, en in ROWS:
     out['de'][fr] = de; out['it'][fr] = it; out['en'][fr] = en

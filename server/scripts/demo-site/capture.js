@@ -10,7 +10,8 @@ const get = async p => { const r = await fetch(API + p, { headers: { Authorizati
   let photos = 0;
   for (const id of I.plans) {
     const plan = await take(`/plans/${id}`);
-    const msgs = await take(`/plans/${id}/messages`);
+    // Tout le chat (réponses citées comprises, 2026-12-02), rangé sous l'adresse sans paramètre (la démo ignore les paramètres)
+    const msgs = await get(`/plans/${id}/messages?all=1`); if (msgs !== null) fx[`GET /plans/${id}/messages`] = msgs;
     for (const m of (msgs?.messages ?? msgs ?? [])) if (m._count?.replies) await take(`/plans/messages/${m.id}/replies`);
     await take(`/rides/plan/${id}`); await take(`/plans/${id}/expenses`); await take(`/plans/${id}/shifts`);
     if ((I.santaPlans || []).includes(id)) await take(`/plans/${id}/santa`);
@@ -27,6 +28,7 @@ const get = async p => { const r = await fetch(API + p, { headers: { Authorizati
     if ((I.teamPlans || []).includes(id)) await take(`/plans/${id}/teams`);
     if ((I.potPlans || []).includes(id)) await take(`/plans/${id}/pot`);
     if ((I.quizPlans || []).includes(id)) await take(`/plans/${id}/quiz`);
+    if ((I.scorePlans || []).includes(id)) await take(`/plans/${id}/scores`);
     if ((I.orgPlans || []).includes(id)) { await take(`/plans/${id}/tasks`); await take(`/plans/${id}/program`); await take(`/plans/${id}/ideas`); }
     // Transports publics : état d'Alex et voyages proposés ; correspondances fictives écrites par seed.js (pas de clé OJP en test)
     if ((I.transitPlans || {})[id]) { await take(`/plans/${id}/transit`); fx[`GET /plans/${id}/transit/connections`] = I.transitPlans[id]; }

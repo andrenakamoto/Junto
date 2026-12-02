@@ -905,6 +905,10 @@ function route(method: string, path: string, body: any): any {
     if (path.startsWith('/capsules/circle/')) return [];
     if (path === '/capsules/mine') return [];
     if (path.startsWith('/capsules/plan/')) return { capsule: null, canCreate: false };
+    // Albums souvenirs et noms de famille : rien dans la démo (2026-12-02 ; avant, ces écrans recevaient « pas dans la démo »)
+    if (path === '/albums/mine' || path.startsWith('/albums/circle/')) return [];
+    if (path.startsWith('/albums/plan/')) return { album: null, canCreate: false, canManage: false };
+    if (path.match(/^\/(plans|circles)\/[^/]+\/last-names$/)) return {};
     // Plan mystère : pas dans la démo
     if (path.match(/^\/plans\/[^/]+\/mystery$/)) return { mystery: null, canManage: false };
     // Cercles : sondages de dates ouverts et ceux qui attendent la réponse d'Alex (comme GET /circles du serveur)

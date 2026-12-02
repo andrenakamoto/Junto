@@ -178,6 +178,8 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
     { title: 'Remise des prix et photos', durationMin: 15, place: 'Scène', assigneeIds: as('paul_r') },
     { title: 'Soirée dansante avec le DJ', durationMin: 180, place: 'Grande salle', tech: 'Sono du DJ, éclairage', assigneeIds: as('zoe_m') },
   ]) await call('POST', O('/program'), it, T.alex);
+  // Moment en parallèle (2026-12-02) : le bar se prépare pendant l'accueil, sans décaler la suite
+  await call('POST', O('/program'), { title: 'Bar à cocktails', durationMin: 60, place: 'Cafétéria', tech: 'Glaçons et shakers', fixedStart: orga.eventDate, parallel: true, assigneeIds: as('marc_l') }, T.alex);
   const themes = (await call('POST', O('/idea-columns'), { titles: ['Animation', 'Décoration', 'Cadeaux'] }, T.alex)).ids;
   for (const [col_, text, status, votes, color] of [[0, 'Karaoké', 'kept', 7, 'yellow'], [0, 'Photobooth avec accessoires', 'kept', 5, 'pink'], [0, 'Blind test des années 2000', 'explore', 3, null],
     [0, 'Magicien', 'dropped', 0, null], [1, 'Thème années 80', 'explore', 4, 'purple'], [1, 'Guirlandes lumineuses partout', 'kept', 6, 'yellow'], [2, 'Chocolats personnalisés', 'new', 2, null], [2, 'Tombola', 'new', 1, 'green']]) {
@@ -240,14 +242,17 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   const raclette = await mk(cop, 'tom_b', { title: 'Raclette chez Tom 🧀', description: 'Soirée raclette avant l’hiver ! Tom s’occupe du fromage, chacun amène quelque chose.', eventDate: at(3, 19), endDate: at(4, 1),
     location: 'Chez Tom, rue du Bourg 8, Sierre' });
   await join(raclette, ['alex', 'emma_v', 'noah_p', 'lucas_d', 'julie_r', ['chloe_s', 'maybe']]);
+  // Accompagnants (2026-12-02) : Julie vient avec son copain
+  await call('PUT', `/plans/${raclette.id}/party`, { size: 2 }, T.julie_r);
   const copMembers = ['tom_b', 'alex', 'emma_v', 'noah_p', 'lucas_d', 'julie_r'].map(p => U[p].id);
   await call('POST', `/plans/${raclette.id}/expenses`, { description: 'Fromage à raclette (3 kg)', amount: 86.4, currency: 'CHF', splitWith: copMembers }, T.tom_b);
   await call('POST', `/plans/${raclette.id}/expenses`, { description: 'Pommes de terre et cornichons', amount: 18.9, currency: 'CHF', splitWith: copMembers }, T.emma_v);
   await call('POST', `/plans/${raclette.id}/expenses`, { description: 'Boissons', amount: 54, currency: 'CHF', splitWith: copMembers }, T.lucas_d);
   await items(raclette, 'tom_b', [['Appareils à raclette', 'noah_p', '2'], ['Charcuterie', 'emma_v'], ['Vin blanc', null, '4 bouteilles'], ['Desserts', 'julie_r']]);
-  const rr = await call('POST', `/rides/plan/${raclette.id}`, { departure: 'Gare de Sion', seats: 3, departureAt: at(3, 18, 20), note: 'Retour vers minuit' }, T.emma_v);
-  await call('POST', `/rides/${rr.id}/join`, {}, T.lucas_d);
-  await call('POST', `/rides/plan/${raclette.id}/request`, { fromLocation: 'Martigny' }, T.julie_r);
+  const rr = await call('POST', `/rides/plan/${raclette.id}`, { departure: 'Gare de Sion', seats: 4, departureAt: at(3, 18, 20), note: 'Retour vers minuit' }, T.emma_v);
+  await call('POST', `/rides/${rr.id}/join`, { seats: 1 }, T.lucas_d);
+  // Covoiturage à plusieurs : Julie cherche 2 places (elle et son copain)
+  await call('POST', `/rides/plan/${raclette.id}/request`, { fromLocation: 'Martigny', seats: 2 }, T.julie_r);
   const ph2 = await upload(raclette.id, 'tom_b', 'montagne.png', 'chat');
   const rm = await chat(raclette.id, 'emma_v', [
     ['tom_b', 'La vue depuis chez moi ce matin, la neige arrive ❄️', { attachmentId: ph2.id }],
@@ -257,6 +262,20 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
     ['julie_r', 'Je cherche une place depuis Martigny, quelqu’un passe par là ? 🚗'],
   ]);
   await react([['emma_v', rm[0].id, '😍'], ['noah_p', rm[0].id, '😍'], ['tom_b', rm[3].id, '🙏']]);
+  // Réponse avec citation (2026-12-02)
+  await chat(raclette.id, 'emma_v', [['emma_v', 'Il me reste 2 places, je passe par Martigny 😉', { replyToId: rm[4].id }]]);
+  // Soirée jeux de société (2026-12-02) : compteur de points, une partie de Skyjo en cours (Alex compte) et un Uno terminé
+  const jeux = await mk(cop, 'alex', { title: 'Soirée jeux de société 🎲', description: 'Skyjo, Uno et jeux de cartes. Chacun amène son jeu préféré !', eventDate: at(5, 19), endDate: at(5, 23, 59),
+    location: 'Chez Alex', kind: 'jeux', enabledFeatures: ['points'] });
+  await join(jeux, ['tom_b', 'emma_v', 'noah_p', 'julie_r']);
+  const gamers = ['alex', 'tom_b', 'emma_v', 'noah_p', 'julie_r'].map(p => ({ name: U[p].firstName, userId: U[p].id }));
+  const uno = await call('POST', `/plans/${jeux.id}/scores`, { name: 'Uno', mode: 'rounds', direction: 'high', target: 500, players: gamers }, T.alex);
+  const pid = (g, name) => g.players.find(x => x.name === name).id;
+  for (const r of [{ Alex: 120, Tom: 40, Emma: 0, Noah: 85, Julie: 60 }, { Alex: 90, Tom: 210, Emma: 35, Noah: 0, Julie: 140 }, { Alex: 310, Tom: 30, Emma: 70, Noah: 55, Julie: 0 }])
+    await call('POST', `/plans/scores/${uno.id}/entries`, { points: Object.fromEntries(Object.entries(r).map(([n, v]) => [pid(uno, n), v])) }, T.alex);
+  const skyjo = await call('POST', `/plans/${jeux.id}/scores`, { name: 'Skyjo', mode: 'rounds', direction: 'low', target: 100, players: gamers }, T.alex);
+  for (const r of [{ Alex: 12, Tom: 25, Emma: 8, Noah: 31, Julie: 17 }, { Alex: 21, Tom: 4, Emma: 15, Noah: 19, Julie: 10 }])
+    await call('POST', `/plans/scores/${skyjo.id}/entries`, { points: Object.fromEntries(Object.entries(r).map(([n, v]) => [pid(skyjo, n), v])) }, T.alex);
   // Week-end au chalet : Killer et mot piège (Alex organise)
   const chalet = await mk(cop, 'alex', { title: 'Week-end au chalet 🏔️', description: 'Deux jours entre copains, raclette et partie de Killer tout le week-end 🔪', eventDate: at(6, 18), endDate: at(8, 18), location: 'Chalet des Mayens, Nax', enabledFeatures: ['killer', 'mot_piege'] });
   await join(chalet, ['tom_b', 'julie_r', 'emma_v', 'noah_p']);
@@ -377,9 +396,10 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
   ]);
   // La soirée a eu lieu hier : Plan « Terminé », en lecture seule jusqu'à sa suppression
   await prisma.plan.update({ where: { id: quiz.id }, data: { eventDate: new Date(at(-1, 20)), endDate: new Date(at(0, 0, 30)) } });
-  // Alex a presque tout vu ; quelques nouveautés restent (pastilles)
-  const all = [foot, petanque, quiz, europa, agJeu, fete, course, afterwork, depart, noelBureau, orga, mamie, noelFam, tessin, raclette, chalet, concert, noel, anniv];
-  for (const plan of all) await prisma.planMember.updateMany({ where: { planId: plan.id, userId: U.alex.id }, data: { seen: { chat: new Date(Date.now() - 864e5).toISOString() } } });
+  // Alex a lu les chats ; quelques nouveautés restent (pastilles des autres rubriques)
+  const all = [foot, petanque, quiz, europa, agJeu, fete, course, afterwork, depart, noelBureau, orga, mamie, noelFam, tessin, raclette, jeux, chalet, concert, noel, anniv];
+  // Chat lu (2026-12-02 : sinon tous les messages étaient entourés de « Nouveau ») ; les autres rubriques gardent leur pastille
+  for (const plan of all) await prisma.planMember.updateMany({ where: { planId: plan.id, userId: U.alex.id }, data: { seen: { chat: new Date(Date.now() + 60e3).toISOString() } } });
   // Mode silencieux : le foot (rendez-vous de chaque semaine) en silence
   await call('PUT', '/mutes', { planId: foot.id, muted: true }, T.alex);
 
@@ -389,9 +409,9 @@ const ANNONCE_OFF = ['chat', 'trajets', 'votes', 'depenses'];
     plans: all.map(p => p.id),
     santaPlans: [noel.id, noelBureau.id], matchPlans: [afterwork.id], matchViewers: { [afterwork.id]: T.sarah_k },
     wheelPlans: [noelFam.id], assemblyPlans: [agJeu.id], killerPlans: [chalet.id], wordPlans: [chalet.id], teamPlans: [petanque.id],
-    potPlans: [anniv.id, depart.id], orgPlans: [orga.id],
+    potPlans: [anniv.id, depart.id], orgPlans: [orga.id], scorePlans: [jeux.id],
     // Exemples par type (fenêtre « Que veux-tu découvrir ? » de la démo, client/src/pages/DemoPage.tsx) : Plan et rubrique ouverte
-    showcase: { amis: [raclette.id, 'chat'], surprise: [anniv.id, 'cagnotte'], 'pere-noel': [noel.id, 'pere_noel'], jeux: [chalet.id, 'killer'], voyage: [tessin.id, 'trajets'],
+    showcase: { amis: [raclette.id, 'chat'], surprise: [anniv.id, 'cagnotte'], 'pere-noel': [noel.id, 'pere_noel'], jeux: [jeux.id, 'points'], voyage: [tessin.id, 'trajets'],
       cours: [foot.id, 'membres'], annonce: [course.id, 'infos'], organisation: [orga.id, 'taches'], assemblee: [agJeu.id, 'assemblee'] }, quizPlans: [quiz.id], transitPlans: { [tessin.id]: tessinConns, [concert.id]: concertConns },
   }));
   Object.values(sock).forEach(s => s.close());
