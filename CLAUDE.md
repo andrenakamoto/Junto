@@ -2619,7 +2619,8 @@ et cherchant **2 places** en covoiturage, une **réponse citée** dans le chat, 
 famille. Bandeau de démo marqué `data-demo-banner` (masqué dans les vidéos).
 
 **Bouton Aide et vidéos d'aide** (2026-12-02, demande de l'utilisateur ; `components/ui/HelpModal.tsx`, `lib/helpVideos.ts`, textes `ui.help`) :
-icône **« ? »** entre la cloche et le menu ☰ de `CircleSidebar` → fenêtre **Aide** : « EvLY en vidéo » (une ligne par vidéo : image, titre, explication,
+entrée **« Aide »** en tête du menu ☰ de `CircleSidebar` (d'abord une icône « ? » à côté de la cloche, retirée le même jour : la barre du bas
+coupait le pseudo ; choix de l'utilisateur) → fenêtre **Aide** : « EvLY en vidéo » (une ligne par vidéo : image, titre, explication,
 durée, « Vu » sur l'appareil — `evly_help_seen`), puis Guide complet, Essayer la démo (hors démo), Proposer une amélioration, info@evly.ch.
 Lecteur plein écran `HelpPlayer` (Échap, retour Android). Section **« EvLY en vidéo »** (`#videos`) sur la page d'accueil (`HelpVideosSection`).
 **7 vidéos**, sans voix : 1 Un Cercle, 2 Inviter, 3 Événement simple, 4 Partir d'un modèle, 5 Répondre et s'organiser, 6 Découvrir, 7 Rester

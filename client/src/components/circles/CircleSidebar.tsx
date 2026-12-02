@@ -507,16 +507,6 @@ export function CircleSidebar({ circles, selectedId, onSelect, onCreated, onNewP
           )}
         </button>
 
-        {/* Aide (2026-12-02) : vidéos, guide complet, démo, contact */}
-        <button
-          onClick={() => setShowHelp(true)}
-          title={t('ui.help.button')}
-          aria-label={t('ui.help.button')}
-          className="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 shadow-sm text-indigo-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-        >
-          <CircleHelp size={18} />
-        </button>
-
         {/* Séparation nette entre la cloche et le menu (cibles distinctes au doigt) */}
         <span className="w-px h-6 bg-slate-300 mx-1.5" aria-hidden />
 
@@ -542,6 +532,10 @@ export function CircleSidebar({ circles, selectedId, onSelect, onCreated, onNewP
               <ChevronRight size={16} className="text-slate-400 flex-shrink-0" />
             </button>
             <div className="my-1 border-t border-slate-100" />
+              {/* Aide (2026-12-02) : vidéos, guide complet, démo, contact — dans le menu (choix de l'utilisateur : la barre du bas coupait le pseudo) */}
+              <button onClick={() => { setShowMenu(false); setShowHelp(true); }} className={`${menuItem} font-semibold text-indigo-700`}>
+                <CircleHelp size={16} className="text-indigo-600" />{t('ui.help.button')}
+              </button>
               <button onClick={() => { setShowMenu(false); onContacts(); }} className={menuItem}>
                 <ContactIcon size={16} className="text-slate-400" />{t('circle.contacts.button')}
               </button>
