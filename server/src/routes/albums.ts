@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import crypto from 'crypto';
 import sharp from 'sharp';
 import archiver from 'archiver';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import prisma from '../lib/prisma';
 import { requireAuth, AuthRequest, verifySessionToken } from '../middleware/auth';
 import { isSessionCurrent } from '../lib/sessions';
@@ -30,7 +30,16 @@ const uploadOne = (req: any, res: any, next: any) => upload.single('photo')(req,
   next();
 });
 // Envois sans compte : au plus 120 photos par 30 minutes et par connexion (une soirée entière d'un téléphone passe largement)
-const uploadLimiter = rateLimit({ windowMs: 30 * 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false, message: { error: 'Trop de photos envoyées en peu de temps : réessaie dans quelques minutes' } });
+// Envois : compté par téléphone (2026-12-02) — avant, 120 par demi-heure et par adresse internet, or tous les téléphones d'une salle
+// sur le même Wi-Fi partagent la même adresse : toute la soirée était bloquée après 120 photos. La limite par adresse reste, très haute,
+// seulement contre les abus.
+const LIMIT_MESSAGE = { error: 'Trop de photos envoyées en peu de temps : réessaie dans quelques minutes' };
+const ipUploadLimiter = rateLimit({ windowMs: 30 * 60 * 1000, limit: 1500, standardHeaders: true, legacyHeaders: false, message: LIMIT_MESSAGE });
+const deviceUploadLimiter = rateLimit({
+  windowMs: 30 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false, message: LIMIT_MESSAGE,
+  keyGenerator: req => { const d = parseDeviceId(req.headers['x-album-device']); return d ? `d:${d}` : `ip:${ipKeyGenerator(req.ip ?? '')}`; },
+});
+
 
 // Personne connectée, si la requête porte une session valable (sinon null : l'album reste ouvert sans compte)
 async function optionalUser(req: Request): Promise<string | null> {
@@ -103,7 +112,7 @@ router.get('/public/:token', async (req, res) => {
 });
 
 // POST /api/albums/public/:token/photos — ajouter une photo (multipart : photo, name ; en-tête x-album-device)
-router.post('/public/:token/photos', uploadLimiter, uploadOne, async (req, res) => {
+router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploadOne, async (req, res) => {
   const a = await byToken(req.params.token);
   if (!a || a.expiresAt <= new Date()) { res.status(404).json({ error: 'Album introuvable' }); return; }
   const device = parseDeviceId(req.headers['x-album-device']);

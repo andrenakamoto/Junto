@@ -1119,6 +1119,13 @@ Junto/
   changer de classes (`contents` ↔ `fixed inset-0 z-[70]`), le contenu n'est pas recréé (filtres, rubriques ouvertes gardés) ; « Fermer le grand
   écran », Échap ou retour Android (`useBackClose`) ; plein écran du navigateur sur ordinateur seulement. Nommé « Grand écran » pour ne pas
   le confondre avec « Plein écran (masquer les listes) » de l'en-tête du Plan.
+  **Heure précise, en séquence ou en parallèle** (2026-12-02, demande de l'utilisateur, migration `20261214100000_program_parallel`) : la fenêtre
+  d'un moment demande « Quand ? » — **À la suite** (fin du moment précédent) ou **À une heure précise** —, puis « Et les moments suivants ? » :
+  **En séquence** (la suite vient après lui) ou **En parallèle** (`PlanProgramItem.parallel`, seulement avec une heure : `scheduleItems` ne fait
+  pas avancer l'heure de la suite, « +15 min » allonge le dernier moment **en séquence**, étiquette bleue « En parallèle »). **Un moment à heure
+  précise se range tout seul d'après son heure** (`indexForStart` : avant le premier moment qui commence plus tard, à heure égale après), à la
+  création et quand son heure change (PUT) ; avant, il allait à la fin. Les apps ≤ 1.0.66 n'envoient pas `parallel` (en séquence) mais profitent
+  du rangement. Fiche « Déroulé » du guide.
   « Copier le programme » (heures et titres, pour le Plan d'annonce) ; **feuille de route PDF** (GET `/plans/:id/program/pdf`, tout le monde
   qui voit le Plan, textes `programPdf` de `i18n/emails`). « Commencer avec un déroulé type » (`program.starterList`). Pas dans la démo. Fiche
   « Déroulé » du guide.
@@ -2158,8 +2165,9 @@ app**. Ouvert par le créateur du Plan ou un gestionnaire du Cercle (« Ouvrir l
 (en-tête `x-album-device`) ; chacun retire ses photos, l'organisation (`canManage`, aussi par jeton de connexion facultatif) masque ou retire
 n'importe laquelle et peut créer un **nouveau lien** (l'ancien et ses QR codes ne marchent plus). Photos **réduites dans le téléphone** avant
 l'envoi (`shrinkPhoto`, 2048 px) puis **refaites par sharp** (2048 px + miniature 480, sans métadonnées ni GPS) dans `STORAGE_DIR/albums/<id>/`,
-servies par GET `/api/albums/files/:token/:key[-s].jpg` ; 600 photos par album, 60 par appareil, 11 Mo par envoi, 120 envois / 30 min par
-adresse, refus si le disque dépasse 85 %. Cœurs, visionneuse (`PhotoViewer`), ZIP de tout l'album. **Affiche** (même jour, bouton « Créer
+servies par GET `/api/albums/files/:token/:key[-s].jpg` ; 600 photos par album, 60 par appareil, 11 Mo par envoi, **60 envois / 30 min par
+téléphone** (`x-album-device`) et 1 500 / 30 min par adresse internet (avant le 2026-12-02 : 120 par adresse, or tous les téléphones d'une salle
+sur le même Wi-Fi partagent la même adresse), refus si le disque dépasse 85 %. Cœurs, visionneuse (`PhotoViewer`), ZIP de tout l'album. **Affiche** (même jour, bouton « Créer
 l'affiche » de la carte) : A4 PNG 1654 × 2339 dessinée sur un canvas (style « Polaroïd » choisi par l'utilisateur parmi plusieurs propositions : fond crème, grand logo EvLY et
 « Events Linked to You » en haut, QR code tracé module par module dans un polaroïd penché avec le titre de la soirée en italique, « Partage
 tes photos de la soirée ! », 3 étapes, date de fin, adresse de l'album, « evly.ch » en grand en bas) ; aperçu, « Télécharger » (menu de partage dans les apps, `saveFile`) et « Imprimer » (site). Tâche horaire
@@ -2375,7 +2383,8 @@ contrôler après une synchronisation ; les lieux gardés sans adresse sont relu
   (apps ≤ 1.0.64, qui n'ont les noms que de l'Ain et de la Haute-Savoie) : seulement ces deux départements, mais toutes les communes. Ordre des
   communes : localités suisses et grandes villes françaises d'abord. Position acceptée : lat 41,3–51,2, lon −5,3–10,6.
 - **Carte** : swisstopo en Suisse, **Plan IGN** (Géoplateforme `data.geopf.fr`, gratuite, sans clé, « © IGN ») ailleurs, choisi d'après le centre
-  de la carte (`inSwitzerland`, contour approximatif) ; `data.geopf.fr` ajouté à `img-src` de la CSP (`deploy/infomaniak/nginx-evly.conf` **et à
+  de la carte (`inSwitzerland`, contour approximatif ; **swisstopo gardé jusqu'à 25 km de la frontière**, `useSwissMap` / `kmToSwitzerland`, car sa carte
+  couvre aussi la France voisine alors que l'IGN laisse la Suisse en blanc — 2026-12-02 : en zoomant sur Genève, la carte devenait blanche) ; `data.geopf.fr` ajouté à `img-src` de la CSP (`deploy/infomaniak/nginx-evly.conf` **et à
   la main sur le serveur**). Raccourcis « Grandes villes de France » dans `PlacePicker`.
 - Politique de confidentialité (1er décembre 2026 : IGN, DATAtourisme pour toute la France), guide, textes de Découvrir, page d'accueil et fiche
   Découvrir mis à jour.
