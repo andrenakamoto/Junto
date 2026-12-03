@@ -225,17 +225,33 @@ export async function buildPlanRecapPdf(planId: string, locale: Locale = 'fr'): 
   if (programItems.length > 0) {
     section(m.s('recapPdf.program'), m.s('recapPdf.programSub', { count: programItems.length }));
     const hm = zurich(m, { hour: '2-digit', minute: '2-digit' });
+    const anyTeam = programItems.some(x => x.audience === 'team');
     for (const i of scheduleItems(programItems, plan.eventDate)) {
       if (doc.y > doc.page.height - 110) doc.addPage();
       const hours = i.start ? `${hm.format(i.start)}${i.end && i.durationMin > 0 ? ` – ${hm.format(i.end)}` : ''}` : '';
-      doc.font('semibold').fontSize(10.5).fillColor(INK).text(hours ? `${hours}   ` : '', { continued: true }).text(i.title, { width });
+      // En parallèle : décalé, précédé de « EN MÊME TEMPS » ; programme des invités ou préparation (2026-12-03)
+      const parallel = i.parallel && !!i.fixedStart;
+      const team = i.audience === 'team';
+      const x0 = doc.page.margins.left;
+      const indent = parallel ? 16 : 0;
+      const tags = [anyTeam ? m.s(team ? 'programPdf.team' : 'programPdf.guests') : null, parallel ? m.s('programPdf.together') : null].filter(Boolean).join(' · ');
+      const top = doc.y;
+      if (tags) {
+        const who4 = anyTeam ? m.s(team ? 'programPdf.team' : 'programPdf.guests') : '';
+        const together = parallel ? m.s('programPdf.together') : '';
+        doc.font('bold').fontSize(7.5).fillColor(team ? '#64748b' : CORAL).text(who4, x0 + indent, doc.y, { width: width - indent, characterSpacing: 0.8, continued: !!together });
+        if (together) doc.fillColor('#0284c7').text(`${who4 ? ' · ' : ''}${together}`, { characterSpacing: 0.8 });
+      }
+      doc.font('semibold').fontSize(10.5).fillColor(team ? DIM : INK).text(hours ? `${hours}   ` : '', x0 + indent, doc.y, { continued: true, width: width - indent }).text(i.title, { width: width - indent });
       const details = [
         i.place && `${m.s('programPdf.place')} : ${i.place}`,
         i.assignees.length && `${m.s('programPdf.who')} : ${i.assignees.map(a => who(a.user)).join(', ')}`,
         i.tech && `${m.s('programPdf.tech')} : ${i.tech}`,
         i.note && `${m.s('programPdf.note')} : ${i.note}`,
       ].filter(Boolean) as string[];
-      for (const d of details) para(d, DIM);
+      for (const d of details) doc.font('regular').fontSize(10).fillColor(DIM).text(d, x0 + indent, doc.y, { width: width - indent, lineGap: 1.5 });
+      if (parallel && doc.y > top) doc.moveTo(x0 + 7, top).lineTo(x0 + 7, doc.y).lineWidth(2).strokeColor('#0284c7').stroke();
+      doc.x = x0;
       doc.moveDown(0.5);
     }
   }

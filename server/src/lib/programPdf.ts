@@ -18,7 +18,7 @@ const F = {
   serif: path.join(FONT_DIR, 'Fraunces-ExtraBold.ttf'),
   serifLight: path.join(FONT_DIR, 'Fraunces-LightItalic.ttf'),
 };
-const CORAL = '#ea5a2b', INK = '#1c1410', DIM = '#6b5850', LINE = '#f0ddd3';
+const CORAL = '#ea5a2b', INK = '#1c1410', DIM = '#6b5850', LINE = '#f0ddd3', SKY = '#0284c7', GREY = '#64748b';
 // Les polices du PDF n'ont pas d'emoji
 const noEmoji = (s: string) => s.replace(/[\p{Extended_Pictographic}️‍]/gu, '').replace(/\s{2,}/g, ' ').trim();
 
@@ -51,11 +51,20 @@ export async function buildProgramPdf(planId: string, locale: Locale = 'fr'): Pr
   doc.moveDown(1);
 
   if (items.length === 0) doc.font('regular').fontSize(10).fillColor(DIM).text(m.s('programPdf.empty'));
+  // Programme des invités et préparation (2026-12-03) : légende seulement si l'équipe a des moments à elle
+  const anyTeam = items.some(i => i.audience === 'team');
+  if (anyTeam) {
+    doc.font('regular').fontSize(8.5).fillColor(DIM).text(m.s('programPdf.legend'), left, doc.y, { width });
+    doc.moveDown(0.8);
+  }
 
   const timeCol = 92;
-  const textX = left + timeCol;
-  const textW = width - timeCol;
-  for (const item of items) {
+  for (const [k, item] of items.entries()) {
+    // En parallèle (2026-12-03 : il apparaissait en séquence) : décalé, avec un trait bleu et « EN MÊME TEMPS »
+    const parallel = item.parallel && !!item.fixedStart;
+    const textX = left + timeCol + (parallel ? 16 : 0);
+    const textW = width - timeCol - (parallel ? 16 : 0);
+    const team = item.audience === 'team';
     const who = item.assignees.map(a => a.user.firstName ? `${a.user.firstName} (@${a.user.pseudo})` : `@${a.user.pseudo}`).join(', ');
     const rows: [string, string][] = [];
     if (item.place) rows.push([m.s('programPdf.place'), item.place]);
@@ -64,23 +73,40 @@ export async function buildProgramPdf(planId: string, locale: Locale = 'fr'): Pr
     if (item.note) rows.push([m.s('programPdf.note'), item.note]);
     // Hauteur du bloc, pour ne pas le couper en bas de page
     doc.font('semibold').fontSize(11);
-    let h = doc.heightOfString(noEmoji(item.title) || item.title, { width: textW }) + 8;
+    let h = doc.heightOfString(noEmoji(item.title) || item.title, { width: textW }) + 20;
     doc.font('regular').fontSize(9.5);
     for (const [label, value] of rows) h += doc.heightOfString(`${label}  ${value}`, { width: textW, lineGap: 1 }) + 2;
     if (doc.y + h > doc.page.height - doc.page.margins.bottom - 10) doc.addPage();
 
     const y = doc.y;
-    doc.font('bold').fontSize(11).fillColor(CORAL).text(item.start ? time.format(item.start) : '—', left, y, { width: timeCol - 8 });
+    const accent = parallel ? SKY : team ? GREY : CORAL;
+    doc.font('bold').fontSize(11).fillColor(accent).text(item.start ? time.format(item.start) : '—', left + (parallel ? 10 : 0), y, { width: timeCol - 8 });
     if (item.end && item.durationMin > 0) doc.font('regular').fontSize(8.5).fillColor(DIM).text(`→ ${time.format(item.end)} · ${m.s('programPdf.minutes', { count: item.durationMin })}`, left, doc.y, { width: timeCol - 8 });
     const afterTime = doc.y;
-    doc.font('semibold').fontSize(11).fillColor(INK).text(noEmoji(item.title) || item.title, textX, y, { width: textW });
+    // Étiquette : à qui s'adresse le moment, et « en même temps »
+    // (l'étiquette Invités / Préparation seulement si l'équipe a des moments à elle)
+    const who4 = anyTeam ? m.s(team ? 'programPdf.team' : 'programPdf.guests') : '';
+    const together = parallel ? m.s('programPdf.together') : '';
+    const tags = who4 || together;
+    if (tags) {
+      doc.font('bold').fontSize(7.5).fillColor(team ? GREY : CORAL).text(who4, textX, y, { width: textW, characterSpacing: 0.8, continued: !!together });
+      if (together) doc.fillColor(SKY).text(`${who4 ? ' · ' : ''}${together}`, { characterSpacing: 0.8 });
+    }
+    doc.font('semibold').fontSize(11).fillColor(team ? DIM : INK).text(noEmoji(item.title) || item.title, textX, tags ? doc.y + 1 : y, { width: textW });
     doc.moveDown(0.15);
     for (const [label, value] of rows) {
       doc.font('semibold').fontSize(9.5).fillColor(DIM).text(`${label}  `, textX, doc.y, { continued: true, width: textW, lineGap: 1 }).font('regular').fillColor(INK).text(value, { width: textW, lineGap: 1 });
     }
-    doc.y = Math.max(doc.y, afterTime) + 8;
-    doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(0.5).strokeColor(LINE).stroke();
-    doc.y += 8;
+    const bottom = Math.max(doc.y, afterTime);
+    if (parallel) doc.moveTo(textX - 9, y).lineTo(textX - 9, bottom).lineWidth(2).strokeColor(SKY).stroke();
+    // Pas de trait avant un moment en parallèle : il reste collé au moment qu'il accompagne
+    const nextParallel = !!items[k + 1]?.parallel && !!items[k + 1]?.fixedStart;
+    if (nextParallel) doc.y = bottom + 10;
+    else {
+      doc.y = bottom + 8;
+      doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(0.5).strokeColor(LINE).stroke();
+      doc.y += 8;
+    }
     doc.x = left;
   }
 

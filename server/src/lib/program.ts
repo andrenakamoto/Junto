@@ -7,7 +7,8 @@ import { notifyUser } from './push';
 // du précédent — le premier au début du Plan —, sauf s'il a une heure fixe : changer une durée décale toute la
 // suite. Un moment « en parallèle » (2026-12-02, demande de l'utilisateur) a une heure fixe et se déroule en même temps que
 // les autres sans décaler la suite. Un moment à heure fixe se range à sa place dans la frise d'après son heure. Le soir même : moment en cours et suivant mis en évidence, « +15 min » quand on prend du retard, rappel
-// aux responsables 10 minutes avant leur moment. Feuille de route PDF (lib/programPdf.ts).
+// aux responsables une heure et 10 minutes avant leur moment, notification quand on leur confie un moment ou que son heure
+// ou son lieu change (2026-12-03). Feuille de route PDF (lib/programPdf.ts).
 
 export const PROGRAM_FEATURE = 'deroule';
 export const PROGRAM_TITLE_MAX = 120;
@@ -17,6 +18,9 @@ export const PROGRAM_MAX_ITEMS = 100;
 export const DURATION_MAX = 24 * 60;
 export const PROGRAM_DISABLED_ERROR = 'Le déroulé n’est pas activé pour cet événement';
 export const PROGRAM_REMINDER_MS = 10 * 60 * 1000;
+export const PROGRAM_HOUR_REMINDER_MS = 60 * 60 * 1000;
+// Rappel d'une heure : les moments de la personne dans les 3 heures suivantes sont réunis dans un seul message
+export const PROGRAM_HOUR_GROUP_MS = 3 * 60 * 60 * 1000;
 
 export function programEnabled(plan: { enabledFeatures: string[] }): boolean {
   return plan.enabledFeatures.includes(PROGRAM_FEATURE);
@@ -26,11 +30,16 @@ export async function canManageProgram(userId: string, plan: { creatorId: string
   return plan.creatorId === userId || isCircleManager(userId, plan.circleId);
 }
 
+export type ProgramAudience = 'guests' | 'team';
+export const PROGRAM_AUDIENCES: ProgramAudience[] = ['guests', 'team'];
+
 export interface ProgramInput {
   title: string;
   durationMin: number;
   fixedStart: Date | null;
   parallel: boolean;
+  /** null : inchangé (anciennes apps, qui ne l'envoient pas) */
+  audience: ProgramAudience | null;
   place: string | null;
   tech: string | null;
   note: string | null;
@@ -59,7 +68,8 @@ export function parseProgramInput(body: any): ProgramInput | { error: string } {
   if (!Array.isArray(ids) || ids.length > 10 || ids.some((x: unknown) => typeof x !== 'string')) return { error: 'Responsables : 10 au plus' };
   // En parallèle : seulement avec une heure (sinon il commencerait à la fin du précédent, donc en séquence)
   const parallel = body?.parallel === true && fixedStart !== null;
-  return { title, durationMin, fixedStart, parallel, place, tech, note, assigneeIds: [...new Set(ids as string[])] };
+  const audience = PROGRAM_AUDIENCES.includes(body?.audience) ? body.audience as ProgramAudience : null;
+  return { title, durationMin, fixedStart, parallel, audience, place, tech, note, assigneeIds: [...new Set(ids as string[])] };
 }
 
 export interface Timed { start: Date | null; end: Date | null }
@@ -118,10 +128,37 @@ export function reminderDueFor(item: Timed & { remindedStart: Date | null }, now
   return t > now && t - now <= PROGRAM_REMINDER_MS && item.remindedStart?.getTime() !== t;
 }
 
+/** « 18h30 », heure suisse (aperçus des notifications) */
+export function hhmm(d: Date): string {
+  return new Intl.DateTimeFormat('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }).format(d).replace(':', 'h');
+}
+
 export function reminderText(title: string, start: Date, now = Date.now()): string {
-  const time = new Intl.DateTimeFormat('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }).format(start);
   const mins = Math.max(1, Math.round((start.getTime() - now) / 60000));
-  return `🎬 « ${title} » commence à ${time.replace(':', 'h')}, dans ${mins} minutes`;
+  return `🎬 « ${title} » commence à ${hhmm(start)}, dans ${mins} minutes`;
+}
+
+/** Rappel d'une heure : un moment, ou la liste des prochains */
+export function hourReminderText(items: { title: string; start: Date }[], now = Date.now()): string {
+  if (items.length === 1) {
+    const mins = Math.max(1, Math.round((items[0].start.getTime() - now) / 60000));
+    return `⏰ Ton moment « ${items[0].title} » commence à ${hhmm(items[0].start)}, dans ${mins} minutes`;
+  }
+  return `⏰ Tes prochains moments : ${items.map(i => `${hhmm(i.start)} ${i.title}`).join(' · ')}`;
+}
+
+/** « 18h00 – 18h30 », ou « 18h00 » pour un moment sans durée */
+export function slotText(start: Date | null, end: Date | null): string | null {
+  if (!start) return null;
+  return end && end.getTime() > start.getTime() ? `${hhmm(start)} – ${hhmm(end)}` : hhmm(start);
+}
+
+// Rappel d'une heure : un moment de la personne commence dans l'heure (et pas dans les 10 minutes, où le rappel
+// habituel prend le relais), pas encore rappelé pour cette heure-là
+export function hourReminderDue(start: Date | null, remindedStart: Date | null, now: number): boolean {
+  if (!start) return false;
+  const left = start.getTime() - now;
+  return left > PROGRAM_REMINDER_MS && left <= PROGRAM_HOUR_REMINDER_MS && remindedStart?.getTime() !== start.getTime();
 }
 
 export async function orderedItems(planId: string) {
@@ -160,8 +197,65 @@ export async function sendProgramReminders(io: any) {
           notifyUser(io, a.userId, { type: 'plan_activity', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, tab: PROGRAM_FEATURE, preview: reminderText(item.title, item.start!, now) });
         }
       }
+      // Une heure avant : un message par personne, avec ses autres moments des 3 heures suivantes
+      const byUser = new Map<string, typeof items>();
+      for (const item of items) for (const a of item.assignees) {
+        if (!byUser.has(a.userId)) byUser.set(a.userId, []);
+        byUser.get(a.userId)!.push(item);
+      }
+      for (const [userId, mine] of byUser) {
+        const rowOf = (item: (typeof items)[number]) => item.assignees.find(a => a.userId === userId)!;
+        if (!mine.some(i => hourReminderDue(i.start, rowOf(i).hourRemindedStart, now))) continue;
+        const upcoming = mine
+          .filter(i => i.start && i.start.getTime() > now && i.start.getTime() - now <= PROGRAM_HOUR_GROUP_MS && rowOf(i).hourRemindedStart?.getTime() !== i.start.getTime())
+          .sort((a, b) => a.start!.getTime() - b.start!.getTime());
+        const claimed: typeof upcoming = [];
+        for (const i of upcoming) {
+          const r = await prisma.planProgramAssignee.updateMany({ where: { itemId: i.id, userId, hourRemindedStart: rowOf(i).hourRemindedStart }, data: { hourRemindedStart: i.start } });
+          if (r.count) claimed.push(i);
+        }
+        if (!claimed.length) continue;
+        notifyUser(io, userId, {
+          type: 'plan_activity', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, tab: PROGRAM_FEATURE,
+          preview: hourReminderText(claimed.map(i => ({ title: i.title, start: i.start! })), now),
+        });
+      }
     }
   } catch (e) {
     console.error('[program reminders]', e);
+  }
+}
+
+type Scheduled = Awaited<ReturnType<typeof orderedItems>>[number] & Timed;
+
+/** Heures calculées de tous les moments d'un Plan */
+export async function scheduledItems(planId: string, planStart: Date | null): Promise<Scheduled[]> {
+  return scheduleItems(await orderedItems(planId), planStart);
+}
+
+// Après une écriture sur un moment (2026-12-03, comme le Planning) : les personnes à qui on vient de le confier sont
+// prévenues ; pour les moments `touched` (celui qu'on a modifié ou décalé), ses autres responsables apprennent la
+// nouvelle heure ou le nouveau lieu. Un moment décalé par contrecoup (retard d'un moment précédent) ne prévient
+// personne : le rappel de 10 minutes suit déjà la nouvelle heure. Jamais à l'auteur.
+export function notifyProgramChanges(
+  io: any, plan: { id: string; title: string; circleId: string }, before: Scheduled[], after: Scheduled[], touched: string[],
+  actor: { id: string; pseudo: string },
+) {
+  const send = (userId: string, preview: string) => {
+    if (userId === actor.id) return;
+    notifyUser(io, userId, { type: 'plan_activity', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, tab: PROGRAM_FEATURE, preview, from: actor.pseudo, actorId: actor.id });
+  };
+  for (const item of after) {
+    const old = before.find(b => b.id === item.id);
+    const had = new Set(old?.assignees.map(a => a.userId) ?? []);
+    const slot = slotText(item.start, item.end);
+    for (const a of item.assignees) {
+      if (!had.has(a.userId)) {
+        send(a.userId, slot ? `📋 @${actor.pseudo} t’a confié « ${item.title} » (${slot})` : `📋 @${actor.pseudo} t’a confié « ${item.title} » dans le déroulé`);
+      } else if (old && touched.includes(item.id)) {
+        if (item.start && old.start?.getTime() !== item.start.getTime()) send(a.userId, `🕒 « ${item.title} » : nouvel horaire, ${slot}`);
+        else if (item.place && item.place !== old.place) send(a.userId, `📍 « ${item.title} » : nouveau lieu, ${item.place}`);
+      }
+    }
   }
 }

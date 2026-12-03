@@ -318,7 +318,7 @@ const groups: Group[] = [
         body: <P>Add the items in order (guests arrive, speech, dinner…) with their <strong>duration</strong>: each one starts when the
           previous one ends, the first when the event starts, and the times are worked out for you. An item can also start at a <strong>set
           time</strong>: it is placed automatically, <strong>in sequence</strong> (the rest follows it) or <strong>in parallel</strong> (at the
-          same time as other items, without moving the rest). For each: place or room, people in charge (notified <strong>10 minutes before</strong>), equipment and tech, notes;
+          same time as other items, without moving the rest). For each: place or room, people in charge (notified when an item is given to them or its time or place changes, then <strong>an hour and 10 minutes before</strong>; “My items”, “Add to my calendar” and “At a glance” show them their items). Each item is either part of the <strong>guest programme</strong> or <strong>prep</strong> (behind the scenes, in grey); “Copy the programme” only takes the guest programme, equipment and tech, notes;
           volunteers from the Schedule on duty at that time are shown too. On the night, the current and next items are highlighted, and
           <strong> “+15 min”</strong> moves everything after it when you run late. “Copy the programme” gives the times and titles to paste
           into the event for guests; “Run sheet” creates a full PDF to print for the team and suppliers.</P>,

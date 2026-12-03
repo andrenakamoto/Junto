@@ -1202,6 +1202,8 @@ model PlanProgramItem {
   fixedStart    DateTime?
   // En parallèle : à son heure fixe, en même temps que les autres, sans décaler la suite (2026-12-02)
   parallel      Boolean               @default(false)
+  // Pour qui (2026-12-03) : « guests » = programme des invités, « team » = préparation de l'équipe (coulisses)
+  audience      String                @default("guests")
   place         String?
   // Matériel et technique (micro, vidéo à lancer…)
   tech          String?
@@ -1221,6 +1223,8 @@ model PlanProgramAssignee {
   userId String
   user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   planId String
+  // Rappel d'une heure avant (2026-12-03) : heure de début du moment pour laquelle la personne a été prévenue
+  hourRemindedStart DateTime?
 
   @@id([itemId, userId])
   @@index([planId, userId])

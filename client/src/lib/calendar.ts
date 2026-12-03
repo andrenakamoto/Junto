@@ -41,6 +41,16 @@ export async function addPlanToCalendar(plan: CalendarPlan): Promise<void> {
 type CalendarShift = { id: string; title: string; note?: string | null; startsAt?: string | null; endsAt?: string | null };
 
 export async function addShiftToCalendar(shift: CalendarShift, plan: CalendarPlan): Promise<void> {
+  return addSlotToCalendar(shift, plan, 'benevoles', `/plans/shifts/${shift.id}/ical`, plan.location ?? undefined);
+}
+
+// « Ajouter à mon agenda » d'un moment du Déroulé (2026-12-03) : ses heures calculées, son lieu (sinon celui du Plan)
+export async function addProgramToCalendar(item: { id: string; title: string; note?: string | null; start?: string | null; end?: string | null; place?: string | null }, plan: CalendarPlan): Promise<void> {
+  return addSlotToCalendar({ id: item.id, title: item.title, note: item.note, startsAt: item.start, endsAt: item.end }, plan, 'deroule',
+    `/plans/program/${item.id}/ical`, item.place || plan.location || undefined);
+}
+
+async function addSlotToCalendar(shift: CalendarShift, plan: CalendarPlan, tab: string, icsPath: string, location: string | undefined): Promise<void> {
   if (Capacitor.isNativePlatform()) {
     try {
       const { CapacitorCalendar } = await import('@ebarooni/capacitor-calendar');
@@ -49,10 +59,10 @@ export async function addShiftToCalendar(shift: CalendarShift, plan: CalendarPla
       const end = shift.startsAt
         ? (shift.endsAt && new Date(shift.endsAt).getTime() > start ? new Date(shift.endsAt).getTime() : start + 2 * 60 * 60 * 1000)
         : (planEnd > start ? planEnd : start + 2 * 60 * 60 * 1000);
-      const link = `${publicOrigin()}/dashboard?planId=${plan.id}&tab=benevoles`;
+      const link = `${publicOrigin()}/dashboard?planId=${plan.id}&tab=${tab}`;
       await CapacitorCalendar.createEventWithPrompt({
         title: `${shift.title} – ${plan.title}`,
-        location: plan.location ?? undefined,
+        location,
         startDate: start,
         endDate: end,
         isAllDay: !shift.startsAt && !plan.eventDate,
@@ -64,6 +74,6 @@ export async function addShiftToCalendar(shift: CalendarShift, plan: CalendarPla
       console.warn('[agenda] écran natif indisponible, fichier .ics', e);
     }
   }
-  const res = await api.get(`/plans/shifts/${shift.id}/ical`, { responseType: 'blob' });
+  const res = await api.get(icsPath, { responseType: 'blob' });
   await saveFile(res.data, `${shift.title.replace(/[^a-z0-9]/gi, '_')}.ics`, shift.title);
 }

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Clock, Columns2, Copy, FileDown, HandHeart, MapPin, Pencil, Pin, Plus, Timer, Trash2, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarPlus, Check, Clock, PartyPopper, Columns2, Copy, FileDown, HandHeart, MapPin, Pencil, Pin, Plus, Timer, Trash2, Wrench } from 'lucide-react';
 import { Plan, ProgramItem, VolunteerShift } from '../../types';
 import api from '../../services/api';
 import { displayName } from '../../lib/names';
 import { hasFeature } from '../../lib/settings';
 import { saveFile } from '../../lib/saveFile';
+import { addProgramToCalendar } from '../../lib/calendar';
 import { useResync } from '../../hooks/useResync';
 import { Modal } from '../ui/Modal';
 import { ShiftForm } from './VolunteersTab';
@@ -33,6 +34,9 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now());
+  // « Mes moments » (2026-12-03) : seulement les moments confiés à la personne
+  // Filtre : tout, mes moments, programme des invités ou préparation (2026-12-03)
+  const [filter, setFilter] = useState<'all' | 'mine' | 'guests' | 'team'>('all');
 
   async function load() {
     try {
@@ -95,9 +99,15 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
 
   // Frise : un moment en parallèle rejoint le moment en séquence qui le précède (affichés ensemble)
   // (simple calcul, pas de hook : on est après le return anticipé du chargement)
+  // « Mes moments » : une simple liste, chaque moment seul
+  const mine = items.filter(i => i.assignees.some(a => a.userId === userId));
+  const isTeam = (i: ProgramItem) => i.audience === 'team';
+  const anyTeam = items.some(isTeam);
+  const shown = filter === 'mine' ? mine : filter === 'guests' ? items.filter(i => !isTeam(i)) : filter === 'team' ? items.filter(isTeam) : items;
+  const flat = filter !== 'all';
   const groups: { main: ProgramItem; side: ProgramItem[] }[] = [];
-  for (const i of items) {
-    if (i.parallel && groups.length) groups[groups.length - 1].side.push(i);
+  for (const i of shown) {
+    if (i.parallel && groups.length && !flat) groups[groups.length - 1].side.push(i);
     else groups.push({ main: i, side: [] });
   }
   const cardFor = (i: ProgramItem, side = false) => {
@@ -107,7 +117,7 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
     const open = openId === i.id;
     const team = shiftsFor(i);
     return (
-          <div key={i.id} className={`min-w-0 rounded-xl border shadow-sm ${side ? 'border-l-4 border-l-sky-400' : ''} ${past && !open ? 'opacity-55' : ''} ${current ? 'bg-white border-indigo-300 ring-1 ring-indigo-200' : side ? 'bg-sky-50/40 border-sky-200' : 'bg-white border-slate-200'}`}>
+          <div key={i.id} className={`min-w-0 rounded-xl border shadow-sm ${side ? 'border-l-4 border-l-sky-400' : ''} ${past && !open ? 'opacity-55' : ''} ${current ? 'bg-white border-indigo-300 ring-1 ring-indigo-200' : isTeam(i) ? 'bg-slate-100 border-slate-300' : side ? 'bg-sky-50/40 border-sky-200' : 'bg-white border-slate-200'}`}>
             <button onClick={() => setOpenId(open ? null : i.id)} className="w-full text-left p-3">
               {side && (
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-sky-700 mb-1">
@@ -115,10 +125,13 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
                 </p>
               )}
               <div className="flex items-start gap-2">
-                <p className="flex-1 min-w-0 text-sm font-semibold text-slate-800 break-words">{i.title}</p>
+                <p className={`flex-1 min-w-0 text-sm font-semibold break-words ${isTeam(i) ? 'text-slate-600' : 'text-slate-800'}`}>{i.title}</p>
                 {current && <span className="flex-shrink-0 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-indigo-600 text-white">{t('program.now')}</span>}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                {anyTeam && (isTeam(i)
+                  ? <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-600 text-white"><Wrench size={10} />{t('program.team')}</span>
+                  : <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700"><PartyPopper size={10} />{t('program.guests')}</span>)}
                 <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"><Clock size={10} />{t('program.minutes', { count: i.durationMin })}</span>
                 {i.fixedStart && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800"><Pin size={10} />{t('program.fixed')}</span>}
                 {i.parallel && !side && <span className="flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800"><Columns2 size={10} />{t('program.parallel')}</span>}
@@ -161,6 +174,8 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
                   </button>
                 ))}
                 <span className="flex-1" />
+                <button onClick={() => addProgramToCalendar(i, plan).catch(() => setError(t('common.retryError')))} title={t('program.calendar')} aria-label={t('program.calendar')}
+                  className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"><CalendarPlus size={15} /></button>
                 <button onClick={() => setForm({ item: i })} title={t('program.edit')} aria-label={t('program.edit')} className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"><Pencil size={15} /></button>
                 {(i.createdById === userId || canManage) && (
                   <button onClick={() => { if (confirm(t('program.deleteConfirm', { title: i.title }))) run(() => api.delete(`/plans/program/${i.id}`)); }} title={t('program.delete')} aria-label={t('program.delete')}
@@ -175,7 +190,8 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
 
   async function copyProgram() {
     const day = first?.start ? dayFmt.format(new Date(first.start)) : '';
-    const lines = items.map(i => `${i.start ? hm(i.start) : '—'}  ${i.title}`);
+    // Pour l'annonce aux invités : sans les moments de préparation
+    const lines = items.filter(i => !isTeam(i)).map(i => `${i.start ? hm(i.start) : '—'}  ${i.title}`);
     const txt = [plan.title, day, '', ...lines].filter((l, k) => k === 2 || l).join('\n');
     try {
       await navigator.clipboard.writeText(txt);
@@ -260,6 +276,19 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
         </div>
       )}
 
+      {(mine.length > 0 || anyTeam) && (
+        <div className="flex flex-wrap gap-1.5">
+          {([
+            { v: 'all', l: t('program.all') },
+            ...(mine.length ? [{ v: 'mine', l: t('program.mine', { count: mine.length }) }] : []),
+            ...(anyTeam ? [{ v: 'guests', l: t('program.guestsFilter') }, { v: 'team', l: t('program.teamFilter') }] : []),
+          ] as { v: typeof filter; l: string }[]).map(o => (
+            <button key={o.v} onClick={() => setFilter(o.v)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter === o.v ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}`}>{o.l}</button>
+          ))}
+        </div>
+      )}
+
       {/* Frise : l'heure à gauche, le moment à droite */}
       <ol className="relative">
         {groups.map((g, gk) => {
@@ -273,7 +302,7 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
                 {i.end && <p className="text-[11px] text-slate-400 tabular-nums">{hm(i.end)}</p>}
               </div>
               <div className="relative flex flex-col items-center pt-3.5">
-                <span className={`w-3 h-3 rounded-full border-2 ${current ? 'bg-indigo-600 border-indigo-600 ring-4 ring-indigo-100' : past ? 'bg-slate-300 border-slate-300' : 'bg-white border-indigo-400'}`} />
+                <span className={`w-3 h-3 rounded-full border-2 ${current ? 'bg-indigo-600 border-indigo-600 ring-4 ring-indigo-100' : past ? 'bg-slate-300 border-slate-300' : isTeam(i) ? 'bg-slate-200 border-slate-400' : 'bg-indigo-500 border-indigo-500'}`} />
                 {gk < groups.length - 1 && <span className="flex-1 w-0.5 bg-slate-200 mt-1" />}
               </div>
               <div className="flex-1 min-w-0">
@@ -311,6 +340,7 @@ export function ProgramTab({ plan, userId, embedded }: { plan: Plan; userId: str
 }
 
 const DURATIONS = [5, 10, 15, 30, 45, 60, 90, 120];
+const AUDIENCE_KEY = 'evly_program_audience';
 
 function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
   plan: Plan; item?: ProgramItem; people: Person[]; onSubmit: (body: object) => Promise<void>; onCancel: () => void;
@@ -320,6 +350,8 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
   const [fixed, setFixed] = useState(!!item?.fixedStart);
   // En parallèle : en même temps que les autres, sans décaler la suite (seulement à une heure précise)
   const [parallel, setParallel] = useState(!!item?.parallel);
+  // Pour qui (2026-12-03) : un nouveau moment reprend le dernier choix (on saisit souvent la préparation d'affilée)
+  const [audience, setAudience] = useState<'guests' | 'team'>(item ? (item.audience ?? 'guests') : (localStorage.getItem(AUDIENCE_KEY) === 'team' ? 'team' : 'guests'));
   const initial = item?.fixedStart ?? item?.start ?? plan.eventDate;
   const [time, setTime] = useState(initial ? (() => { const d = new Date(initial); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; })() : '19:00');
   const [place, setPlace] = useState(item?.place ?? '');
@@ -343,7 +375,8 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
     e.preventDefault();
     if (!title.trim()) { setMissing(true); return; }
     setBusy(true);
-    await onSubmit({ title, durationMin: Math.max(0, Math.round(Number(duration) || 0)), fixedStart: fixed ? fixedIso() : null, parallel: fixed && parallel, place, tech, note, assigneeIds: assignees });
+    try { localStorage.setItem(AUDIENCE_KEY, audience); } catch { /* stockage indisponible */ }
+    await onSubmit({ title, durationMin: Math.max(0, Math.round(Number(duration) || 0)), fixedStart: fixed ? fixedIso() : null, parallel: fixed && parallel, audience, place, tech, note, assigneeIds: assignees });
     setBusy(false);
   }
 
@@ -354,6 +387,18 @@ function ProgramForm({ plan, item, people, onSubmit, onCancel }: {
           <label className="block text-xs font-semibold text-slate-600 mb-1">{t('program.form.title')}</label>
           <input autoFocus value={title} maxLength={120} onChange={e => { setTitle(e.target.value); setMissing(false); }} placeholder={t('program.form.titlePlaceholder')} className={input} />
           {missing && <p className="text-xs text-red-500 mt-1">{t('program.form.titleRequired')}</p>}
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">{t('program.form.audience')}</label>
+          <div className="grid grid-cols-2 gap-1.5">
+            {([['guests', PartyPopper, 'audienceGuests', 'audienceGuestsHint'], ['team', Wrench, 'audienceTeam', 'audienceTeamHint']] as const).map(([v, Icon, k, h]) => (
+              <button type="button" key={v} onClick={() => setAudience(v)} aria-pressed={audience === v}
+                className={`text-left p-2.5 rounded-xl border-2 ${audience === v ? (v === 'team' ? 'border-slate-500 bg-slate-100' : 'border-indigo-500 bg-indigo-50') : 'border-slate-200 bg-white hover:border-indigo-200'}`}>
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"><Icon size={14} />{t(`program.form.${k}`)}</span>
+                <span className="block text-[11px] text-slate-500 mt-0.5 leading-snug">{t(`program.form.${h}`)}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">{t('program.form.duration')}</label>

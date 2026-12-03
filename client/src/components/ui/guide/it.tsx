@@ -321,7 +321,7 @@ const groups: Group[] = [
         body: <P>Aggiungi i momenti in ordine (accoglienza, discorso, cena…) con la loro <strong>durata</strong>: ognuno inizia alla fine del
           precedente, il primo all'inizio dell’evento, e gli orari si ricalcolano da soli. Un momento può anche iniziare a un'<strong>ora
           precisa</strong>: si colloca da solo al suo posto, <strong>in sequenza</strong> (il resto viene dopo) o <strong>in parallelo</strong>
-          (in contemporanea con altri momenti, senza spostare il resto). Per ciascuno: luogo o sala, responsabili (avvisati <strong>10 minuti prima</strong>), materiale e tecnica,
+          (in contemporanea con altri momenti, senza spostare il resto). Per ciascuno: luogo o sala, responsabili (avvisati quando ricevono il momento o quando cambiano orario o luogo, poi <strong>un’ora e 10 minuti prima</strong>; «I miei momenti», «Aggiungi al mio calendario» e «In breve» mostrano i loro momenti). Ogni momento fa parte del <strong>programma degli ospiti</strong> o della <strong>preparazione</strong> (dietro le quinte, in grigio); «Copia il programma» riprende solo quello degli ospiti, materiale e tecnica,
           osservazioni; compaiono anche i volontari dei Turni previsti in quel momento. La sera stessa il momento in corso e il successivo
           sono evidenziati, e <strong>«+15 min»</strong> sposta tutto il resto quando si è in ritardo. «Copia il programma» dà orari e
           titoli da incollare nell’evento per gli invitati; «Scaletta» crea un PDF completo da stampare per la squadra e i fornitori.</P>,

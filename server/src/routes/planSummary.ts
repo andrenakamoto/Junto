@@ -7,6 +7,7 @@ import { canSeeMembers } from '../lib/memberPrivacy';
 import { getPlanAccess } from '../lib/planAccess';
 import { computeByCurrency } from '../lib/expenses';
 import { zurichDay } from '../lib/tasks';
+import { scheduledItems } from '../lib/program';
 import { bringSummary, moneySummary, myTasks, pendingMatches, personName, rideOffers, rideSummary, unansweredPolls } from '../lib/planSummary';
 
 // GET /plans/:id/summary — « En bref » (lib/planSummary.ts), monté dans le routeur des Plans. Réservé aux
@@ -49,6 +50,12 @@ router.get('/:id/summary', async (req: AuthRequest, res) => {
     prisma.attachment.count({ where: { planId, mimeType: { startsWith: 'image/' }, matchOption: null, section: null, NOT: [{ name: { startsWith: 'match-' } }, { name: { startsWith: 'quiz-' } }] } }),
   ]);
 
+  // Moments du Déroulé confiés à la personne (2026-12-03), avec leurs heures calculées
+  const moments = optional('deroule')
+    ? (await scheduledItems(planId, plan.eventDate)).filter(i => i.assignees.some(a => a.userId === userId))
+        .map(i => ({ title: i.title, start: i.start, end: i.end, place: i.place }))
+        .sort((a, b) => (a.start?.getTime() ?? Infinity) - (b.start?.getTime() ?? Infinity))
+    : [];
   const album = await planAlbumInfo(planId);
   const counts = { in: 0, maybe: 0, out: 0 };
   for (const m of members) counts[m.rsvp === 'maybe' ? 'maybe' : m.rsvp === 'out' ? 'out' : 'in']++;
@@ -73,6 +80,7 @@ router.get('/:id/summary', async (req: AuthRequest, res) => {
       : null,
     shifts: shifts.map(s => ({ title: s.title, startsAt: s.startsAt, endsAt: s.endsAt })),
     tasks: myTasks(tasks, zurichDay()),
+    moments,
     todo: {
       polls: unansweredPolls(polls, userId),
       matches: pendingMatches(matches.map(m => ({ ...m, swipes: m.options.flatMap(o => o.swipes) })), userId),

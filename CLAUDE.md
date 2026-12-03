@@ -1127,6 +1127,22 @@ Junto/
   précise se range tout seul d'après son heure** (`indexForStart` : avant le premier moment qui commence plus tard, à heure égale après), à la
   création et quand son heure change (PUT) ; avant, il allait à la fin. Les apps ≤ 1.0.66 n'envoient pas `parallel` (en séquence) mais profitent
   du rangement. Fiche « Déroulé » du guide.
+  **Responsables prévenus comme au Planning** (2026-12-03, demande de l'utilisateur : le Déroulé sert aussi à placer les gens à des postes ;
+  `notifyProgramChanges`, `hourReminderText` de `lib/program.ts`, migration `20261215100000_program_hour_reminder`) : notification `plan_activity`
+  (`tab: 'deroule'`, jamais à l'auteur) **quand on confie un moment** (création ou modification : « 📋 @x t'a confié « … » (18h00 – 18h30) ») et,
+  pour les autres responsables du moment modifié ou décalé par « +15 min » (mode `shift`), **nouvel horaire ou nouveau lieu** — rien pour les
+  moments décalés par contrecoup. **Rappel une heure avant** en plus de celui de 10 minutes (`PlanProgramAssignee.hourRemindedStart`, par
+  personne) : un seul message avec ses moments des 3 heures suivantes (« ⏰ Tes prochains moments : … »). **« En bref »** : `moments` de GET
+  `/plans/:id/summary` (« Ton moment au déroulé » ou « Tu as N moments », le prochain). Dans le Déroulé : filtre **« Mes moments »** (liste
+  simple) et **« Ajouter à mon agenda »** (`addProgramToCalendar`, GET `/plans/program/:itemId/ical`). On ne s'inscrit pas à un moment : on le
+  confie. Les apps ≤ 1.0.66 reçoivent les notifications mais n'ont ni la ligne d'« En bref », ni le filtre, ni l'agenda.
+  **Programme des invités ou préparation** (2026-12-03, demande de l'utilisateur : distinguer les coulisses ; `PlanProgramItem.audience` =
+  `guests` (défaut) | `team`, même migration) : « Pour qui ? » dans la fenêtre d'un moment (un nouveau moment reprend le dernier choix,
+  `evly_program_audience`) ; absent du corps (apps ≤ 1.0.66) = inchangé. Frise : préparation sur carte grise avec pastille « Préparation »,
+  invités en blanc avec pastille corail, pastilles affichées seulement si le déroulé a des moments de préparation ; filtres Tout / Mes moments /
+  Programme des invités / Préparation. « Copier le programme » ne copie que le programme des invités. **PDF** (feuille de route et
+  récapitulatif) : étiquette INVITÉS / PRÉPARATION (si besoin), et **les moments en parallèle sont décalés avec un trait bleu et « EN MÊME
+  TEMPS »**, collés au moment qu'ils accompagnent (avant, ils apparaissaient en séquence).
   « Copier le programme » (heures et titres, pour le Plan d'annonce) ; **feuille de route PDF** (GET `/plans/:id/program/pdf`, tout le monde
   qui voit le Plan, textes `programPdf` de `i18n/emails`). « Commencer avec un déroulé type » (`program.starterList`). Pas dans la démo. Fiche
   « Déroulé » du guide.

@@ -320,7 +320,7 @@ const groups: Group[] = [
         body: <P>Ajoute les moments dans l'ordre (accueil, discours, repas…) avec leur <strong>durée</strong> : chacun commence à la fin
           du précédent, le premier au début de l’événement, et les heures se recalculent toutes seules. Un moment peut aussi commencer à une
           <strong> heure précise</strong> : il se range tout seul à sa place, <strong>en séquence</strong> (la suite vient après lui) ou
-          <strong> en parallèle</strong> (en même temps que d'autres moments, sans décaler la suite). Pour chacun : lieu ou salle, responsables (prévenus <strong>10 minutes avant</strong>), matériel et
+          <strong> en parallèle</strong> (en même temps que d'autres moments, sans décaler la suite). Pour chacun : lieu ou salle, responsables (prévenus quand on leur confie le moment ou que son heure ou son lieu change, puis <strong>une heure et 10 minutes avant</strong> ; « Mes moments », « Ajouter à mon agenda » et « En bref » leur montrent leurs moments). Chaque moment est soit du <strong>programme des invités</strong>, soit de la <strong>préparation</strong> (coulisses, en gris) ; « Copier le programme » ne reprend que celui des invités, matériel et
           technique, remarques ; les bénévoles du Planning prévus à ce moment s'affichent aussi. Le soir même, le moment en cours est
           mis en évidence avec le suivant, et <strong>« +15 min »</strong> décale toute la suite quand on prend du retard. « Copier le
           programme » donne les heures et les titres, à coller dans l’événement qui annonce la soirée aux invités ; « Feuille de route » crée

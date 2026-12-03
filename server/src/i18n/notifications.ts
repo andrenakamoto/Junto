@@ -171,6 +171,12 @@ export const NOTIFICATIONS: Record<string, [string, string, string]> = {
   '⏰ « {0} » est à faire pour demain': ['⏰ «{0}» ist morgen fällig', '⏰ «{0}» è da fare per domani', '⏰ “{0}” is due tomorrow'],
   '⏰ « {0} » est à faire d’ici {1} jours': ['⏰ «{0}» ist in {1} Tagen fällig', '⏰ «{0}» è da fare entro {1} giorni', '⏰ “{0}” is due in {1} days'],
   // Déroulé (lib/program.ts)
+  '⏰ Ton moment « {0} » commence à {1}, dans {2} minutes': ['⏰ Dein Programmpunkt «{0}» beginnt um {1}, in {2} Minuten', '⏰ Il tuo momento «{0}» inizia alle {1}, tra {2} minuti', '⏰ Your item “{0}” starts at {1}, in {2} minutes'],
+  '⏰ Tes prochains moments : {0}': ['⏰ Deine nächsten Programmpunkte: {0}', '⏰ I tuoi prossimi momenti: {0}', '⏰ Your next items: {0}'],
+  '📋 @{0} t’a confié « {1} » ({2})': ['📋 @{0} hat dir «{1}» übertragen ({2})', '📋 @{0} ti ha affidato «{1}» ({2})', '📋 @{0} gave you “{1}” ({2})'],
+  '📋 @{0} t’a confié « {1} » dans le déroulé': ['📋 @{0} hat dir «{1}» im Ablauf übertragen', '📋 @{0} ti ha affidato «{1}» nella scaletta', '📋 @{0} gave you “{1}” in the run of show'],
+  '🕒 « {0} » : nouvel horaire, {1}': ['🕒 «{0}»: neue Zeit, {1}', '🕒 «{0}»: nuovo orario, {1}', '🕒 “{0}”: new time, {1}'],
+  '📍 « {0} » : nouveau lieu, {1}': ['📍 «{0}»: neuer Ort, {1}', '📍 «{0}»: nuovo luogo, {1}', '📍 “{0}”: new place, {1}'],
   '🎬 « {0} » commence à {1}, dans {2} minutes': ['🎬 «{0}» beginnt um {1}, in {2} Minuten', '🎬 «{0}» inizia alle {1}, tra {2} minuti', '🎬 “{0}” starts at {1}, in {2} minutes'],
   // Matériel (lib/equipment.ts)
   '📦 Pense à rendre « {0} »': ['📦 Denk daran, «{0}» zurückzugeben', '📦 Ricordati di restituire «{0}»', '📦 Remember to return “{0}”'],

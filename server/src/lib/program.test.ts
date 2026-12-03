@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { delayChanges, indexForStart, moveItem, parseProgramInput, reminderDueFor, scheduleItems } from './program';
+import { delayChanges, indexForStart, moveItem, parseProgramInput, reminderDueFor, scheduleItems, hourReminderDue, hourReminderText, slotText } from './program';
 
 const at = (hhmm: string) => new Date(`2026-12-04T${hhmm}:00Z`);
 const item = (id: string, durationMin: number, fixedStart: Date | null = null) => ({ id, durationMin, fixedStart });
@@ -70,5 +70,30 @@ describe('moveItem / rappels / saisie', () => {
     expect(parseProgramInput({ title: 'X', durationMin: -5 })).toHaveProperty('error');
     expect(parseProgramInput({ title: 'X', fixedStart: { gt: '' } })).toHaveProperty('error');
     expect(parseProgramInput({ title: '' })).toHaveProperty('error');
+  });
+});
+
+describe('rappel d’une heure (2026-12-03)', () => {
+  const now = new Date('2026-12-05T17:00:00Z').getTime();
+  const at = (min: number) => new Date(now + min * 60000);
+  it('dans l’heure, mais pas dans les 10 dernières minutes', () => {
+    expect(hourReminderDue(at(45), null, now)).toBe(true);
+    expect(hourReminderDue(at(60), null, now)).toBe(true);
+    expect(hourReminderDue(at(61), null, now)).toBe(false);
+    expect(hourReminderDue(at(8), null, now)).toBe(false);
+    expect(hourReminderDue(at(-5), null, now)).toBe(false);
+  });
+  it('une seule fois par heure de début, à nouveau si le moment bouge', () => {
+    expect(hourReminderDue(at(45), at(45), now)).toBe(false);
+    expect(hourReminderDue(at(50), at(45), now)).toBe(true);
+  });
+  it('texte : un moment, ou la liste', () => {
+    expect(hourReminderText([{ title: 'Accueil', start: at(45) }], now)).toBe('⏰ Ton moment « Accueil » commence à 18h45, dans 45 minutes');
+    expect(hourReminderText([{ title: 'Accueil', start: at(45) }, { title: 'Repas', start: at(120) }], now)).toBe('⏰ Tes prochains moments : 18h45 Accueil · 20h00 Repas');
+  });
+  it('horaire', () => {
+    expect(slotText(at(0), at(30))).toBe('18h00 – 18h30');
+    expect(slotText(at(0), at(0))).toBe('18h00');
+    expect(slotText(null, null)).toBe(null);
   });
 });

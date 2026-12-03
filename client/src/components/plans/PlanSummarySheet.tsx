@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Calendar, Camera, Car, Check, Copy, HandHeart, Images, ListChecks, ListTodo, MapPin, PiggyBank, Receipt, ShoppingBasket, Users, X } from 'lucide-react';
+import { AlertTriangle, Calendar, Camera, Car, Check, Clapperboard, Copy, HandHeart, Images, ListChecks, ListTodo, MapPin, PiggyBank, Receipt, ShoppingBasket, Users, X } from 'lucide-react';
 import api from '../../services/api';
 import { intlLocale, t } from '../../i18n';
 import { shortDateTime } from '../../lib/dates';
@@ -30,6 +30,8 @@ interface Summary {
   pot: { forWhom: string | null; currency: string; amount: number | null; status: 'none' | 'pledged' | 'paid' | 'received' } | null;
   shifts: { title: string; startsAt: string | null; endsAt: string | null }[];
   /** Mes tâches pas terminées (fonction « Tâches ») ; absent avant le 2026-10-29 */
+  /** Moments du Déroulé confiés à la personne (2026-12-03) */
+  moments?: { title: string; start: string | null; end: string | null; place: string | null }[];
   tasks?: { count: number; late: number; next: { title: string; dueDate: string | null; late: boolean } } | null;
   todo: { polls: number; matches: number };
   photos: number;
@@ -96,6 +98,16 @@ function rows(s: Summary): Row[] {
     const next = s.shifts.find(sh => sh.startsAt && new Date(sh.endsAt ?? sh.startsAt).getTime() >= now) ?? s.shifts.find(sh => sh.startsAt);
     const sub = next ? t('plan.summary.shiftNext', { title: next.title, when: shiftWhen(next) }) : t('plan.summary.shiftFirst', { title: s.shifts[0].title });
     out.push({ key: 'shifts', Icon: HandHeart, text: t('plan.summary.shiftsMany', { count: s.shifts.length }), sub, tab: 'benevoles' });
+  }
+  // Moments du Déroulé : le détail s'il n'y en a qu'un ; sinon le nombre et le prochain
+  const moments = s.moments ?? [];
+  const momentWhen = (m: (typeof moments)[number]) => [m.start ? `${shortDateTime(m.start)}${m.end && m.end !== m.start ? ` – ${time(m.end)}` : ''}` : null, m.place].filter(Boolean).join(' · ') || undefined;
+  if (moments.length === 1) {
+    out.push({ key: 'moment', Icon: Clapperboard, text: t('plan.summary.moment', { title: moments[0].title }), sub: momentWhen(moments[0]), tab: 'deroule' });
+  } else if (moments.length > 1) {
+    const now = Date.now();
+    const next = moments.find(m => m.start && new Date(m.end ?? m.start).getTime() >= now) ?? moments[0];
+    out.push({ key: 'moments', Icon: Clapperboard, text: t('plan.summary.momentsMany', { count: moments.length }), sub: t('plan.summary.momentNext', { title: next.title, when: momentWhen(next) ?? '' }).replace(/, $/, ''), tab: 'deroule' });
   }
   if (s.tasks) {
     const tk = s.tasks;
