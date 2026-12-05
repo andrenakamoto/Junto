@@ -164,7 +164,7 @@ export default function AlbumPage() {
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* En-tête */}
       {/* EvLY.ch tout en haut : les invités arrivent souvent ici sans connaître EvLY */}
-      <a href="https://www.evly.ch" target="_blank" rel="noopener" className="block bg-slate-900 text-center text-white text-sm font-bold tracking-wide py-2 hover:bg-slate-800" style={{ paddingTop: 'calc(0.5rem + var(--sa-top, 0px))' }}>
+      <a href="https://www.evly.ch" target="_blank" rel="noopener" className="block bg-slate-900 text-center text-white text-2xl sm:text-3xl font-extrabold tracking-wide py-3 hover:bg-slate-800" style={{ paddingTop: 'calc(0.75rem + var(--sa-top, 0px))' }}>
         EvLY<span className="text-[#ea5a2b]">.ch</span>
       </a>
       <header className="bg-gradient-to-br from-indigo-600 via-indigo-500 to-rose-500 text-white px-5 pt-6 pb-8">
@@ -194,17 +194,6 @@ export default function AlbumPage() {
           </button>
           {progress && <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress.done / progress.total * 100}%` }} /></div>}
           <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
-          <div className="border-t border-slate-100 pt-3">
-            <p className="text-xs font-semibold text-slate-500 text-center mb-2">{t('album.page.shareTitle')}</p>
-            <div className="flex gap-2">
-              <button onClick={shareWhatsApp} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1fb855] text-white text-sm font-semibold">
-                <MessageCircle size={16} />WhatsApp
-              </button>
-              <button onClick={copyLink} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
-                {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}{copied ? t('album.page.linkCopied') : t('album.page.copyLink')}
-              </button>
-            </div>
-          </div>
           {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount, max: album.maxPerDevice })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
@@ -276,6 +265,19 @@ export default function AlbumPage() {
             <Download size={18} />{t('album.page.zip')}
           </a>
         )}
+
+        {/* Envoyer le lien : en bas de page, après les photos (2026-12-05) */}
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-4">
+          <p className="text-sm font-semibold text-slate-600 text-center mb-3">{t('album.page.shareTitle')}</p>
+          <div className="flex gap-2">
+            <button onClick={shareWhatsApp} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-[#25D366] hover:bg-[#1fb855] text-white font-semibold">
+              <MessageCircle size={18} />WhatsApp
+            </button>
+            <button onClick={copyLink} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">
+              {copied ? <Check size={18} className="text-emerald-600" /> : <Copy size={18} />}{copied ? t('album.page.linkCopied') : t('album.page.copyLink')}
+            </button>
+          </div>
+        </div>
 
         {!loggedIn && (
           <div className="rounded-2xl bg-slate-900 text-white p-5 space-y-2">
