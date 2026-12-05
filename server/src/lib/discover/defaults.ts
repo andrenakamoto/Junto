@@ -1,6 +1,7 @@
 import prisma from '../prisma';
 import { GENEVA_TYPE_MAP } from './openagenda';
 import { fillMissingCoords } from './geo';
+import { syncPlanPoster } from './planPublish';
 import { CANTONS, OSM_FRENCH_REGIONS, SWISS_REGIONS } from './model';
 import { FR_REGIONS } from './france';
 
@@ -79,6 +80,10 @@ export async function ensureDiscoverSources() {
     where: { key: 'partner-eventfrog', type: 'partner' },
     data: { name: ef.name, type: ef.type, region: ef.region, autoPublish: ef.autoPublish, config: ef.config as any, license: ef.license, licenseUrl: ef.licenseUrl, attribution: ef.attribution },
   });
+  // Annonces de Plans déjà publiées : leur affiche devient leur image (2026-12-05)
+  for (const ev of await prisma.discoverEvent.findMany({ where: { planId: { not: null } }, select: { planId: true } })) {
+    await syncPlanPoster(ev.planId!).catch(e => console.error('[discover] affiche', e));
+  }
   const manual = await prisma.discoverSource.findUnique({ where: { key: 'manual' } });
   if (!manual) return;
   for (const p of MANUAL_PLACES) {

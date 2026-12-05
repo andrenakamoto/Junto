@@ -17,6 +17,7 @@ import { messageInclude } from '../lib/messageInclude';
 import { withPlainContent } from '../lib/messageCrypto';
 import { MAX_TASK_DOCS, OTHER_FILE_MAX_BYTES, TASK_DOCS_SECTION, TASK_DOC_MAX_BYTES, taskDocType } from '../lib/taskDocs';
 import { assignablePeople, notifyTask, TASKS_DISABLED_ERROR } from '../lib/tasks';
+import { syncPlanPoster } from '../lib/discover/planPublish';
 
 const router = Router();
 const FILES_RESERVED_ERROR = 'Seuls le créateur de l’événement et les organisateurs du Cercle ajoutent des photos et fichiers';
@@ -144,6 +145,8 @@ router.post('/plans/:planId', uploadOne, async (req: AuthRequest, res) => {
 
     const { url: _url, publicId: _publicId, ...safe } = attachment;
     res.json(safe);
+    // Événement publié dans Découvrir : sa nouvelle affiche y devient l'image de l'annonce
+    if (viaPoster) syncPlanPoster(plan.id).catch(e => console.error('[discover poster]', e));
     // Document des Tâches : les participants sont prévenus (app + push), comme pour les autres activités des Tâches
     if (viaTasks) {
       const io = req.app.get('io');
@@ -463,6 +466,7 @@ router.delete('/:id', async (req: AuthRequest, res) => {
     await prisma.attachment.delete({ where: { id: req.params.id } });
 
     res.json({ deleted: true });
+    if (att.name.startsWith('affiche-')) syncPlanPoster(att.planId).catch(e => console.error('[discover poster]', e));
     // Photo envoyée dans le chat : le message reste, affiché « Photo retirée » chez tout le monde
     if (linked) {
       const message = await prisma.message.findUnique({ where: { id: linked.id }, include: messageInclude });

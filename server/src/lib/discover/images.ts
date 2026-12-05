@@ -3,7 +3,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import sharp from 'sharp';
 import prisma from '../prisma';
-import { STORAGE_DIR } from '../storage';
+import { STORAGE_DIR, readStored } from '../storage';
 
 // Images des événements de Découvrir (Eventfrog, 2026-10-26). Règle d'Eventfrog : jamais d'adresse de leurs images dans l'app,
 // une copie chez nous, avec le crédit fourni. Seulement pour les 14 prochains jours (ce que Découvrir montre), réduites à 600 px
@@ -16,6 +16,10 @@ export const imageFile = (key: string) => path.join(DIR, `${key}.jpg`);
 // Grande version (2026-11-21, image touchée dans Découvrir) : faite seulement à la demande, d'après l'image d'origine
 export const largeImageFile = (key: string) => path.join(DIR, `${key}-l.jpg`);
 
+// imageSource d'une annonce de Plan dont l'image est l'affiche du Plan
+export const POSTER_PREFIX = 'poster:';
+export async function ensureImageDir() { await fs.mkdir(DIR, { recursive: true }); }
+
 export interface SourceImage { url: string; credit: string | null }
 
 async function download(url: string, width = 600, quality = 72): Promise<Buffer> {
@@ -24,6 +28,11 @@ async function download(url: string, width = 600, quality = 72): Promise<Buffer>
   if (!res.ok) throw new Error(`image ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length > MAX_BYTES) throw new Error('image trop lourde');
+  return shrinkImage(buf, width, quality);
+}
+
+// Réduite et refaite par sharp : plus aucune métadonnée
+export function shrinkImage(buf: Buffer, width = 600, quality = 72): Promise<Buffer> {
   return sharp(buf, { limitInputPixels: 50_000_000 }).rotate().resize({ width, height: width, fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality, mozjpeg: true }).toBuffer(); // refaite par sharp : plus aucune métadonnée
 }
@@ -80,6 +89,14 @@ export async function largeImage(key: string): Promise<string | null> {
     try {
       const ev = await prisma.discoverEvent.findFirst({ where: { imageKey: key }, select: { imageSource: true } });
       if (!ev?.imageSource) { failedLarge.add(key); return null; }
+      // Affiche d'un Plan publié (« poster:<id de la pièce jointe> ») : refaite d'après le fichier du Plan
+      const posterId = ev.imageSource.startsWith(POSTER_PREFIX) ? ev.imageSource.slice(POSTER_PREFIX.length) : null;
+      if (posterId) {
+        const att = await prisma.attachment.findUnique({ where: { id: posterId } });
+        if (!att) { failedLarge.add(key); return null; }
+        await fs.writeFile(file, await shrinkImage(await readStored(att), 1200, 80));
+        return file;
+      }
       await fs.writeFile(file, await download(ev.imageSource, 1200, 80));
       return file;
     } catch {

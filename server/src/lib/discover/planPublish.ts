@@ -8,6 +8,10 @@ import { isCategory, isRegion } from './model';
 import { discoverCache } from './sync';
 import { withCoords } from './geo';
 import type { Region } from './model';
+import { promises as fs } from 'fs';
+import { randomUUID } from 'crypto';
+import { readStored } from '../storage';
+import { POSTER_PREFIX, ensureImageDir, imageFile, largeImageFile, shrinkImage } from './images';
 
 // Publier un Plan dans Découvrir (2026-10-23) : réservé aux comptes autorisés à la main dans le panneau admin
 // (User.canPublishDiscover, ou administrateur), créateurs du Plan ou gestionnaires de son Cercle, pour un Plan en
@@ -63,12 +67,42 @@ export async function publishPlan(planId: string, region: unknown, category: unk
     create: { ...data, planId, sourceId: source.id, externalId: planId, createdById: userId },
     update: data,
   });
+  await syncPlanPoster(planId).catch(e => console.error('[discover poster]', e));
   discoverCache.clear();
   return { ok: true };
 }
 
+async function removeImage(key: string | null) {
+  if (!key) return;
+  await fs.rm(imageFile(key), { force: true });
+  await fs.rm(largeImageFile(key), { force: true });
+}
+
+// Image de l'annonce (2026-12-05) = l'affiche du Plan (pièce jointe « affiche-… »), copiée et réduite comme les images
+// d'Eventfrog (Découvrir est public : jamais l'adresse du fichier du Plan). Sans affiche, pas d'image.
+export async function syncPlanPoster(planId: string) {
+  const ev = await prisma.discoverEvent.findUnique({ where: { planId }, select: { id: true, imageKey: true, imageSource: true } });
+  if (!ev) return;
+  const poster = await prisma.attachment.findFirst({
+    where: { planId, name: { startsWith: 'affiche-' }, resourceType: 'image' }, orderBy: { createdAt: 'desc' },
+  });
+  const source = poster ? POSTER_PREFIX + poster.id : null;
+  if (ev.imageSource === source && (!source || ev.imageKey)) return;
+  let key: string | null = null;
+  if (poster) {
+    await ensureImageDir();
+    key = randomUUID();
+    await fs.writeFile(imageFile(key), await shrinkImage(await readStored(poster)));
+  }
+  await prisma.discoverEvent.update({ where: { id: ev.id }, data: { imageKey: key, imageSource: source, imageCredit: null } });
+  await removeImage(ev.imageKey);
+  discoverCache.clear();
+}
+
 export async function unpublishPlan(planId: string) {
+  const ev = await prisma.discoverEvent.findUnique({ where: { planId }, select: { imageKey: true } });
   await prisma.discoverEvent.deleteMany({ where: { planId } });
+  await removeImage(ev?.imageKey ?? null).catch(() => {});
   discoverCache.clear();
 }
 
@@ -79,6 +113,7 @@ export async function refreshPlanDiscover(planId: string) {
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan || publishBlocker(plan)) { await unpublishPlan(planId); return; }
   await prisma.discoverEvent.update({ where: { id: link.id }, data: withCoords({ ...fields(plan), latitude: null, longitude: null }, link.region as Region) });
+  await syncPlanPoster(planId).catch(e => console.error('[discover poster]', e));
   discoverCache.clear();
 }
 
