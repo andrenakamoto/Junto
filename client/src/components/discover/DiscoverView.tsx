@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { isWideScreen } from '../../lib/layout';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Eye, Users, List, Map as MapIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Eye, CalendarDays, Users, List, Map as MapIcon, Loader2 } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -155,7 +155,8 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
   const sessions = shown.filter(e => e.sessions);
   const single = shown.filter(e => !e.multiDay);
   const byDay = new Map<string, DiscoverEvent[]>();
-  for (const e of single) { const k = dayKey(e.startAt); byDay.set(k, [...(byDay.get(k) ?? []), e]); }
+  // Sans heure connue : après les événements à heure fixe du même jour (sinon tous en tête, à « minuit »)
+  for (const e of [...single.filter(x => !x.noTime), ...single.filter(x => x.noTime)]) { const k = dayKey(e.startAt); byDay.set(k, [...(byDay.get(k) ?? []), e]); }
 
   const pill = (active: boolean) => `px-3 py-1.5 rounded-full border text-[13px] font-medium transition-colors ${active ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
 
@@ -426,6 +427,8 @@ function EventCard({ e, onGo, onReport, onHide, credit, showDate }: { e: Discove
           ? <><span className="block text-[10px] uppercase tracking-wide leading-tight">{t('discover.sessionsTop')}</span><span className="block text-[12px] font-bold leading-tight">{t('discover.sessionsBottom')}</span></>
           : e.multiDay
           ? <><span className="block text-[10px] uppercase tracking-wide">{t('discover.until')}</span><span className="block text-[13px] font-bold">{shortDate(e.endAt ?? e.startAt)}</span></>
+          : e.noTime
+          ? (showDate ? <span className="block text-[13px] font-bold leading-tight">{shortDate(e.startAt)}</span> : <CalendarDays size={20} className="mx-auto my-0.5" aria-hidden />)
           : <>{showDate && <span className="block text-[10px] uppercase tracking-wide leading-tight">{shortDate(e.startAt)}</span>}<span className="block text-[15px] font-bold">{timeLabel(e.startAt)}</span></>}
       </div>
       <div className="flex-1 min-w-0 space-y-1.5">

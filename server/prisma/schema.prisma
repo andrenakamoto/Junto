@@ -979,6 +979,7 @@ model MessageReport {
   createdAt  DateTime  @default(now())
   resolvedAt DateTime?
   resolution String? // deleted | dismissed
+  resolvedById String? // administrateur qui a traité le signalement (historique du panneau admin)
 
   @@unique([reporterId, kind, messageId])
   @@index([resolvedAt])
@@ -1917,6 +1918,7 @@ model PhotoReport {
   createdAt  DateTime  @default(now())
   resolvedAt DateTime?
   resolution String? // removed | dismissed
+  resolvedById String? // administrateur qui a traité le signalement (historique du panneau admin)
 
   @@unique([reporterId, kind, targetId, photoKey])
   @@index([resolvedAt])
@@ -2021,6 +2023,7 @@ model DiscoverEvent {
   endAt       DateTime?
   multiDay    Boolean        @default(false)
   dateLabel   String? // « 26 - 29 octobre » pour un événement sur plusieurs jours
+  noTime      Boolean        @default(false) // heure inconnue (DATAtourisme sans heure) : startAt à minuit, heure pas affichée
   url         String? // « Plus d'infos » : site de l'organisateur ou de la source
   // Image (Eventfrog, 2026-10-26) : copie réduite chez nous (lib/discover/images.ts), crédit affiché avec elle ; imageSource = adresse
   // d'origine, jamais envoyée aux clients (sert à repérer une image changée)

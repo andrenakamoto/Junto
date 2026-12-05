@@ -40,7 +40,9 @@ export function DiscoverGoModal({ event, place, onClose }: { event?: DiscoverEve
     // Événement sur plusieurs jours (exposition, festival…) : une sortie de 3 heures à ajuster, pas toute la durée,
     // et aujourd'hui plutôt que le premier jour s'il a déjà commencé
     const multi = event.multiDay || (!!event.endAt && new Date(event.endAt).toDateString() !== new Date(event.startAt).toDateString());
-    const start = multi ? outingStart(event.startAt) : new Date(event.startAt);
+    // Heure inconnue : 14 h ce jour-là, à ajuster dans la fenêtre
+    const startAt = event.noTime ? atHour(event.startAt, 14) : event.startAt;
+    const start = multi ? outingStart(startAt) : new Date(startAt);
     const end = multi || !event.endAt ? new Date(start.getTime() + 3 * 3600e3).toISOString() : event.endAt;
     return (
       <CreatePlanModal
@@ -78,6 +80,12 @@ export function DiscoverGoModal({ event, place, onClose }: { event?: DiscoverEve
       )}
     </Modal>
   );
+}
+
+function atHour(iso: string, hour: number): string {
+  const d = new Date(iso);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
 }
 
 // Aujourd'hui à l'heure de début de l'événement (heure suivante si elle est passée), jamais avant son premier jour

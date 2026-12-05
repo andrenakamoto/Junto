@@ -12,7 +12,7 @@ import { FR_DEPARTMENTS } from './france';
 export interface DatatourismeConfig { departments: string[] }
 
 const API = 'https://api.datatourisme.fr/v1/entertainmentAndEvent';
-const FIELDS = 'uuid,label,type,takesPlaceAt,isLocatedAt,hasBeenCreatedBy,lastUpdate,hasContact';
+const FIELDS = 'uuid,label,type,takesPlaceAt,isLocatedAt,hasBeenCreatedBy,lastUpdate,hasContact,uri';
 // Département → région d'EvLY (codes des sources, comme les cantons)
 export const DEPARTMENT_REGION: Record<string, Region> = Object.fromEntries(Object.keys(FR_DEPARTMENTS).map(c => [c, `f${c}` as Region]));
 
@@ -77,15 +77,18 @@ export function normalizeDatatourismeEvent(o: any, from: Date, to: Date): (Norma
   const lon = typeof loc.geo?.longitude === 'number' ? loc.geo.longitude : null;
   const types: string[] = Array.isArray(o.type) ? o.type : [];
   const category = categoryOfTypes(types);
-  const contact = first(o.hasContact) ?? {};
-  const url = cleanUrl(first(contact.homepage)) ?? cleanUrl(first(o.hasBeenCreatedBy?.homepage)) ?? null;
+  // Site de l'événement : le premier contact qui en a un (souvent pas le premier contact), sinon l'office de tourisme
+  const contacts: any[] = Array.isArray(o.hasContact) ? o.hasContact : o.hasContact ? [o.hasContact] : [];
+  // Ni l'un ni l'autre (un événement sur deux, souvent un simple téléphone) : sa fiche publique sur data.datatourisme.fr
+  const sheet = typeof o.uri === 'string' && /^https:\/\/data\.datatourisme\.fr\//.test(o.uri) ? cleanUrl(o.uri) : null;
+  const url = contacts.map(c => cleanUrl(first(c?.homepage))).find(Boolean) ?? cleanUrl(first(o.hasBeenCreatedBy?.homepage)) ?? sheet ?? null;
   const base = {
     title, place, city, address, latitude: lat, longitude: lon, category, family: category === 'famille', priceText: null,
     status: 'scheduled' as const, url, region, credit: creditOf(o),
   };
   const out: (NormalizedEvent & { region?: Region; credit: string })[] = [];
   const periods = (Array.isArray(o.takesPlaceAt) ? o.takesPlaceAt : [])
-    .map((p: any) => ({ start: parisWall(p.startDate, p.startTime), end: parisWall(p.endDate ?? p.startDate, p.endTime ?? '23:59'), startDate: p.startDate as string, endDate: (p.endDate ?? p.startDate) as string }))
+    .map((p: any) => ({ start: parisWall(p.startDate, p.startTime), end: parisWall(p.endDate ?? p.startDate, p.endTime ?? '23:59'), startDate: p.startDate as string, endDate: (p.endDate ?? p.startDate) as string, noTime: !/^\d{1,2}:\d{2}/.test(p.startTime ?? '') }))
     .filter((p: any) => p.start && p.end && p.end >= from && p.start <= to)
     .sort((a: any, b: any) => a.start - b.start);
   for (const p of periods.slice(0, 12)) {
@@ -93,7 +96,7 @@ export function normalizeDatatourismeEvent(o: any, from: Date, to: Date): (Norma
     const multiDay = days >= 2;
     const end = p.end < p.start ? null : p.end;
     out.push({
-      ...base, externalId: `${o.uuid}:${p.startDate}`, startAt: p.start, endAt: end, multiDay,
+      ...base, externalId: `${o.uuid}:${p.startDate}`, startAt: p.start, endAt: end, multiDay, noTime: p.noTime,
       dateLabel: multiDay ? `${dmy(p.startDate)} – ${dmy(p.endDate)}` : null,
     });
   }

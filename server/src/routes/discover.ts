@@ -131,7 +131,7 @@ router.get('/', async (req, res) => {
       where: { AND: [near, { OR: [{ endAt: { gte: now } }, { endAt: null, startAt: { gte: new Date(now.getTime() - 3 * 3600e3) } }] }], state: 'published', startAt: { lte: until } },
       orderBy: { startAt: 'asc' },
       take: 3000,
-      select: { id: true, title: true, place: true, city: true, address: true, category: true, family: true, priceText: true, status: true, startAt: true, endAt: true, multiDay: true, dateLabel: true, url: true, sourceId: true, planId: true, latitude: true, longitude: true, imageKey: true, imageCredit: true, credit: true },
+      select: { id: true, title: true, place: true, city: true, address: true, category: true, family: true, priceText: true, status: true, startAt: true, endAt: true, multiDay: true, dateLabel: true, noTime: true, url: true, sourceId: true, planId: true, latitude: true, longitude: true, imageKey: true, imageCredit: true, credit: true },
     }),
     prisma.discoverPlace.findMany({
       where: { ...near, state: 'published' },

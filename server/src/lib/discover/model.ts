@@ -115,6 +115,8 @@ export interface NormalizedEvent {
   endAt: Date | null;
   multiDay: boolean;
   dateLabel: string | null;
+  /** Heure de début inconnue (startAt = minuit) */
+  noTime?: boolean;
   url: string | null;
   // Connecteurs qui couvrent plusieurs régions et la connaissent (DATAtourisme : le département)
   region?: Region;

@@ -15,6 +15,8 @@ export interface DiscoverEvent {
   /** Rue, NPA et ville du lieu, si la source la donne (2026-11-17) */
   address?: string | null;
   priceText: string | null; status: string; startAt: string; endAt: string | null; multiDay: boolean; dateLabel: string | null;
+  /** Heure de début inconnue (2026-12-05) : seule la date compte, pas d'heure affichée */
+  noTime?: boolean;
   /** Séances à plusieurs dates dont on ne connaît que la première et la dernière (Eventfrog, hors expositions et festivals) */
   sessions?: boolean;
   url: string | null; sourceId: string;

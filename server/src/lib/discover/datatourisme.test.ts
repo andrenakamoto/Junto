@@ -27,6 +27,22 @@ describe('DATAtourisme', () => {
     expect(rows[0].category).toBe('animation');
     expect(rows[0].multiDay).toBe(false);
   });
+  it('heure inconnue : noTime (pas de « 00:00 » affiché)', () => {
+    expect(normalizeDatatourismeEvent(MARCHE, from, to)[0].noTime).toBe(false);
+    const concert = { ...MARCHE, uuid: 'c', takesPlaceAt: [{ startDate: '2026-11-12', endDate: '2026-11-12' }] };
+    const [row] = normalizeDatatourismeEvent(concert, from, to);
+    expect(row.noTime).toBe(true);
+    expect(row.startAt.toISOString()).toBe('2026-11-11T23:00:00.000Z'); // minuit à Paris
+  });
+  it('lien : le premier contact qui a un site, pas seulement le premier contact', () => {
+    const o = { ...MARCHE, uuid: 'l', hasBeenCreatedBy: { legalName: 'OT' }, hasContact: [{ telephone: ['+33 6 00 00 00 00'] }, { homepage: ['https://club.example.fr/'] }] };
+    expect(normalizeDatatourismeEvent(o, from, to)[0].url).toBe('https://club.example.fr/');
+  });
+  it('sans site : la fiche DATAtourisme de l’événement', () => {
+    const o = { ...MARCHE, uuid: 'f', uri: 'https://data.datatourisme.fr/32/4f7a5900', hasBeenCreatedBy: { legalName: 'OT' }, hasContact: [{ telephone: ['+33 6 00 00 00 00'] }] };
+    expect(normalizeDatatourismeEvent(o, from, to)[0].url).toBe('https://data.datatourisme.fr/32/4f7a5900');
+    expect(normalizeDatatourismeEvent({ ...o, uri: 'https://ailleurs.example/x' }, from, to)[0].url).toBeNull();
+  });
   it('crédit : auteur et date de mise à jour (licence)', () => {
     expect(creditOf(MARCHE)).toBe('Office de Tourisme du Pays de Gex · DATAtourisme, mise à jour 09.10.2026');
   });
