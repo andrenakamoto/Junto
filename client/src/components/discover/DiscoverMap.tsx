@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { LocateFixed, Loader2, X } from 'lucide-react';
 import { DiscoverEvent, DiscoverPlace, KIND_EMOJI } from '../../lib/discover';
+import { Capacitor } from '@capacitor/core';
 import { t } from '../../i18n';
 
 // Carte de Découvrir (2026-11-14) : fond de carte de swisstopo (carte nationale, gratuite, « © swisstopo »), une épingle par
@@ -141,7 +142,8 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
   }, [items]);
 
   // Le premier relevé est souvent approximatif (réseau, Wi-Fi) : on suit la position quelques secondes et on l'affine jusqu'à
-  // une précision de 30 m (ou 20 s), sans jamais reprendre une position gardée en mémoire (maximumAge 0)
+  // une précision de 30 m (ou 20 s), sans jamais reprendre une position gardée en mémoire (maximumAge 0).
+  // App Android : position approximative seulement (pas d'ACCESS_FINE_LOCATION, règle Google Play) — un seul relevé suffit.
   const watchRef = useRef<number | null>(null);
   const stopWatch = () => { if (watchRef.current != null) { navigator.geolocation.clearWatch(watchRef.current); watchRef.current = null; } };
   useEffect(() => stopWatch, []);
@@ -152,6 +154,7 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
     if (!navigator.geolocation) { setLocError(true); return; }
     stopWatch();
     setLocating(true);
+    const coarseOnly = Capacitor.getPlatform() === 'android';
     let best = Infinity, first = true;
     const stopAt = Date.now() + 20000;
     watchRef.current = navigator.geolocation.watchPosition(pos => {
@@ -166,11 +169,11 @@ export function DiscoverMap({ items, center, radiusKm, here, renderSelected }: {
         if (first) m.setView(at, Math.max(m.getZoom(), 15)); else m.panTo(at);
         first = false;
       }
-      if (acc <= 30 || Date.now() > stopAt) { setLocating(false); stopWatch(); }
+      if (coarseOnly || acc <= 30 || Date.now() > stopAt) { setLocating(false); stopWatch(); }
     }, () => {
       stopWatch(); setLocating(false);
       if (first) { setLocError(true); setTimeout(() => setLocError(false), 5000); }
-    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    }, { enableHighAccuracy: !coarseOnly, timeout: 20000, maximumAge: 0 });
     // Filet de sécurité : la recherche s'arrête de toute façon après 20 s
     setTimeout(() => { if (watchRef.current != null) { stopWatch(); setLocating(false); } }, 21000);
   }
