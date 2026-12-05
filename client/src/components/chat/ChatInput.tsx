@@ -3,6 +3,8 @@ import { useState, useRef, useEffect, KeyboardEvent, ChangeEvent } from 'react';
 import { useBackClose } from '../../lib/backClose';
 import { Send, X, ImagePlus, Loader2, Camera, Images, Mic, Trash2 } from 'lucide-react';
 import { t } from '../../i18n';
+import { useAuth } from '../../contexts/AuthContext';
+import { readDraft, saveDraft } from '../../lib/chatDraft';
 import { isTouchDevice, sendsOnEnter } from '../../lib/keyboard';
 
 interface ReplyTarget {
@@ -20,14 +22,26 @@ interface Props {
   onSendPhoto?: (file: File, caption: string) => Promise<void>;
   /** Envoyer un message vocal ; absent : pas de bouton micro */
   onSendVoice?: (audio: Blob, seconds: number) => Promise<void>;
+  /** Garder le texte pas encore envoyé de ce chat (« plan:<id> », « circle:<id> », « poll:<id> ») */
+  draftKey?: string;
 }
 
 const VOICE_MAX_SECONDS = 120;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function ChatInput({ onSend, members = [], replyTo, onCancelReply, onSendPhoto, onSendVoice }: Props) {
+export function ChatInput({ onSend, members = [], replyTo, onCancelReply, onSendPhoto, onSendVoice, draftKey }: Props) {
   const offline = useOffline();
-  const [value, setValue] = useState('');
+  const { user } = useAuth();
+  // Brouillon : relu à l'ouverture (et quand on passe à un autre chat), enregistré à chaque frappe
+  const storeKey = draftKey && user ? `${user.id}_${draftKey}` : null;
+  const keyRef = useRef(storeKey);
+  const [value, setValueState] = useState(() => readDraft(storeKey));
+  useEffect(() => {
+    if (keyRef.current === storeKey) return;
+    keyRef.current = storeKey;
+    setValueState(readDraft(storeKey));
+  }, [storeKey]);
+  const setValue = (v: string) => { setValueState(v); saveDraft(keyRef.current, v); };
   const [sendingPhoto, setSendingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const photoInputRef = useRef<HTMLInputElement>(null);

@@ -344,7 +344,7 @@ export function PollDetail({ pollId, circle, onBack, onClosed, onPlanCreated }: 
             ))}
             <div ref={endRef} />
           </div>
-          <ChatInput onSend={handleSend} members={audience.map(m => ({ pseudo: m.user.pseudo }))} />
+          <ChatInput draftKey={`poll:${pollId}`} onSend={handleSend} members={audience.map(m => ({ pseudo: m.user.pseudo }))} />
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import { clearOfflineCache } from '../lib/offlineCache';
+import { clearDrafts } from '../lib/chatDraft';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 import { registerPush, unregisterPush } from '../lib/push';
@@ -123,6 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   function logout() {
     clearOfflineCache();
+    clearDrafts();
     if (isDemo()) { exitDemo(); return; }
     unregisterPush(localStorage.getItem('estelle_token'));
     writeSessionToken(null);

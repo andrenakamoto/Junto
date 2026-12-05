@@ -1140,6 +1140,7 @@ export function PlanDetail({ plan, circleName, circleCode, circlePersonal = fals
               ) : plan.canWriteChat === false ? (
                 <p className="px-4 py-3 text-sm text-slate-500 bg-white border-t border-slate-200 text-center short:sticky short:bottom-0">{t('org.plan.readOnlyChat')}</p>
               ) : <ChatInput
+                draftKey={`plan:${plan.id}`}
                 onSend={handleSend}
                 onSendPhoto={isEnabled(plan, 'fichiers') && (plan.filesMode !== 'managers' || plan.canManageFiles) ? handleSendPhoto : undefined}
                 onSendVoice={isEnabled(plan, 'fichiers') && (plan.filesMode !== 'managers' || plan.canManageFiles) ? handleSendVoice : undefined}

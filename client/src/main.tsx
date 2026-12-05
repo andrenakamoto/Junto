@@ -8,6 +8,7 @@ import { ActivityBar } from './components/ui/ActivityBar';
 import { AuthProvider } from './contexts/AuthContext';
 import './index.css';
 import { captureSource } from './lib/source';
+import { pruneDrafts } from './lib/chatDraft';
 
 // iPhone / iPad (site et app) : iOS zoome sur tout champ dont le texte fait moins de 16 px, et la page reste zoomée ensuite.
 // Sur iOS, maximum-scale=1 coupe seulement ce zoom automatique (Safari laisse toujours zoomer en pinçant) ; pas sur Android,
@@ -19,6 +20,7 @@ captureSource();
 // iPhone : sans écouteur touchstart, :active (retour visuel au toucher, index.css) ne s'affiche pas
 document.addEventListener('touchstart', () => {}, { passive: true });
 
+pruneDrafts();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AuthProvider>
