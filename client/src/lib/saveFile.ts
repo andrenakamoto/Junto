@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { t } from '../i18n';
 
 // Enregistrer un fichier généré dans l'app (story, export .ics…).
 // - Site : téléchargement classique du navigateur.
@@ -18,6 +19,17 @@ export async function saveFile(blob: Blob, filename: string, title?: string): Pr
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return;
+  }
+
+  // Android : un PDF ou un ZIP (feuille de route, récapitulatif, procès-verbal…) se télécharge vraiment, dans le dossier
+  // public Documents › EvLY (Android 11 et plus ; en cas d'échec, menu de partage comme avant). iPhone : le menu de
+  // partage propose déjà « Enregistrer dans Fichiers ».
+  if (Capacitor.getPlatform() === 'android' && /\.(pdf|zip)$/i.test(filename)) {
+    try {
+      await Filesystem.writeFile({ path: `EvLY/${filename.replace(/[\\/:*?"<>|]/g, "-")}`, data: await blobToBase64(blob), directory: Directory.Documents, recursive: true });
+      alert(t('common.savedToDocuments'));
+      return;
+    } catch { /* Android 10 ou stockage refusé : menu de partage */ }
   }
 
   const { uri } = await Filesystem.writeFile({

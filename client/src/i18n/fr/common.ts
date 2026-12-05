@@ -39,6 +39,7 @@ export default {
   open: 'Ouvrir',
   before: 'Avant',
   after: 'Après',
+  savedToDocuments: 'Fichier enregistré dans Documents › EvLY : tu le retrouves dans l’application Fichiers (Mes fichiers) du téléphone.',
   rsvp: { in: 'Je suis in', maybe: 'Peut-être', out: 'Absent(e)' },
   join: 'Rejoindre',
   full: 'Complet',

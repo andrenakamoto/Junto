@@ -39,6 +39,7 @@ const common: Dict['common'] = {
   open: 'Apri',
   before: 'Prima',
   after: 'Dopo',
+  savedToDocuments: 'File salvato in Documenti › EvLY: lo trovi nell’app File (I miei file) del telefono.',
   rsvp: { in: 'Ci sono', maybe: 'Forse', out: 'Assente' },
   join: 'Partecipa',
   full: 'Completo',
