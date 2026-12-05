@@ -31,6 +31,7 @@ export function PhotoReportsPanel() {
     setBusy(r.id);
     try {
       await api.post(`/admin/photo-reports/${r.id}/resolve`, { action });
+      window.dispatchEvent(new Event('evly-reports-changed'));
       setReports(prev => (prev ?? []).filter(x => x.photoKey !== r.photoKey));
     } finally {
       setBusy(null);

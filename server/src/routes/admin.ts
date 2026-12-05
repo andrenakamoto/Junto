@@ -353,7 +353,7 @@ router.post('/reports/:id/resolve', async (req: AuthRequest, res) => {
   }
   await prisma.messageReport.updateMany({
     where: { kind: report.kind, messageId: report.messageId, resolvedAt: null },
-    data: { resolvedAt: new Date(), resolution: action === 'delete' ? 'deleted' : 'dismissed', content: '' },
+    data: { resolvedAt: new Date(), resolution: action === 'delete' ? 'deleted' : 'dismissed', content: '', resolvedById: req.userId! },
   });
   res.json({ ok: true });
 });
@@ -405,9 +405,58 @@ router.post('/photo-reports/:id/resolve', async (req: AuthRequest, res) => {
   }
   await prisma.photoReport.updateMany({
     where: { kind: report.kind, targetId: report.targetId, photoKey: report.photoKey, resolvedAt: null },
-    data: { resolvedAt: new Date(), resolution: action === 'remove' ? 'removed' : 'dismissed' },
+    data: { resolvedAt: new Date(), resolution: action === 'remove' ? 'removed' : 'dismissed', resolvedById: req.userId! },
   });
   res.json({ ok: true });
+});
+
+// GET /api/admin/reports/history — signalements déjà traités (messages et photos), les plus récents d'abord (2026-12-05).
+// Le texte d'un message signalé n'y est plus : sa copie est effacée à la décision (politique de confidentialité).
+router.get('/reports/history', async (_req, res) => {
+  const [messages, photos] = await Promise.all([
+    prisma.messageReport.findMany({
+      where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, take: 300,
+      include: { reporter: { select: { pseudo: true } }, author: { select: { pseudo: true } } },
+    }),
+    prisma.photoReport.findMany({
+      where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, take: 300,
+      include: { reporter: { select: { pseudo: true } } },
+    }),
+  ]);
+  const planIds = messages.map(r => r.planId).filter((x): x is string => !!x);
+  const pollIds = messages.map(r => r.pollId).filter((x): x is string => !!x);
+  const adminIds = [...new Set([...messages, ...photos].map(r => r.resolvedById).filter((x): x is string => !!x))];
+  const userIds = photos.filter(r => r.kind === 'user').map(r => r.targetId);
+  const circleIds = photos.filter(r => r.kind === 'circle').map(r => r.targetId);
+  const [plans, polls, admins, users, circles] = await Promise.all([
+    prisma.plan.findMany({ where: { id: { in: planIds } }, select: { id: true, title: true } }),
+    prisma.circlePoll.findMany({ where: { id: { in: pollIds } }, select: { id: true, question: true } }),
+    prisma.user.findMany({ where: { id: { in: adminIds } }, select: { id: true, pseudo: true } }),
+    prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, pseudo: true } }),
+    prisma.circle.findMany({ where: { id: { in: circleIds } }, select: { id: true, name: true } }),
+  ]);
+  const adminOf = (id: string | null) => id ? admins.find(a => a.id === id)?.pseudo ?? 'compte supprimé' : null;
+  const items = [
+    ...messages.map(r => {
+      const plan = plans.find(p => p.id === r.planId), poll = polls.find(p => p.id === r.pollId);
+      return {
+        id: r.id, type: 'message' as const, createdAt: r.createdAt, resolvedAt: r.resolvedAt!, resolution: r.resolution, reason: r.reason,
+        reporter: r.reporter.pseudo, resolvedBy: adminOf(r.resolvedById),
+        subject: `Message de @${r.author.pseudo}`,
+        where: plan ? `Événement « ${plan.title} »` : poll ? `Sondage « ${poll.question} »` : r.kind === 'circle' ? 'Discussion d’un Cercle' : 'Événement ou sondage supprimé',
+      };
+    }),
+    ...photos.map(r => {
+      const u = users.find(x => x.id === r.targetId), c = circles.find(x => x.id === r.targetId);
+      return {
+        id: r.id, type: 'photo' as const, createdAt: r.createdAt, resolvedAt: r.resolvedAt!, resolution: r.resolution, reason: r.reason,
+        reporter: r.reporter.pseudo, resolvedBy: adminOf(r.resolvedById),
+        subject: r.kind === 'user' ? `Photo de profil de ${u ? `@${u.pseudo}` : 'un compte supprimé'}` : `Photo du Cercle ${c ? `« ${c.name} »` : 'supprimé'}`,
+        where: null,
+      };
+    }),
+  ].sort((a, b) => b.resolvedAt.getTime() - a.resolvedAt.getTime()).slice(0, 300);
+  res.json(items);
 });
 
 export default router;

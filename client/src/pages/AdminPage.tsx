@@ -7,6 +7,7 @@ import { disconnectSocket } from '../lib/socket';
 import api from '../services/api';
 import { fullName } from '../lib/names';
 import { PageVisitsPanel } from '../components/admin/PageVisitsPanel';
+import { ReportHistoryPanel } from '../components/admin/ReportHistoryPanel';
 import { ReportsPanel } from '../components/admin/ReportsPanel';
 import { PhotoReportsPanel } from '../components/admin/PhotoReportsPanel';
 import { StoragePanel } from '../components/admin/StoragePanel';
@@ -311,7 +312,7 @@ export function AdminPage() {
         <h1 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><section.icon size={20} className="text-indigo-600" />{section.label}</h1>
 
         {section.key === 'stockage' && <StoragePanel />}
-        {section.key === 'signalements' && <><ReportsPanel /><PhotoReportsPanel /></>}
+        {section.key === 'signalements' && <><ReportsPanel /><PhotoReportsPanel /><ReportHistoryPanel /></>}
         {section.key === 'suggestions' && <SuggestionsPanel />}
         {section.key === 'decouvrir' && <DiscoverPanel />}
         {section.key === 'statistiques' && <>

@@ -32,6 +32,7 @@ export function ReportsPanel() {
     setBusy(r.id);
     try {
       await api.post(`/admin/reports/${r.id}/resolve`, { action });
+      window.dispatchEvent(new Event('evly-reports-changed'));
       setReports(prev => (prev ?? []).filter(x => x.messageId !== r.messageId || x.kind !== r.kind));
     } finally {
       setBusy(null);
