@@ -42,12 +42,19 @@ export function DiscoverPanel() {
   );
 }
 
+// Pays d'une source : DATAtourisme et les régions « f… » (départements) sont en France, le reste en Suisse
+const COUNTRIES = [
+  { key: 'ch', label: 'Suisse', flag: '🇨🇭', area: 'canton', areas: 'cantons' },
+  { key: 'fr', label: 'France', flag: '🇫🇷', area: 'département', areas: 'départements' },
+] as const;
+const countryOf = (s: any): 'ch' | 'fr' => s.type === 'datatourisme' || /^f/.test(String(s.region ?? '')) ? 'fr' : 'ch';
+
 function Sources() {
   const [list, setList] = useState<any[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  // OpenStreetMap : une source par canton (26), regroupées en une ligne dépliable
-  const [osmOpen, setOsmOpen] = useState(false);
+  // Sources rangées par pays (2026-12-05) ; dans chaque pays, OpenStreetMap (un canton ou un département par source) en une ligne dépliable
+  const [openCountries, setOpenCountries] = useState<Record<string, boolean>>({});
   const load = () => api.get('/admin/discover/sources').then(r => setList(r.data)).catch(() => setList([]));
   useEffect(() => { load(); }, []);
 
@@ -73,24 +80,42 @@ function Sources() {
     <div className="space-y-3">
       {msg && <p className="text-sm text-slate-700 bg-slate-100 rounded-lg px-3 py-2">{msg}</p>}
       {list === null && <p className="text-sm text-slate-400">Chargement…</p>}
-      {list && (() => {
-        const osm = list.filter(s => s.type === 'osm');
-        const errors = osm.filter(s => s.lastError).length;
-        const synced = osm.filter(s => s.lastSyncAt).length;
+      {list && COUNTRIES.map(c => {
+        const mine = list.filter(s => countryOf(s) === c.key).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+        if (!mine.length) return null;
+        const osm = mine.filter(s => s.type === 'osm');
+        const others = mine.filter(s => s.type !== 'osm');
+        const errors = mine.filter(s => s.lastError).length;
+        const open = openCountries[c.key] ?? c.key === 'ch';
+        const osmKey = `osm-${c.key}`;
         const places = osm.reduce((n, s) => n + (s.places ?? 0), 0);
-        return osm.length > 0 && (
-          <div className="bg-white rounded-xl border border-slate-200">
-            <button onClick={() => setOsmOpen(o => !o)} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-left">
-              <span className="font-medium text-slate-800">OpenStreetMap – {osm.length} cantons</span>
-              <span className="text-xs text-slate-500">Lieux : {places} · {synced}/{osm.length} synchronisés</span>
-              {errors > 0 && <span className="text-xs text-red-600">{errors} en erreur (nouvel essai automatique)</span>}
-              <ChevronDown size={16} className={`ml-auto text-slate-400 transition-transform ${osmOpen ? 'rotate-180' : ''}`} />
+        return (
+          <div key={c.key} className="bg-white rounded-xl border border-slate-200">
+            <button onClick={() => setOpenCountries(o => ({ ...o, [c.key]: !open }))} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-left">
+              <span className="font-semibold text-slate-900">{c.flag} {c.label}</span>
+              <span className="text-xs text-slate-500">{mine.length} sources</span>
+              {errors > 0 && <span className="text-xs text-red-600">{errors} en erreur</span>}
+              <ChevronDown size={16} className={`ml-auto text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
-            {osmOpen && <div className="border-t border-slate-100 p-2 space-y-2 bg-slate-50 rounded-b-xl">{osm.map(card)}</div>}
+            {open && (
+              <div className="border-t border-slate-100 p-2 space-y-2 bg-slate-50 rounded-b-xl">
+                {others.map(card)}
+                {osm.length > 0 && (
+                  <div className="bg-white rounded-xl border border-slate-200">
+                    <button onClick={() => setOpenCountries(o => ({ ...o, [osmKey]: !o[osmKey] }))} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-left">
+                      <span className="font-medium text-slate-800">OpenStreetMap – {osm.length} {osm.length > 1 ? c.areas : c.area}</span>
+                      <span className="text-xs text-slate-500">Lieux : {places} · {osm.filter(s => s.lastSyncAt).length}/{osm.length} synchronisés</span>
+                      {osm.some(s => s.lastError) && <span className="text-xs text-red-600">{osm.filter(s => s.lastError).length} en erreur (nouvel essai automatique)</span>}
+                      <ChevronDown size={16} className={`ml-auto text-slate-400 transition-transform ${openCountries[osmKey] ? 'rotate-180' : ''}`} />
+                    </button>
+                    {openCountries[osmKey] && <div className="border-t border-slate-100 p-2 space-y-2 bg-slate-50 rounded-b-xl">{osm.map(card)}</div>}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         );
-      })()}
-      {list?.filter(s => s.type !== 'osm').map(card)}
+      })}
       <AddSource onAdded={load} />
     </div>
   );
