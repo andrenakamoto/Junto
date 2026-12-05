@@ -362,6 +362,7 @@ Conséquences pratiques :
     `NSCalendarsUsageDescription` / `NSCalendarsWriteOnlyAccessUsageDescription` dans `Info.plist`.
     Site, ou si l'écran natif échoue : fichier .ics (GET /plans/:id/ical). Avant, les apps
     ouvraient le menu de partage avec le .ics (Google Agenda n'ouvre pas les .ics sur Android).
+  - **PDF et ZIP téléchargés sur Android** (2026-12-05, `saveFile` de `lib/saveFile.ts`) : écrits dans le dossier public **Documents › EvLY** (Filesystem `Directory.Documents`, Android 11 et plus, sans autorisation) avec un message qui dit où les trouver (`common.savedToDocuments`) — feuille de route du Déroulé, récapitulatif, procès-verbal, etc. ; avant, ils ne passaient que par le menu de partage. Échec (Android 10) : menu de partage. iPhone et autres fichiers (story, .ics) : menu de partage comme avant. Vérifié sur l'émulateur (fichier remplacé au second téléchargement).
   - **Liens vers le site** (fiche Découvrir, brochure, confidentialité) :
     `lib/siteUrl.ts` → URL absolue www.evly.ch dans les apps (ouverte dans le
     navigateur du téléphone), relative sur le web.
@@ -1441,6 +1442,7 @@ Junto/
   `datetime-local` / `date` (listes défilantes sur téléphone, sans jour de la semaine) ; même format
   de valeur (« AAAA-MM-JJTHH:MM »). Le chat propose aussi « Prendre une photo » / « Choisir dans la
   galerie » sur écran tactile (le sélecteur Android n'ouvrait que la galerie).
+- **Brouillons des chats** (2026-12-05, `lib/chatDraft.ts`) : le texte écrit mais pas envoyé reste dans le champ quand on quitte le chat (autre onglet, autre écran, app fermée) et qu'on y revient — prop `draftKey` de `ChatInput` (`plan:<id>`, `circle:<id>`, `poll:<id>`), `localStorage` `evly_draft_<userId>_<clé>`, effacé à l'envoi, quand le champ est vidé, après 14 jours (`pruneDrafts` au démarrage) et à la déconnexion (`clearDrafts`). Rien n'est envoyé au serveur.
 - **Réponses dans le chat d'un Plan** (2026-11-13, demande de l'utilisateur : la réponse était cachée sous « N réponses » et on ne
   pouvait pas répondre à une réponse ; migration `20261124100000_message_quote`) : `Message.quoteId` (SetNull) = message auquel on
   répond, **affiché en citation au-dessus de la réponse** (`QuoteBlock` de `ChatMessage`, auteur + 2 lignes ; toucher = défiler jusqu'au
@@ -2195,6 +2197,7 @@ tes photos de la soirée ! », 3 étapes, date de fin, adresse de l'album, « ev
 `/album?t=…`, connu de `NotificationToast`), efface fichiers et lignes à l'échéance ; `purgeCircleFiles` efface les albums du Cercle. Les apps
 ≤ 1.0.60 n'ont pas la carte (l'album marche sur le site). Fiche « Album souvenir » du guide, politique de confidentialité du 23 novembre 2026.
 Pas dans la démo.
+**Partager l'album depuis sa page** (2026-12-05, demande de l'utilisateur) : sous « Ajouter mes photos », « Envoie le lien aux autres invités » avec **WhatsApp** (`wa.me`) et **Copier le lien** (texte `album.share.text`, ou `textView` sans « télécharge » si le téléchargement est coupé) ; bandeau **« EvLY.ch »** tout en haut de `/album` (lien vers www.evly.ch).
 **Albums dans le Cercle et « Tous mes événements »** (2026-12-01, demande de l'utilisateur : une fois l'événement effacé, l'album était
 difficile à retrouver ; `components/plans/AlbumList.tsx`, comme les capsules) : section repliable « 📸 Albums souvenirs » (ouverte par défaut,
 `evly_albums_open`) en tête de la colonne du Cercle (`CircleAlbums`, GET `/albums/circle/:circleId`, membres du Cercle) et de « Tous mes événements »
@@ -2286,7 +2289,7 @@ supprimée au démarrage), type `geneversleep`, créée **en attente** : à acti
 sans heure de début, l'événement est ignoré ; styles live / jazz / punk… → `concert`, sinon `soiree`. **Crédit obligatoire** « Source :
 GeNEVERsleep » avec lien vers la page de l'événement : ligne sur chaque carte (`creditOf`, sources de type `geneversleep` / `partner`,
 clé `discover.credit`). Versions demandées par le client : sans `v` (apps ≤ 1.0.32) = anciens types de lieux seulement, `v=2` (1.0.33 à
-1.0.35) = tous les lieux, `v=3` (site et apps suivantes) = tout ; les clients sans crédit le reçoivent dans `priceText`. Étape suivante prévue (pas faite) : demande de compte pro vérifié (IDE, documents effacés après décision) et abonnement vendu sur le site. Panneau admin `DiscoverPanel` (sources, à valider, saisie, idées de sorties masquées, organisateurs intéressés). Démo :
+1.0.35) = tous les lieux, `v=3` (site et apps suivantes) = tout ; les clients sans crédit le reçoivent dans `priceText`. Étape suivante prévue (pas faite) : demande de compte pro vérifié (IDE, documents effacés après décision) et abonnement vendu sur le site. Panneau admin `DiscoverPanel` (sources, à valider, saisie, idées de sorties masquées, organisateurs intéressés). Onglet Sources **rangé par pays** (2026-12-05, `COUNTRIES` / `countryOf` : 🇨🇭 Suisse, 🇫🇷 France = DATAtourisme et régions `f…`), chaque pays dépliable avec ses sources OpenStreetMap regroupées (cantons / départements). Démo :
 `demoDiscover` (fictif). Guide (fiche « Découvrir »), **conditions d'utilisation v5** (article « Découvrir », acceptation redemandée),
 politique de confidentialité (23 octobre 2026 : OpenAgenda et OpenStreetMap sans données personnelles, signalement, « Me prévenir » gardé
 2 ans au plus). Droits : seulement des sources sous licence ouverte ou avec accord ; reprendre en masse un agenda privé exposerait à la LCD
@@ -2408,6 +2411,8 @@ contrôler après une synchronisation ; les lieux gardés sans adresse sont relu
   la main sur le serveur**). Raccourcis « Grandes villes de France » dans `PlacePicker`.
 - Politique de confidentialité (1er décembre 2026 : IGN, DATAtourisme pour toute la France), guide, textes de Découvrir, page d'accueil et fiche
   Découvrir mis à jour.
+
+**Heure inconnue** (2026-12-05, demande de l'utilisateur : « 00:00 » affiché) : DATAtourisme ne donne souvent pas d'heure (769 dates sur 790 autour d'Aniane) ; `DiscoverEvent.noTime` (migration `20261216100000_discover_event_no_time`, posé par `normalizeDatatourismeEvent` quand `startTime` manque, `startAt` = minuit à Paris) → la carte montre une icône de calendrier (la date sur la carte géographique), ces événements viennent après ceux à heure fixe du même jour, « Y aller avec un Cercle » propose 14 h. Les apps ≤ 1.0.67 affichent encore « 00:00 ». **Lien** : site du premier contact qui en a un (pas seulement le premier contact), sinon celui de l'office de tourisme, sinon la **fiche publique de l'événement sur data.datatourisme.fr** (champ `uri`, choix de l'utilisateur : environ un événement sur deux n'a qu'un téléphone).
 
 **Toute la France dans Découvrir — étape 2 : les idées de sorties, chargées à la demande** (même jour, `lib/discover/onDemand.ts` testé) : la
 première fois que quelqu'un regarde un coin de France (lieu et rayon, département, région), GET `/api/discover` appelle `ensureFrenchIdeas`
@@ -2531,7 +2536,7 @@ sur le message d'un autre membre (chat des Plans et des sondages,
 `ReportMessageModal`) → **MessageReport** (copie chiffrée du texte, motif),
 email d’alerte sans contenu à info@evly.ch (`REPORTS_EMAIL`), traitement dans AdminPage
 (`ReportsPanel` : supprimer le message pour tous ou classer ; la copie est
-effacée dans les deux cas). « Masquer » (**UserBlock**, case du signalement,
+effacée dans les deux cas). **Historique** (2026-12-05, `ReportHistoryPanel`, GET `/admin/reports/history`) : signalements traités (messages et photos), motif, qui a signalé, décision, date et administrateur (`resolvedById`, migration `20261217100000_report_resolved_by` ; vide pour les décisions plus anciennes), filtres Tous / Messages / Photos ; sans le texte des messages (effacé à la décision). « Masquer » (**UserBlock**, case du signalement,
 annulable dans « Mon profil ») : messages cachés côté client
 (`user.blockedUserIds` de /auth/me) et **aucune notification de cette
 personne** — `notifyUser` ignore les notifications dont l'`actorId` est masqué
@@ -2640,7 +2645,7 @@ famille. Bandeau de démo marqué `data-demo-banner` (masqué dans les vidéos).
 **Bouton Aide et vidéos d'aide** (2026-12-02, demande de l'utilisateur ; `components/ui/HelpModal.tsx`, `lib/helpVideos.ts`, textes `ui.help`) :
 entrée **« Aide »** en tête du menu ☰ de `CircleSidebar` (d'abord une icône « ? » à côté de la cloche, retirée le même jour : la barre du bas
 coupait le pseudo ; choix de l'utilisateur) → fenêtre **Aide** : « EvLY en vidéo » (une ligne par vidéo : image, titre, explication,
-durée, « Vu » sur l'appareil — `evly_help_seen`), puis Guide complet, Essayer la démo (hors démo), Proposer une amélioration, info@evly.ch.
+durée, « Vu » sur l'appareil — `evly_help_seen`), puis Guide complet, Proposer une amélioration, info@evly.ch (lien « Essayer la démo » retiré le 2026-12-05, demande de l’utilisateur).
 Lecteur plein écran `HelpPlayer` (Échap, retour Android). Section **« EvLY en vidéo »** (`#videos`) sur la page d'accueil (`HelpVideosSection`).
 **7 vidéos**, sans voix : 1 Un Cercle, 2 Inviter, 3 Événement simple, 4 Partir d'un modèle, 5 Répondre et s'organiser, 6 Découvrir, 7 Rester
 informé (20 à 36 s). **Français seulement pour l'instant** (les autres langues affichent les vidéos françaises avec une phrase ; à tourner plus
