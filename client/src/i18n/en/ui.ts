@@ -117,8 +117,6 @@ const ui: Dict['ui'] = {
       "more": "Going further",
       "guide": "Full guide",
       "guideHint": "Every feature, one by one",
-      "demo": "Try the demo",
-      "demoHint": "Try everything, nothing is saved",
       "suggest": "Suggest an improvement",
       "contact": "A question?",
       "close": "Close the video"

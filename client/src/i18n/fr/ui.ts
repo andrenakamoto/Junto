@@ -117,8 +117,6 @@ export default {
       "more": "Pour aller plus loin",
       "guide": "Guide complet",
       "guideHint": "Toutes les fonctions, une par une",
-      "demo": "Essayer la démo",
-      "demoHint": "Pour tout essayer, sans rien enregistrer",
       "suggest": "Proposer une amélioration",
       "contact": "Une question ?",
       "close": "Fermer la vidéo"

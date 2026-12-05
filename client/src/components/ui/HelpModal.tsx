@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, Lightbulb, Mail, Play, Sparkles, X } from 'lucide-react';
+import { BookOpen, Check, Lightbulb, Mail, Play, X } from 'lucide-react';
 import { Modal } from './Modal';
 import { t, currentLang } from '../../i18n';
 import { useBackClose } from '../../lib/backClose';
-import { isDemo } from '../../lib/demo';
-import { siteUrl } from '../../lib/siteUrl';
 import { HELP_AVAILABLE, HELP_VIDEOS, helpLang, helpPosterUrl, helpVideoUrl, markSeen, seenVideos, type HelpVideo } from '../../lib/helpVideos';
 
 // Fenêtre « Aide » (2026-12-02, bouton « ? » à côté de la cloche) : les vidéos « EvLY en vidéo », puis le guide complet,
@@ -56,12 +54,6 @@ export function HelpModal({ onClose, onGuide, onSuggest }: { onClose: () => void
             <span className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><BookOpen size={18} /></span>
             <span className="flex-1"><span className="block text-sm font-semibold text-slate-900">{t('ui.help.guide')}</span><span className="block text-xs text-slate-500">{t('ui.help.guideHint')}</span></span>
           </button>
-          {!isDemo() && (
-            <a href={siteUrl('/demo')} className={row}>
-              <span className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><Sparkles size={18} /></span>
-              <span className="flex-1"><span className="block text-sm font-semibold text-slate-900">{t('ui.help.demo')}</span><span className="block text-xs text-slate-500">{t('ui.help.demoHint')}</span></span>
-            </a>
-          )}
           <div className="grid grid-cols-2 gap-2">
             <button onClick={() => { onClose(); onSuggest(); }} className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 hover:bg-slate-50">
               <Lightbulb size={15} className="text-amber-500" />{t('ui.help.suggest')}
