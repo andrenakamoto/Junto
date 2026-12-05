@@ -42,8 +42,12 @@ const album = {
   },
   share: {
     text: "📸 Les photos de « {{title}} » : ajoute les tiennes et télécharge l’album (sans compte) 👉 {{link}}",
+    textView: '📸 Les photos de « {{title}} » : regarde-les et ajoute les tiennes (sans compte) 👉 {{link}}',
   },
   page: {
+    shareTitle: 'Envoie le lien aux autres invités',
+    copyLink: 'Copier le lien',
+    linkCopied: 'Lien copié !',
     allowDownload: "Autoriser le téléchargement des photos",
     allowDownloadOn: "Chacun peut enregistrer les photos et tout télécharger.",
     allowDownloadOff: "Les invités regardent seulement (une capture d’écran reste possible). Toi, tu peux toujours tout télécharger.",

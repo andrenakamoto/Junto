@@ -42,8 +42,12 @@ const album = {
   },
   share: {
     text: "📸 The photos from “{{title}}”: add yours and download the album (no account needed) 👉 {{link}}",
+    textView: '📸 The photos from “{{title}}”: have a look and add yours (no account needed) 👉 {{link}}',
   },
   page: {
+    shareTitle: 'Send the link to the other guests',
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied!',
     allowDownload: "Allow downloading the photos",
     allowDownloadOn: "Everyone can save the photos and download them all.",
     allowDownloadOff: "Guests can only look (a screenshot is still possible). You can still download everything.",

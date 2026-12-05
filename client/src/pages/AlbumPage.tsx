@@ -2,13 +2,13 @@ import { savePhotosMode } from '../lib/savePhotos';
 import { SavePhotosModal } from '../components/ui/SavePhotosModal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Camera, Download, EyeOff, Eye, Heart, Loader2, Images, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Copy, Download, EyeOff, Eye, Heart, Loader2, Images, MessageCircle, Trash2 } from 'lucide-react';
 import { saveFile } from '../lib/saveFile';
 import api from '../services/api';
 import { LogoFull } from '../components/ui/Logo';
 import { Modal } from '../components/ui/Modal';
 import { PhotoViewer, type ViewerPhoto } from '../components/chat/PhotoViewer';
-import { albumDevice, albumName, albumPhotoUrl, albumZipUrl, saveAlbumName, shrinkPhoto, type AlbumView } from '../lib/album';
+import { albumDevice, albumLink, albumName, albumPhotoUrl, albumZipUrl, saveAlbumName, shrinkPhoto, type AlbumView } from '../lib/album';
 import { intlLocale, t } from '../i18n';
 
 // Album souvenir d'une soirée (serveur : routes/albums.ts), page publique /album?t=<lien> : sans compte ni app, on y ajoute ses
@@ -29,6 +29,7 @@ export default function AlbumPage() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failed, setFailed] = useState(0);
   const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const navigate = useNavigate();
   const [manageBusy, setManageBusy] = useState(false);
@@ -150,13 +151,23 @@ export default function AlbumPage() {
     } catch { setError(t('common.error')); }
     finally { setZipBusy(false); }
   }
+  // Inviter les autres à l'album : WhatsApp ou lien copié (texte sans « télécharger » si le téléchargement est coupé)
+  const shareText = t(album.allowDownload === false ? 'album.share.textView' : 'album.share.text', { title: album.title, link: albumLink(token) });
+  function shareWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank'); }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(shareText); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* presse-papiers indisponible */ }
+  }
   const photosLabel = t('album.card.count', { count: album.photoCount });
   const peopleLabel = t('album.page.people', { count: album.contributorCount });
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* En-tête */}
-      <header className="bg-gradient-to-br from-indigo-600 via-indigo-500 to-rose-500 text-white px-5 pt-6 pb-8" style={{ paddingTop: 'calc(1.5rem + var(--sa-top, 0px))' }}>
+      {/* EvLY.ch tout en haut : les invités arrivent souvent ici sans connaître EvLY */}
+      <a href="https://www.evly.ch" target="_blank" rel="noopener" className="block bg-slate-900 text-center text-white text-sm font-bold tracking-wide py-2 hover:bg-slate-800" style={{ paddingTop: 'calc(0.5rem + var(--sa-top, 0px))' }}>
+        EvLY<span className="text-[#ea5a2b]">.ch</span>
+      </a>
+      <header className="bg-gradient-to-br from-indigo-600 via-indigo-500 to-rose-500 text-white px-5 pt-6 pb-8">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center justify-between gap-3">
             {album.canOpenPlan && album.planId ? (
@@ -183,6 +194,17 @@ export default function AlbumPage() {
           </button>
           {progress && <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress.done / progress.total * 100}%` }} /></div>}
           <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
+          <div className="border-t border-slate-100 pt-3">
+            <p className="text-xs font-semibold text-slate-500 text-center mb-2">{t('album.page.shareTitle')}</p>
+            <div className="flex gap-2">
+              <button onClick={shareWhatsApp} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1fb855] text-white text-sm font-semibold">
+                <MessageCircle size={16} />WhatsApp
+              </button>
+              <button onClick={copyLink} className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}{copied ? t('album.page.linkCopied') : t('album.page.copyLink')}
+              </button>
+            </div>
+          </div>
           {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount, max: album.maxPerDevice })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
