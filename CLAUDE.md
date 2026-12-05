@@ -363,6 +363,10 @@ Conséquences pratiques :
     Site, ou si l'écran natif échoue : fichier .ics (GET /plans/:id/ical). Avant, les apps
     ouvraient le menu de partage avec le .ics (Google Agenda n'ouvre pas les .ics sur Android).
   - **PDF et ZIP téléchargés sur Android** (2026-12-05, `saveFile` de `lib/saveFile.ts`) : écrits dans le dossier public **Documents › EvLY** (Filesystem `Directory.Documents`, Android 11 et plus, sans autorisation) avec un message qui dit où les trouver (`common.savedToDocuments`) — feuille de route du Déroulé, récapitulatif, procès-verbal, etc. ; avant, ils ne passaient que par le menu de partage. Échec (Android 10) : menu de partage. iPhone et autres fichiers (story, .ics) : menu de partage comme avant. Vérifié sur l'émulateur (fichier remplacé au second téléchargement).
+  - **Position approximative seulement sur Android** (2026-12-05, règle Google Play « Minimum Scope Location », en vigueur le
+    27.01.2027) : `ACCESS_FINE_LOCATION` retirée de `AndroidManifest.xml` (ajoutée en 1.0.56 pour « Me localiser ») ; dans l'app Android,
+    `locateMe` de `DiscoverMap` fait un seul relevé sans haute précision (`coarseOnly`, cercle d'environ 2 km). iPhone et site inchangés.
+    Plus tard (cible Android 17) : le « bouton de localisation » de Google rendrait la précision sans déclaration.
   - **Liens vers le site** (fiche Découvrir, brochure, confidentialité) :
     `lib/siteUrl.ts` → URL absolue www.evly.ch dans les apps (ouverte dans le
     navigateur du téléphone), relative sur le web.
@@ -603,6 +607,8 @@ Conséquences pratiques :
     **Version 1.0.67** (2026-12-03) : Android `versionCode` 69 (`evly-1.0.67-(69).aab`), iOS build 74 envoyé — « Aide » (vidéos, guide) dans le
     menu ☰, Déroulé (heure précise, en parallèle, programme des invités ou préparation, responsables prévenus, rappel 1 h avant, « Mes moments »,
     agenda, « En bref »), carte swisstopo gardée près de la frontière dans Découvrir.
+    **Version 1.0.68** (2026-12-05) : Android `versionCode` 70 (`evly-1.0.68-(70).aab`), iOS build 75 envoyé — brouillons des chats, « Voir
+    l'événement » et affiche dans Découvrir, plus de « 00:00 », album partagé par WhatsApp, PDF et ZIP dans Documents › EvLY sur Android.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
