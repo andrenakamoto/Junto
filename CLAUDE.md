@@ -599,6 +599,9 @@ Conséquences pratiques :
     **Version 1.0.66** (2026-12-01) : Android `versionCode` 68 (`evly-1.0.66-(68).aab`), iOS build 73 envoyé — photos enregistrées
     directement dans la galerie (plus de ZIP sur téléphone), compteur de points (fenêtre simplifiée, saisie d'un nombre de points),
     championnat en manches et joueurs ajoutés à la main, idées de sorties dans toute la France.
+    **Version 1.0.67** (2026-12-03) : Android `versionCode` 69 (`evly-1.0.67-(69).aab`), iOS build 74 envoyé — « Aide » (vidéos, guide) dans le
+    menu ☰, Déroulé (heure précise, en parallèle, programme des invités ou préparation, responsables prévenus, rappel 1 h avant, « Mes moments »,
+    agenda, « En bref »), carte swisstopo gardée près de la frontière dans Découvrir.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
@@ -2264,7 +2267,7 @@ Plan ou gestionnaire de son Cercle, Plan en **Mode annonce** avec une date de d�
 renvoie `canPublishDiscover`. Annonce = `DiscoverEvent.planId` (source `evly-plans`, « Organisateurs sur EvLY ») : titre, dates et lieu suivent
 le Plan (`refreshPlanDiscover` après PUT /plans/:id), supprimée avec lui ; GET `/api/discover` ajoute `signupPath` (lien d'invitation du Plan,
 créé au besoin) et calcule « complet » (cache serveur 5 min). Client : `PublishDiscoverModal` (menu ⋮ et icône 🧭 de l'en-tête du Plan),
-bouton **« S'inscrire »** sur la carte Découvrir, « Poster un événement public » explique la marche à suivre aux comptes autorisés.
+bouton **« Voir l’événement »** (2026-12-05, avant « S'inscrire » : le but est de voir la fiche, pas de s'inscrire) sur la carte Découvrir, qui ouvre `/invitation?token=…&from=discover` : titre « Tout sur l’événement » et texte `auth.guest.eventText` au lieu de « Tu es invité(e) ! », fiche complète aussi pour une personne connectée (aperçu public `/invite/:token`), bouton « Je suis in » ; `from` gardé après la connexion. **Affiche de l’annonce** (2026-12-05) : l’affiche du Plan (pièce jointe `affiche-…`) devient l’image de l’annonce dans Découvrir (`syncPlanPoster` de `lib/discover/planPublish.ts` : copie réduite à 600 px par sharp dans `discover/img`, `imageSource` = `poster:<id>`, grande version faite d’après le fichier du Plan) ; mise à jour à la publication, à chaque modification du Plan, à l’envoi ou à la suppression de l’affiche, et au démarrage pour les annonces déjà publiées ; fichiers effacés au retrait de l’annonce. « Poster un événement public » explique la marche à suivre aux comptes autorisés.
 Événement sur plusieurs jours : « Y aller avec un Cercle » propose un Plan de 3 h **aujourd'hui** (à l'heure de début, jamais avant
 le premier jour ; `outingStart` de `DiscoverGoModal`), sinon à sa date de début. Avertissement « peut contenir des erreurs » en bas de la
 page et phrase courte dans la fenêtre « Y aller avec un Cercle » (2026-10-24). **Idées de sorties** (2026-10-24) : 11 types OpenStreetMap de plus (`PLACE_KINDS` : caves, bains et spas, piscines
