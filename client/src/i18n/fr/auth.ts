@@ -106,6 +106,8 @@ export default {
     confirmMaybe: 'C’est noté : peut-être. Tu peux changer d’avis à tout moment ici.',
     confirmOut: 'C’est noté : tu ne viens pas. Merci d’avoir répondu !',
     invited: 'Tu es invité(e) !',
+    eventTitle: 'Tout sur l’événement',
+    eventText: 'Infos pratiques, programme et photos de l’organisation. Tu viens ? Réponds en bas : tu seras prévenu(e) si quelque chose change. Seule l’organisation voit ta réponse.',
     incomplete: 'Ce lien d’invitation est incomplet.',
     invalid: 'Ce lien d’invitation n’est plus valide',
     removeConfirm: 'Retirer ta réponse ? Ton prénom sera effacé de cet événement.',

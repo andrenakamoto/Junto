@@ -234,7 +234,7 @@ const discover: Dict['discover'] = {
     view: "Vedi in Scopri",
     howTitle: "Pubblicare un evento",
     howText: "Il tuo account può pubblicare in Scopri. Crea un evento in modalità annuncio in uno dei tuoi Cerchi, poi apri il menu ⋮ dell’evento › «Pubblica in Scopri».",
-    signup: "Iscriviti",
+    signup: "Vedi l’evento",
     organizer: "Organizzatore su EvLY",
   },
   post: {

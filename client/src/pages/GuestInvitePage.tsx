@@ -68,6 +68,8 @@ export function GuestInvitePage() {
   const [params] = useSearchParams();
   const { user, loading } = useAuth();
   const token = params.get('token') ?? '';
+  // Ouverte depuis « Voir l’événement » de Découvrir : ce n’est pas une invitation personnelle
+  const fromDiscover = params.get('from') === 'discover';
 
   if (loading) return null;
   return (
@@ -80,9 +82,9 @@ export function GuestInvitePage() {
           <div className="flex justify-center mb-3">
             <LogoIcon size={64} />
           </div>
-          <h1 className="text-2xl font-black text-white">{t('auth.guest.invited')}</h1>
+          <h1 className="text-2xl font-black text-white">{fromDiscover ? t('auth.guest.eventTitle') : t('auth.guest.invited')}</h1>
         </div>
-        {user ? <MemberInvite token={token} /> : <AnonymousInvite token={token} />}
+        {user ? <MemberInvite token={token} fromDiscover={fromDiscover} /> : <AnonymousInvite token={token} fromDiscover={fromDiscover} />}
       </div>
     </div>
   );
@@ -90,7 +92,7 @@ export function GuestInvitePage() {
 
 // ─── Sans compte ──────────────────────────────────────────────────────────────
 
-function AnonymousInvite({ token }: { token: string }) {
+function AnonymousInvite({ token, fromDiscover }: { token: string; fromDiscover: boolean }) {
   const navigate = useNavigate();
   const [preview, setPreview] = useState<PublicPreview | null>(null);
   const [error, setError] = useState('');
@@ -161,7 +163,7 @@ function AnonymousInvite({ token }: { token: string }) {
   // Inscription / connexion : on revient ici ensuite, et les réponses passent sur le compte
   function goAuth(register: boolean) {
     savePendingInvite(token);
-    const q = new URLSearchParams({ redirect: `/invitation?token=${token}` });
+    const q = new URLSearchParams({ redirect: `/invitation?token=${token}${fromDiscover ? '&from=discover' : ''}` });
     if (register) {
       q.set('mode', 'inscription');
       const name = preview?.me?.firstName ?? firstName;
@@ -186,6 +188,7 @@ function AnonymousInvite({ token }: { token: string }) {
     <div className="space-y-4">
       <Card>
         <PlanSummary preview={preview} />
+        {fromDiscover && <p className="text-xs text-slate-400 leading-relaxed">{t('auth.guest.eventText')}</p>}
 
         {preview.santa && (
           <div className="rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 space-y-2.5">
@@ -357,9 +360,11 @@ function ErrorBox({ text }: { text: string }) {
 
 // ─── Personne connectée (inchangé) ────────────────────────────────────────────
 
-function MemberInvite({ token }: { token: string }) {
+function MemberInvite({ token, fromDiscover }: { token: string; fromDiscover: boolean }) {
   const navigate = useNavigate();
   const [preview, setPreview] = useState<InvitePreview | null>(null);
+  // Depuis Découvrir : la fiche complète (description, lieu, places), lue par l’aperçu public
+  const [details, setDetails] = useState<PublicPreview | null>(null);
   const [error, setError] = useState('');
   const [joining, setJoining] = useState(false);
 
@@ -371,7 +376,8 @@ function MemberInvite({ token }: { token: string }) {
         clearPendingInvite();
         setError(err.response?.data?.error || t('auth.guest.invalid'));
       });
-  }, [token]);
+    if (fromDiscover) api.get(`/invite/${token}`).then(res => setDetails(res.data)).catch(() => {});
+  }, [token, fromDiscover]);
 
   async function handleJoin() {
     if (!preview) return;
@@ -408,7 +414,9 @@ function MemberInvite({ token }: { token: string }) {
         </div>
       )}
 
-      {preview && (
+      {preview && details && <PlanSummary preview={details} />}
+
+      {preview && !details && (
         <div className="flex items-start gap-3 p-4 bg-slate-900/60 rounded-xl border border-slate-700/40">
           <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
             <CalendarDays size={18} className="text-white" />
@@ -421,7 +429,11 @@ function MemberInvite({ token }: { token: string }) {
         </div>
       )}
 
-      {preview && !preview.alreadyMember && (
+      {preview && !preview.alreadyMember && fromDiscover && (
+        <p className="text-xs text-slate-400 leading-relaxed">{t('auth.guest.eventText')}</p>
+      )}
+
+      {preview && !preview.alreadyMember && !fromDiscover && (
         <p className="text-xs text-slate-400 leading-relaxed">
           <Trans i18nKey="auth.guest.onlyThisPlan" components={{ b: <strong className="text-slate-300" /> }} />
         </p>
@@ -441,7 +453,7 @@ function MemberInvite({ token }: { token: string }) {
         >
           {joining ? t('common.wait') : (
             <>
-              {preview.alreadyMember ? t('auth.guest.openPlan') : t('auth.guest.joinPlan')}
+              {preview.alreadyMember ? t('auth.guest.openPlan') : fromDiscover ? t('auth.guest.rsvpIn') : t('auth.guest.joinPlan')}
               <ArrowRight size={16} />
             </>
           )}

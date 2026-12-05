@@ -234,7 +234,7 @@ const discover: Dict['discover'] = {
     view: "See in Discover",
     howTitle: "Publish an event",
     howText: "Your account can publish in Discover. Create an event in announcement mode in one of your Circles, then open the event’s ⋮ menu › “Publish in Discover”.",
-    signup: "Sign up",
+    signup: "View event",
     organizer: "Organiser on EvLY",
   },
   post: {

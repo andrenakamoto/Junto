@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { isWideScreen } from '../../lib/layout';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Ticket, Users, List, Map as MapIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LocateFixed, ChevronLeft, ChevronRight, EyeOff, Lightbulb, MapPin, ExternalLink, Flag, Megaphone, Search, SlidersHorizontal, Eye, Users, List, Map as MapIcon, Loader2 } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -456,9 +456,9 @@ function EventCard({ e, onGo, onReport, onHide, credit, showDate }: { e: Discove
             </button>
           )}
           {e.signupPath && e.status !== 'cancelled' && (
-            <button onClick={() => navigate(e.signupPath!)}
+            <button onClick={() => navigate(`${e.signupPath}${e.signupPath!.includes('?') ? '&' : '?'}from=discover`)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-              <Ticket size={13} />{t('discover.publish.signup')}
+              <Eye size={13} />{t('discover.publish.signup')}
             </button>
           )}
           {e.url && (

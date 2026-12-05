@@ -107,6 +107,8 @@ const auth: Dict['auth'] = {
     confirmMaybe: 'Notiert: vielleicht. Du kannst deine Meinung hier jederzeit ändern.',
     confirmOut: 'Notiert: Du kommst nicht. Danke für deine Antwort!',
     invited: 'Du bist eingeladen!',
+    eventTitle: 'Alles zum Event',
+    eventText: 'Praktische Infos, Programm und Fotos der Organisation. Kommst du? Antworte unten: Du wirst benachrichtigt, wenn sich etwas ändert. Nur die Organisation sieht deine Antwort.',
     incomplete: 'Dieser Einladungslink ist unvollständig.',
     invalid: 'Dieser Einladungslink ist nicht mehr gültig',
     removeConfirm: 'Deine Antwort zurückziehen? Dein Vorname wird aus diesem Event gelöscht.',

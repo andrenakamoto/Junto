@@ -233,7 +233,7 @@ const discover = {
     view: "Voir dans Découvrir",
     howTitle: "Publier un événement",
     howText: "Ton compte peut publier dans Découvrir. Crée un événement en Mode annonce dans un de tes Cercles, puis ouvre le menu ⋮ de l’événement › « Publier dans Découvrir ».",
-    signup: "S’inscrire",
+    signup: "Voir l’événement",
     organizer: "Organisateur sur EvLY",
   },
   post: {
