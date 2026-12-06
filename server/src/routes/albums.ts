@@ -14,7 +14,7 @@ import { notifyUser } from '../lib/push';
 import { diskTooFull } from '../lib/capsule';
 import {
   seesAlbumInList,
-  ALBUM_MAX_PER_DEVICE, ALBUM_MAX_PHOTOS, ALBUM_PHOTO_SIZE, ALBUM_THUMB_SIZE, ALBUM_UPLOAD_MAX_BYTES, albumDir, albumFile, expiresFor,
+  ALBUM_MAX_PHOTOS, ALBUM_PHOTO_SIZE, ALBUM_THUMB_SIZE, ALBUM_UPLOAD_MAX_BYTES, albumDir, albumFile, expiresFor,
   isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, planAudience, removeAlbumDir, removeAlbumPhotoFiles,
 } from '../lib/albums';
 
@@ -36,7 +36,7 @@ const uploadOne = (req: any, res: any, next: any) => upload.single('photo')(req,
 const LIMIT_MESSAGE = { error: 'Trop de photos envoyées en peu de temps : réessaie dans quelques minutes' };
 const ipUploadLimiter = rateLimit({ windowMs: 30 * 60 * 1000, limit: 1500, standardHeaders: true, legacyHeaders: false, message: LIMIT_MESSAGE });
 const deviceUploadLimiter = rateLimit({
-  windowMs: 30 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false, message: LIMIT_MESSAGE,
+  windowMs: 30 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false, message: LIMIT_MESSAGE,
   keyGenerator: req => { const d = parseDeviceId(req.headers['x-album-device']); return d ? `d:${d}` : `ip:${ipKeyGenerator(req.ip ?? '')}`; },
 });
 
@@ -96,13 +96,17 @@ router.get('/public/:token', async (req, res) => {
     where: { albumId: a.id, ...(manager ? {} : { hidden: false }) }, orderBy: { createdAt: 'desc' },
     include: { likes: { select: { deviceId: true } } },
   });
+  const myCount = device ? photos.filter(p => p.deviceId === device).length : 0;
+  const total = manager ? photos.length : await prisma.albumPhoto.count({ where: { albumId: a.id } }); // masquées comprises, comme à l'envoi
   res.json({
     id: a.id, title: a.title, token: a.token, eventEnd: a.eventEnd, expiresAt: a.expiresAt, planId: a.planId, canManage: manager,
     allowDownload: a.allowDownload, canDownload: a.allowDownload || manager,
     photoCount: photos.filter(p => !p.hidden).length,
     contributorCount: new Set(photos.filter(p => !p.hidden).map(p => p.deviceId)).size,
-    myCount: device ? photos.filter(p => p.deviceId === device).length : 0, maxPerDevice: ALBUM_MAX_PER_DEVICE,
-    full: photos.length >= ALBUM_MAX_PHOTOS,
+    myCount,
+    // Plus de limite par personne (2026-12-06) : seulement les places restantes dans l'album (les apps installées calculent maxPerDevice − myCount)
+    maxPerDevice: myCount + Math.max(0, ALBUM_MAX_PHOTOS - total),
+    full: total >= ALBUM_MAX_PHOTOS,
     canOpenPlan: !!access?.canView, me: myName ? { name: myName } : null,
     photos: photos.map(p => ({
       id: p.id, key: p.key, width: p.width, height: p.height, author: p.authorName, createdAt: p.createdAt, hidden: p.hidden,
@@ -123,9 +127,8 @@ router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploa
   if (!name) { res.status(400).json({ error: 'Indique ton prénom' }); return; }
   const f = (req as any).file as { buffer: Buffer; mimetype: string } | undefined;
   if (!f || !f.mimetype.startsWith('image/')) { res.status(400).json({ error: 'Seules les photos sont acceptées' }); return; }
-  const [total, mine] = await Promise.all([prisma.albumPhoto.count({ where: { albumId: a.id } }), prisma.albumPhoto.count({ where: { albumId: a.id, deviceId: device } })]);
+  const total = await prisma.albumPhoto.count({ where: { albumId: a.id } });
   if (total >= ALBUM_MAX_PHOTOS) { res.status(400).json({ error: 'L’album est plein' }); return; }
-  if (mine >= ALBUM_MAX_PER_DEVICE) { res.status(400).json({ error: `${ALBUM_MAX_PER_DEVICE} photos par personne au maximum` }); return; }
   if (await diskTooFull()) { res.status(507).json({ error: 'L’album est momentanément plein, réessaie plus tard' }); return; }
   let big: { data: Buffer; info: { width: number; height: number } }, small: Buffer;
   try {

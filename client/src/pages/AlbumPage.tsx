@@ -69,7 +69,7 @@ export default function AlbumPage() {
     const list = Array.from(files).filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
     const room = Math.max(0, album.maxPerDevice - album.myCount);
     const todo = list.slice(0, room);
-    if (!todo.length) { setError(album.full ? t('album.page.full') : t('album.page.mine', { count: album.myCount, max: album.maxPerDevice })); return; }
+    if (!todo.length) { setError(t('album.page.full')); return; }
     setFailed(0); setError('');
     let done = 0, bad = 0;
     setProgress({ done, total: todo.length });
@@ -194,7 +194,7 @@ export default function AlbumPage() {
           </button>
           {progress && <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress.done / progress.total * 100}%` }} /></div>}
           <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
-          {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount, max: album.maxPerDevice })}</p>}
+          {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           {album.canManage && <p className="text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">{t('album.page.organiser')}</p>}

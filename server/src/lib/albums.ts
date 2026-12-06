@@ -13,7 +13,6 @@ import { APP_URL } from './mailer';
 export const ALBUM_KEEP_MS = 7 * 24 * 3600e3;           // 7 jours après la fin de la soirée
 export const ALBUM_NOTICE_MS = 3 * 24 * 3600e3;         // prévenir 3 jours avant l'effacement
 export const ALBUM_MAX_PHOTOS = 600;                    // par album
-export const ALBUM_MAX_PER_DEVICE = 60;                 // par personne (appareil)
 export const ALBUM_UPLOAD_MAX_BYTES = 11 * 1024 * 1024; // fichier reçu (l'app réduit déjà la photo ; nginx : 12 Mo)
 export const ALBUM_PHOTO_SIZE = 2048;                   // grand côté de la photo gardée
 export const ALBUM_THUMB_SIZE = 480;
