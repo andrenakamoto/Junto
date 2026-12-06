@@ -137,8 +137,10 @@ Conséquences pratiques :
   256 px) ; **tri « Activité / Date »** des Cercles (`PlanSortToggle`, `useCircleSort`, `localStorage`
   `evly_circle_sort`, séparé du tri des Plans ; Date = prochain événement, `sortCircles` de `lib/order.ts`, sans Plan
   à venir à la fin) ; **recherche par nom** dès 5 Cercles (sans accents ni majuscules).
-- **Écrans peu hauts** : variante Tailwind `short:` (`max-height: 500px`,
-  téléphone en paysage, définie dans `tailwind.config.js`). Colonnes et
+- **Écrans peu hauts** : variante Tailwind `short:` (`max-height: 500px` **et `min-aspect-ratio: 3/2`** depuis le 2026-12-06,
+  téléphone en paysage, définie dans `tailwind.config.js` ; sans le rapport largeur / hauteur, un téléphone debout dont le clavier
+  est ouvert passait en `short:` : bande blanche sous le chat, mauvais défilement). Toucher le champ d'un chat (`onFocus` de
+  `ChatInput`) ramène au dernier message. Colonnes et
   fiches (Plan, sondage) y défilent d'un bloc (`short:overflow-y-auto` sur
   la racine, `short:flex-none short:overflow-visible` sur les zones
   défilantes internes), onglets `short:sticky top-0`, saisie du chat et
