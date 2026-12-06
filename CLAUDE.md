@@ -2879,6 +2879,13 @@ Demande de l'utilisateur après une vidéo sur les règles des apps (résiliatio
 > Pare-feu : Ubuntu (ufw) **et** pare-feu du Manager Infomaniak (ports 22, 80, 443 seulement).
 > **Compression gzip** (2026-10-24) : activée dans `/etc/nginx/nginx.conf` (`gzip_types` JS, CSS, JSON, SVG ; ancienne config
 > `nginx.conf.avant-gzip`), aussi appliquée par `provision.sh`. Sans elle, le script du site faisait 1,9 Mo au lieu de 540 Ko.
+> **Domaine evly-app.com** (2026-12-06, acheté chez Infomaniak pour un futur domaine principal en .com, l'app ne visant pas que la Suisse) :
+> pour l'instant **simple redirection temporaire (302) vers `https://www.evly.ch`, chemin compris** — DNS A `evly-app.com` et `www` →
+> 179.237.127.103, fichier nginx à part `/etc/nginx/sites-available/evly-app.conf` (copie : `deploy/infomaniak/nginx-evly-app.conf`),
+> certificat Let's Encrypt par webroot (`/var/www/letsencrypt`) avec `renewal-hooks/deploy/reload-nginx.sh`. **302 et non 301** : le sens
+> s'inversera (evly.ch → evly-app.com) et une 301 gardée par les navigateurs ferait boucler. Bascule complète prévue plus tard (CORS,
+> `publicOrigin`, textes ×4, OAuth Google, liens d'application, stores…) ; **evly.ch et `api.evly.ch` ne seront jamais abandonnés**
+> (apps installées, QR codes imprimés, liens des emails).
 > **Plus rien chez Railway** : le relais vers api.evly.ch pour les apps antérieures à la 1.0.13 (`server/relay.js`) et le
 > projet « radiant-spontaneity » ont été supprimés le 2026-10-18 (journaux HTTP : plus aucune app ne passait par lui ;
 > politique de confidentialité mise à jour le même jour). Le 2026-10-11 : projet Vercel supprimé, dossier `estelle` effacé chez Cloudinary (compte partagé avec
