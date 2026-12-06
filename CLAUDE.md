@@ -611,6 +611,9 @@ Conséquences pratiques :
     agenda, « En bref »), carte swisstopo gardée près de la frontière dans Découvrir.
     **Version 1.0.68** (2026-12-05) : Android `versionCode` 70 (`evly-1.0.68-(70).aab`), iOS build 75 envoyé — brouillons des chats, « Voir
     l'événement » et affiche dans Découvrir, plus de « 00:00 », album partagé par WhatsApp, PDF et ZIP dans Documents › EvLY sur Android.
+    **Version 1.0.69** (2026-12-06) : Android `versionCode` 71 (`evly-1.0.69-(71).aab`), iOS build 76 envoyé — enregistrement des photos de
+    l'album sur le site (fetch d'une adresse `data:` bloqué par la CSP), chat sans bande blanche avec le clavier ouvert et retour au dernier message,
+    position approximative seulement sur Android (à publier avant le 27.01.2027).
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
