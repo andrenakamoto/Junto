@@ -2198,7 +2198,8 @@ app**. Ouvert par le créateur du Plan ou un gestionnaire du Cercle (« Ouvrir l
 (en-tête `x-album-device`) ; chacun retire ses photos, l'organisation (`canManage`, aussi par jeton de connexion facultatif) masque ou retire
 n'importe laquelle et peut créer un **nouveau lien** (l'ancien et ses QR codes ne marchent plus). Photos **réduites dans le téléphone** avant
 l'envoi (`shrinkPhoto`, 2048 px) puis **refaites par sharp** (2048 px + miniature 480, sans métadonnées ni GPS) dans `STORAGE_DIR/albums/<id>/`,
-servies par GET `/api/albums/files/:token/:key[-s].jpg` ; 600 photos par album, 60 par appareil, 11 Mo par envoi, **60 envois / 30 min par
+servies par GET `/api/albums/files/:token/:key[-s].jpg` ; 600 photos par album, **plus de limite par personne** depuis le 2026-12-06 (avant : 60 par appareil ; `maxPerDevice` renvoyé = ses photos + places
+restantes, pour les apps installées), 11 Mo par envoi, **600 envois / 30 min par
 téléphone** (`x-album-device`) et 1 500 / 30 min par adresse internet (avant le 2026-12-02 : 120 par adresse, or tous les téléphones d'une salle
 sur le même Wi-Fi partagent la même adresse), refus si le disque dépasse 85 %. Cœurs, visionneuse (`PhotoViewer`), ZIP de tout l'album. **Affiche** (même jour, bouton « Créer
 l'affiche » de la carte) : A4 PNG 1654 × 2339 dessinée sur un canvas (style « Polaroïd » choisi par l'utilisateur parmi plusieurs propositions : fond crème, grand logo EvLY et
