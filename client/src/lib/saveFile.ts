@@ -45,6 +45,16 @@ export async function saveFile(blob: Blob, filename: string, title?: string): Pr
   }
 }
 
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [head, data = ''] = dataUrl.split(',');
+  const type = /^data:([^;,]+)/.exec(head)?.[1] ?? 'application/octet-stream';
+  if (!/;base64/i.test(head)) return new Blob([decodeURIComponent(data)], { type });
+  const bin = atob(data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -59,7 +69,8 @@ function blobToBase64(blob: Blob): Promise<string> {
 // téléchargement classique. dataUrl = image encodée (data:image/jpeg;base64,…).
 export async function saveImage(dataUrl: string, filename: string): Promise<'gallery' | 'download'> {
   if (!Capacitor.isNativePlatform()) {
-    await saveFile(await (await fetch(dataUrl)).blob(), filename);
+    // Pas de fetch(dataUrl) : la CSP du site (connect-src) refuse les adresses « data: », le téléchargement échouait.
+    await saveFile(dataUrlToBlob(dataUrl), filename);
     return 'download';
   }
   const { Media } = await import('@capacitor-community/media');

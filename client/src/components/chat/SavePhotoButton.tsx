@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Download, Loader2 } from 'lucide-react';
-import { saveImage } from '../../lib/saveFile';
+import { Capacitor } from '@capacitor/core';
+import { saveFile, saveImage } from '../../lib/saveFile';
 import { t } from '../../i18n';
 
 // « Enregistrer la photo » dans la visionneuse d'un chat (Plan ou discussion du Cercle) : dans les apps, la photo va
@@ -13,7 +14,16 @@ export function SavePhotoButton({ url, filename }: { url: string; filename: stri
     if (state === 'busy') return;
     setState('busy');
     try {
-      const blob = await (await fetch(url)).blob();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!Capacitor.isNativePlatform()) {
+        // Site : téléchargement direct du fichier reçu
+        await saveFile(blob, filename);
+        setState('done');
+        setTimeout(() => setState('idle'), 2500);
+        return;
+      }
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
