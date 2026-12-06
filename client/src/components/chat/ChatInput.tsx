@@ -24,12 +24,14 @@ interface Props {
   onSendVoice?: (audio: Blob, seconds: number) => Promise<void>;
   /** Garder le texte pas encore envoyé de ce chat (« plan:<id> », « circle:<id> », « poll:<id> ») */
   draftKey?: string;
+  /** Toucher le champ : le chat revient au dernier message (le clavier s'ouvre) */
+  onFocus?: () => void;
 }
 
 const VOICE_MAX_SECONDS = 120;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function ChatInput({ onSend, members = [], replyTo, onCancelReply, onSendPhoto, onSendVoice, draftKey }: Props) {
+export function ChatInput({ onSend, members = [], replyTo, onCancelReply, onSendPhoto, onSendVoice, draftKey, onFocus }: Props) {
   const offline = useOffline();
   const { user } = useAuth();
   // Brouillon : relu à l'ouverture (et quand on passe à un autre chat), enregistré à chaque frappe
@@ -283,6 +285,7 @@ export function ChatInput({ onSend, members = [], replyTo, onCancelReply, onSend
           value={value}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
+          onFocus={onFocus}
           placeholder={offline ? t('ui.offline.cantWrite') : touch ? t('chat.input.placeholderTouch') : t('chat.input.placeholder')}
           enterKeyHint={touch ? 'enter' : 'send'}
           rows={1}

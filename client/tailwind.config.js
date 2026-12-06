@@ -11,7 +11,7 @@ export default {
       xl: '1280px',
       '2xl': '1536px',
       // Écran peu haut (téléphone en paysage) : les fiches défilent d'un bloc
-      short: { raw: '(max-height: 500px)' },
+      short: { raw: '(max-height: 500px) and (min-aspect-ratio: 3/2)' }, // téléphone couché ; pas un téléphone debout dont le clavier est ouvert
     },
     extend: {
       colors: {

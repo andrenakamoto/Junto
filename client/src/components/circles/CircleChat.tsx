@@ -155,7 +155,7 @@ export function CircleChat({ circle, onBack, onSeen, onPlanCreated }: Props) {
       </div>
 
       {data && (data.canWrite ? (
-        <ChatInput draftKey={`circle:${circle.id}`} onSend={content => { send(content).catch(() => {}); }} onSendPhoto={sendPhoto} members={circle.members.map(m => ({ pseudo: m.user.pseudo }))} />
+        <ChatInput draftKey={`circle:${circle.id}`} onFocus={() => [100, 400].forEach(ms => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), ms))} onSend={content => { send(content).catch(() => {}); }} onSendPhoto={sendPhoto} members={circle.members.map(m => ({ pseudo: m.user.pseudo }))} />
       ) : (
         <p className="px-4 py-3 text-xs text-slate-500 bg-white border-t border-slate-200 flex items-center gap-2 short:sticky short:bottom-0">
           <Megaphone size={14} className="text-amber-600 flex-shrink-0" />{t('circle.chat.announceOnly')}
