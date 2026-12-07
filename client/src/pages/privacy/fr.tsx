@@ -16,7 +16,7 @@ const processors: Processor[] = [
 
 const fr: PrivacyText = {
   title: 'Politique de confidentialité',
-  version: 'Version du 1er décembre 2026',
+  version: 'Version du 7 décembre 2026',
   body: <>
       <p className="mt-3">
         Cette page explique quelles données EvLY traite, pourquoi, avec qui elles sont partagées et
@@ -161,6 +161,8 @@ const fr: PrivacyText = {
           conversation est reprise dans l’événement), sinon automatiquement le lendemain de la dernière date
           proposée, et au plus tard 30 jours après leur création, avec leurs votes et leur chat.</li>
         <li><strong>Albums souvenirs</strong> : toute personne qui a le lien ou le QR code d'un album peut voir ses photos, en ajouter et les télécharger, sans compte. Pour chaque photo, nous gardons le prénom indiqué, un identifiant aléatoire de l'appareil (gardé dans son navigateur, pour pouvoir retirer ses propres photos et compter les cœurs) et, si la personne était connectée, son compte. Les photos sont refaites par le serveur, sans leurs métadonnées (position GPS comprise). L'album est effacé automatiquement 7 jours après la soirée, même si l’événement l'est avant. La personne qui a ajouté une photo peut la retirer à tout moment ; l'organisation (créateur de l’événement, organisateurs du Cercle) peut masquer ou retirer n'importe quelle photo. Une personne qui figure sur une photo et ne le souhaite pas peut en demander le retrait à l'organisation ou à info@evly.ch.</li>
+        <li><strong>Album sans événement</strong> (www.evly.ch/nouvel-album) : pour ouvrir un album sans compte, nous enregistrons le nom de l'album, la date de la soirée, ton prénom et, si tu le donnes, ton email. L'email sert uniquement à t'envoyer le lien de l'album et un rappel la veille de son effacement ; il est effacé avec l'album. Un tel album sans compte est limité à 100 photos et effacé 3 jours après la soirée ; si tu crées ensuite un compte, il passe à ton compte (600 photos, effacé 7 jours après la soirée). Pour éviter les abus, un appareil ne peut avoir qu'un album sans compte en cours, et une même connexion internet en créer au plus 3 par jour (compteur en mémoire, adresse non enregistrée).</li>
+        <li><strong>Film de la soirée</strong> : le petit film fait à partir des photos d'un album (musique comprise) est fabriqué entièrement dans ton téléphone ou ton navigateur. Il n'est ni envoyé ni gardé par EvLY ; c'est toi qui choisis de l'enregistrer ou de le partager.</li>
         <li><strong>Capsules temporelles</strong> (fonction à activer dans un événement) : les mots, photos et messages vocaux déposés sont gardés jusqu'à la date d'ouverture choisie par le créateur de l’événement (un an au plus après l’événement), même après la suppression de l’événement, puis effacés automatiquement 30 jours après l'ouverture. Les textes sont chiffrés, les photos refaites sans leurs métadonnées (position GPS comprise). Avant l'ouverture, chacun ne voit que ses propres dépôts et peut les retirer jusqu'au scellage ; supprimer son compte efface ses dépôts.</li>
         <li><strong>Fournisseurs</strong> : carnet du Cercle gardé tant que le Cercle existe (ou jusqu'à sa suppression du carnet) ; suivi, montants et documents d'un événement effacés avec l’événement.</li>
         <li><strong>Compte</strong> : conservé jusqu'à ce que tu le supprimes.</li>

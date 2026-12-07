@@ -16,7 +16,7 @@ const processors: Processor[] = [
 
 const en: PrivacyText = {
   title: 'Privacy policy',
-  version: 'Version of 1 December 2026',
+  version: 'Version of 7 December 2026',
   translationNote: 'Translation provided for information: the French version prevails.',
   body: <>
     <p className="mt-3">
@@ -144,6 +144,8 @@ const en: PrivacyText = {
           otherwise automatically the day after the last suggested date, and at the latest 30 days after they were
           created, with their votes and chat.</li>
         <li><strong>Memory albums</strong>: anyone with an album's link or QR code can view its photos, add some and download them, without an account. For each photo we keep the first name given, a random device identifier (stored in the browser, so people can remove their own photos and hearts can be counted) and, if the person was logged in, their account. Photos are remade by the server without their metadata (GPS position included). The album is deleted automatically 7 days after the party, even if the event is deleted earlier. Whoever added a photo can remove it at any time; the organisers (the event's creator, the Circle's organisers) can hide or remove any photo. Someone who appears in a photo and doesn't want to can ask the organisers or info@evly.ch to remove it.</li>
+        <li><strong>Album without an event</strong> (www.evly.ch/nouvel-album): to open an album without an account, we store the album's name, the date of the party, your first name and, if you give it, your email address. The email is only used to send you the album link and a reminder the day before it is deleted; it is deleted with the album. Such an album without an account is limited to 100 photos and deleted 3 days after the party; if you then create an account, it moves to your account (600 photos, deleted 7 days after the party). To prevent abuse, a device can only have one album without an account at a time, and a single internet connection can create at most 3 per day (in-memory counter, address not stored).</li>
+        <li><strong>Party film</strong>: the short film made from an album's photos (music included) is created entirely on your phone or in your browser. It is neither sent to nor kept by EvLY; you choose whether to save or share it.</li>
         <li><strong>Time capsules</strong> (a feature to turn on in an event): the notes, photos and voice messages dropped in are kept until the opening date chosen by the event's creator (at most one year after the event), even after the event is deleted, then erased automatically 30 days after opening. Texts are encrypted, photos are remade without their metadata (GPS position included). Before opening, everyone sees only their own items and can remove them until the capsule is sealed; deleting your account erases your items.</li>
         <li><strong>Suppliers</strong>: the Circle's supplier book is kept while the Circle exists (or until deleted from the book); an event's tracking, amounts and documents are deleted with the event.</li>
         <li><strong>Account</strong>: kept until you delete it.</li>

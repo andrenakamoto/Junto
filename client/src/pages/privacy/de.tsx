@@ -16,7 +16,7 @@ const processors: Processor[] = [
 
 const de: PrivacyText = {
   title: 'Datenschutzerklärung',
-  version: 'Fassung vom 1. Dezember 2026',
+  version: 'Fassung vom 7. Dezember 2026',
   translationNote: 'Übersetzung zur Information: Massgebend ist die französische Fassung.',
   body: <>
     <p className="mt-3">
@@ -154,6 +154,8 @@ const de: PrivacyText = {
           übernommen), sonst automatisch am Tag nach dem letzten vorgeschlagenen Termin und spätestens 30 Tage nach ihrer
           Erstellung, mit ihren Stimmen und ihrem Chat.</li>
         <li><strong>Erinnerungsalben</strong>: Wer den Link oder QR-Code eines Albums hat, kann ohne Konto die Fotos ansehen, eigene hinzufügen und sie herunterladen. Zu jedem Foto speichern wir den angegebenen Vornamen, eine zufällige Kennung des Geräts (im Browser gespeichert, damit man seine eigenen Fotos entfernen kann und Herzen gezählt werden) und, falls die Person angemeldet war, ihr Konto. Die Fotos werden vom Server ohne Metadaten (GPS-Position inbegriffen) neu erstellt. Das Album wird 7 Tage nach dem Anlass automatisch gelöscht, auch wenn das Event vorher gelöscht wird. Wer ein Foto hinzugefügt hat, kann es jederzeit entfernen; das Organisationsteam (wer das Event erstellt hat, Organisationsteam des Kreises) kann jedes Foto ausblenden oder entfernen. Wer auf einem Foto zu sehen ist und das nicht möchte, kann beim Organisationsteam oder bei info@evly.ch die Entfernung verlangen.</li>
+        <li><strong>Album ohne Event</strong> (www.evly.ch/nouvel-album): Um ein Album ohne Konto zu eröffnen, speichern wir den Namen des Albums, das Datum des Fests, deinen Vornamen und, wenn du sie angibst, deine E-Mail-Adresse. Die E-Mail dient nur dazu, dir den Link zum Album und eine Erinnerung am Tag vor der Löschung zu schicken; sie wird mit dem Album gelöscht. Ein solches Album ohne Konto ist auf 100 Fotos begrenzt und wird 3 Tage nach dem Fest gelöscht; erstellst du danach ein Konto, geht es auf dein Konto über (600 Fotos, Löschung 7 Tage nach dem Fest). Gegen Missbrauch kann ein Gerät nur ein Album ohne Konto gleichzeitig haben, und über dieselbe Internetverbindung lassen sich höchstens 3 pro Tag erstellen (Zähler im Arbeitsspeicher, Adresse nicht gespeichert).</li>
+        <li><strong>Film des Abends</strong>: Der kurze Film aus den Fotos eines Albums (Musik inbegriffen) wird vollständig auf deinem Handy oder in deinem Browser erstellt. Er wird von EvLY weder übertragen noch gespeichert; du entscheidest, ob du ihn speicherst oder teilst.</li>
         <li><strong>Zeitkapseln</strong> (in einem Event einschaltbare Funktion): Die hineingelegten Nachrichten, Fotos und Sprachnachrichten werden bis zum Öffnungsdatum aufbewahrt, das die Person wählt, die das Event erstellt hat (höchstens ein Jahr nach dem Event), auch nach dem Löschen des Events, und 30 Tage nach dem Öffnen automatisch gelöscht. Texte werden verschlüsselt, Fotos ohne ihre Metadaten (GPS-Position inbegriffen) neu erstellt. Vor dem Öffnen sieht jede Person nur ihre eigenen Beiträge und kann sie bis zur Versiegelung zurückziehen; wer sein Konto löscht, löscht auch seine Beiträge.</li>
         <li><strong>Lieferanten</strong>: Adressbuch des Kreises, solange der Kreis besteht (oder bis zur Löschung aus dem Adressbuch); Angaben, Beträge und Dokumente eines Events werden mit dem Event gelöscht.</li>
         <li><strong>Konto</strong>: aufbewahrt, bis du es löschst.</li>

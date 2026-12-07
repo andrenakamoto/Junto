@@ -16,7 +16,7 @@ const processors: Processor[] = [
 
 const it: PrivacyText = {
   title: 'Informativa sulla privacy',
-  version: 'Versione del 1° dicembre 2026',
+  version: 'Versione del 7 dicembre 2026',
   translationNote: 'Traduzione a titolo informativo: fa fede la versione francese.',
   body: <>
     <p className="mt-3">
@@ -146,6 +146,8 @@ const it: PrivacyText = {
           Evento), altrimenti automaticamente il giorno dopo l’ultima data proposta, e al più tardi 30 giorni dopo la loro
           creazione, con i loro voti e la loro chat.</li>
         <li><strong>Album ricordo</strong>: chiunque abbia il link o il codice QR di un album può vederne le foto, aggiungerne e scaricarle, senza account. Per ogni foto conserviamo il nome indicato, un identificativo casuale del dispositivo (salvato nel browser, per poter togliere le proprie foto e contare i cuori) e, se la persona era connessa, il suo account. Le foto vengono rifatte dal server senza i loro metadati (posizione GPS compresa). L’album viene cancellato automaticamente 7 giorni dopo la serata, anche se l’evento lo è prima. Chi ha aggiunto una foto può toglierla in qualsiasi momento; l’organizzazione (chi ha creato l’evento, organizzatori del Cerchio) può nascondere o togliere qualsiasi foto. Chi compare in una foto e non lo desidera può chiederne la rimozione all’organizzazione o a info@evly.ch.</li>
+        <li><strong>Album senza evento</strong> (www.evly.ch/nouvel-album): per aprire un album senza account registriamo il nome dell'album, la data della festa, il tuo nome e, se lo indichi, il tuo indirizzo email. L'email serve solo a inviarti il link dell'album e un promemoria il giorno prima della cancellazione; viene cancellata con l'album. Un album senza account è limitato a 100 foto e viene cancellato 3 giorni dopo la festa; se poi crei un account, passa al tuo account (600 foto, cancellato 7 giorni dopo la festa). Per evitare abusi, un dispositivo può avere un solo album senza account in corso e una stessa connessione internet può crearne al massimo 3 al giorno (contatore in memoria, indirizzo non registrato).</li>
+        <li><strong>Film della serata</strong>: il breve film creato con le foto di un album (musica compresa) viene realizzato interamente nel tuo telefono o nel tuo browser. Non viene né inviato né conservato da EvLY; sei tu a decidere se salvarlo o condividerlo.</li>
         <li><strong>Capsule del tempo</strong> (funzione da attivare in un evento): i messaggi, le foto e i messaggi vocali depositati sono conservati fino alla data di apertura scelta da chi ha creato l’evento (al massimo un anno dopo l’evento), anche dopo l’eliminazione dell’evento, poi cancellati automaticamente 30 giorni dopo l’apertura. I testi sono cifrati, le foto rifatte senza i loro metadati (posizione GPS compresa). Prima dell’apertura ognuno vede solo i propri contributi e può ritirarli fino alla sigillatura; eliminare il proprio account cancella i propri contributi.</li>
         <li><strong>Fornitori</strong>: rubrica del Cerchio conservata finché il Cerchio esiste (o fino all'eliminazione dalla rubrica); seguito, importi e documenti di un evento cancellati con l’evento.</li>
         <li><strong>Account</strong>: conservato finché non lo elimini.</li>

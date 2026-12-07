@@ -2210,6 +2210,40 @@ tes photos de la soirée ! », 3 étapes, date de fin, adresse de l'album, « ev
 ≤ 1.0.60 n'ont pas la carte (l'album marche sur le site). Fiche « Album souvenir » du guide, politique de confidentialité du 23 novembre 2026.
 Pas dans la démo.
 **Partager l'album depuis sa page** (2026-12-05, demande de l'utilisateur) : sous « Ajouter mes photos », « Envoie le lien aux autres invités » avec **WhatsApp** (`wa.me`) et **Copier le lien** (texte `album.share.text`, ou `textView` sans « télécharge » si le téléchargement est coupé) ; bandeau **« EvLY.ch »** tout en haut de `/album` (lien vers www.evly.ch).
+**Enregistrer sans doublons** (2026-12-07, demande de l'utilisateur : tout retélécharger redonnait ses propres photos et celles déjà prises) : sur `/album`,
+**« Enregistrer les N nouvelles photos »** = photos visibles sans les siennes (`mine`) ni celles déjà enregistrées sur l'appareil (`albumSavedIds` /
+`markAlbumSaved` de `lib/album.ts`, `localStorage` `evly_album_saved_<albumId>`, coche verte sur la miniature ; marquées quand `SavePhotosModal`
+appelle `onSaved` — toutes enregistrées ou tous les paquets partagés — ou quand le ZIP part), lien « Tout enregistrer quand même » ; **pastilles par
+personne** (« Tout le monde · Moi · Robert… », dès 2 auteurs) qui filtrent la grille et le bouton ; **« Choisir des photos »** (cases sur la grille,
+barre en bas « Enregistrer N photos »). Sur ordinateur, même choix en ZIP : POST `/albums/public/:token/zip {ids}` → clé de 10 minutes gardée en
+mémoire (`zipRequests`, droits de l'organisation compris si le téléchargement est coupé) puis GET `…/zip?k=<clé>` ouvert par le navigateur (la CSP
+du site, `form-action 'self'`, interdit d'envoyer un formulaire à l'API). Textes `album.dl`. Les apps installées gardent « Enregistrer dans mes photos »
+(tout) jusqu'à la prochaine version.
+**Album sans événement, avec ou sans compte** (2026-12-07, demande de l'utilisateur : l'album est une fonction phare pour attirer de nouveaux
+utilisateurs ; migration `20261218100000_album_standalone`) : page publique **`/nouvel-album`** (`pages/NewAlbumPage.tsx`, textes `album.create`) —
+nom, date de la soirée, et sans compte prénom + **email facultatif** (lien de l'album + rappel la veille de l'effacement, effacé avec l'album) —
+→ POST `/api/albums/new` → `/album?t=…&nouveau=1` (carte « Ton album est prêt » : WhatsApp, affiche, copier). `PhotoAlbum.standalone` (sans
+`planId`, rangé dans le **Cercle personnel** du créateur), `ownerEmail`, `ownerNoticeAt`. **Sans compte = invité léger** (`isLight`, même jeton
+`evly_light_token` qu'« Organiser une sortie »), reconnu comme organisation de l'album par l'en-tête **`x-album-owner`** (`isManager` de
+`routes/albums.ts`, qui remplace `canManage(optionalUser)` partout : lien, téléchargement coupé, suppression…). **Album gratuit** (`isFreeAlbum` :
+sans événement et créateur encore léger) : **100 photos** (`ALBUM_FREE_MAX_PHOTOS`, message « crée ton compte ») et effacé **3 jours** après la
+soirée ; avec un compte 600 / 7 jours. **Protections** : un seul album gratuit en cours par appareil (409 avec le jeton de l'album en cours),
+3 créations par jour et par adresse internet (limiteur en mémoire), 300 albums gratuits ouverts au plus en tout (503), 10 albums sans événement
+en cours par compte. **Passage au compte** (`upgradeOwnerAlbums` : 600 photos, 7 jours, même lien) à la validation de l'email (`/verify-email`) et
+dans `absorbLightUser` (albums déplacés vers le compte et son Cercle personnel avant la suppression du Cercle léger) ; `deleteOrphanLightUsers`
+épargne les invités légers qui ont un album. Emails `albumNew` / `albumSoon` (`i18n/emails`), rappel par `albumTick` dans les 24 h avant
+l'effacement si l'album a des photos. Bandeau de l'organisation sur `/album` (« bientôt plein » dès 80 %), bloc « Toi aussi, un album pour ta fête ? »
+pour les invités. Entrées : page de connexion (« Créer un album photo pour ma soirée »), section `#album` du site d'accueil. Compteurs
+`funnel_album_free` / `funnel_album_account`. Politique de confidentialité du 7 décembre 2026, fiche « Album souvenir » du guide.
+**Film de la soirée** (même jour, `lib/albumFilm.ts`, `components/plans/AlbumFilmModal.tsx`, textes `album.film`) : bouton sur `/album` pour
+**tout le monde** dès 3 photos visibles, si le téléchargement est permis. Clip vertical 720 × 1280 : titre, jusqu'à 14 photos (les plus aimées,
+remises dans l'ordre de la soirée, fondus et léger zoom), fin « Crée l'album de ta soirée · evly.ch ». Dessiné sur un canvas et enregistré en
+temps réel (`captureStream` + `MediaRecorder`, MP4 si possible sinon WebM) : **rien n'est envoyé au serveur**. Musique **composée dans le code**
+avec Web Audio (Douce, Festive, Pop, ou sans musique ; écoute de 8 s), donc libre de droits. Partager (menu de partage du navigateur avec le
+fichier) ou enregistrer (`saveFile`). L'affiche de l'album est devenue `AlbumPosterModal` (partagée par `AlbumCard` et `/album`).
+**Nom des photos téléchargées** (même jour, demande de l'utilisateur) : « Mariage de Léa et Tom - Julie - 003.jpg » partout (photo seule `?dl=1`,
+ZIP, enregistrement dans le téléphone) — `albumPhotoName` (serveur `lib/albums.ts`, miroir `client/src/lib/album.ts`) ; numéro = place de la photo dans
+l'album par ordre d'arrivée (`albumPhotoNumbers`, champ `n` de GET `/albums/public/:token`), le même pour tout le monde.
 **Albums dans le Cercle et « Tous mes événements »** (2026-12-01, demande de l'utilisateur : une fois l'événement effacé, l'album était
 difficile à retrouver ; `components/plans/AlbumList.tsx`, comme les capsules) : section repliable « 📸 Albums souvenirs » (ouverte par défaut,
 `evly_albums_open`) en tête de la colonne du Cercle (`CircleAlbums`, GET `/albums/circle/:circleId`, membres du Cercle) et de « Tous mes événements »
