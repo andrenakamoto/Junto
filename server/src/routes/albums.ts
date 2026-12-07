@@ -21,7 +21,7 @@ import {
   ALBUM_FREE_MAX_OPEN, ALBUM_FREE_PER_DAY_PER_IP, ALBUM_STANDALONE_MAX_PER_ACCOUNT, ALBUM_TITLE_MAX, ALBUM_FREE_MAX_PHOTOS,
   ALBUM_MAX_PHOTOS, ALBUM_PHOTO_SIZE, ALBUM_THUMB_SIZE, ALBUM_UPLOAD_MAX_BYTES, albumDir, albumFile, expiresFor,
   isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, planAudience, removeAlbumDir, removeAlbumPhotoFiles,
-  albumPhotoName, albumPhotoNumbers, attachmentHeader,
+  albumPhotoName, albumPhotoNumbers, albumZipName, attachmentHeader,
 } from '../lib/albums';
 
 // Album souvenir (lib/albums.ts), sur /api/albums. Partie publique (/public/:token, /files/:token/…) sans compte : on y entre par
@@ -245,10 +245,8 @@ router.get('/public/:token/zip', async (req, res) => {
     where: { albumId: a.id, hidden: false, ...(pick ? { id: { in: pick.ids } } : {}) }, orderBy: { createdAt: 'asc' },
   });
   if (!photos.length) { res.status(404).json({ error: 'Aucune photo dans l’album' }); return; }
-  const zipName = `${a.title.replace(/[/\\:*?"<>|]/g, '_')} - album.zip`;
-  const encoded = encodeURIComponent(zipName).replace(/'/g, '%27');
   res.setHeader('Content-Type', 'application/zip');
-  res.setHeader('Content-Disposition', `attachment; filename="${encoded}"; filename*=UTF-8''${encoded}`);
+  res.setHeader('Content-Disposition', attachmentHeader(albumZipName(a.title)));
   const archive = archiver('zip', { store: true });
   archive.on('error', err => { console.error('[album zip]', err); res.destroy(err); });
   archive.pipe(res);

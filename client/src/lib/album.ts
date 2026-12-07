@@ -74,7 +74,11 @@ export function markAlbumSaved(albumId: string, ids: string[]): Set<string> {
 export const albumZipPickUrl = (token: string, key: string) => `${albumZipUrl(token)}?k=${encodeURIComponent(key)}`;
 
 // Nom d'une photo téléchargée : « Mariage de Léa et Tom - Julie - 003.jpg » (2026-12-07). Miroir de albumPhotoName du serveur.
-const cleanFilePart = (s: string, max: number) => s.replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+// Lettres (accents compris), chiffres, espaces et ponctuation simple seulement : emojis et symboles retirés (ZIP sous Windows,
+// galeries Android, anciennes apps) ; ni point ni espace en fin de nom (refusés par Windows).
+const cleanFilePart = (s: string, max: number) => s.normalize('NFC').replace(/[’‘ʼ`´]/g, "'")
+  .replace(/[^\p{L}\p{M}\p{N} \-_.,'()&!+]/gu, ' ')
+  .replace(/\s+/g, ' ').trim().slice(0, max).replace(/[ .]+$/, '').trim();
 export function albumPhotoName(title: string, author: string, n: number): string {
   return `${cleanFilePart(title, 60) || 'Album'} - ${cleanFilePart(author, 30) || 'Photo'} - ${String(n).padStart(3, '0')}.jpg`;
 }

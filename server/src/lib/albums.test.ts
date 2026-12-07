@@ -76,7 +76,13 @@ describe('nom des photos téléchargées', () => {
   it('nom de l’événement, prénom et numéro', async () => {
     const { albumPhotoName, attachmentHeader } = await import('./albums');
     expect(albumPhotoName('Mariage de Léa et Tom', 'Julie', 3)).toBe('Mariage de Léa et Tom - Julie - 003.jpg');
-    expect(albumPhotoName('Soirée 20/12 : "fun"', '  ', 12)).toBe('Soirée 20_12 _ _fun_ - Photo - 012.jpg');
+    expect(albumPhotoName('Soirée 20/12 : "fun"', '  ', 12)).toBe('Soirée 20 12 fun - Photo - 012.jpg');
+    expect(albumPhotoName('🎉 Anniv de Zoé 🥂🎂', 'Léa 😍', 1)).toBe('Anniv de Zoé - Léa - 001.jpg');
+    expect(albumPhotoName('🎉🎉', '👍', 7)).toBe('Album - Photo - 007.jpg');
+    expect(albumPhotoName('Noël en famille…', 'Tom', 2)).toBe('Noël en famille - Tom - 002.jpg');
+    expect(albumPhotoName('Fête ★ d’été ♥', 'Chloé', 4)).toBe("Fête d'été - Chloé - 004.jpg");
+    const { albumZipName } = await import('./albums');
+    expect(albumZipName('🎄 Noël 2026 🎁')).toBe('Noël 2026 - album.zip');
     expect(attachmentHeader('Léa - 001.jpg')).toBe(`attachment; filename="Lea - 001.jpg"; filename*=UTF-8''L%C3%A9a%20-%20001.jpg`);
   });
 });

@@ -194,7 +194,16 @@ export async function sendOwnerAlbumEmail(kind: 'new' | 'soon', a: { token: stri
 // Nom d'une photo téléchargée (2026-12-07, demande de l'utilisateur : le prénom seul ne disait pas de quelle soirée elle venait) :
 // « Mariage de Léa et Tom - Julie - 003.jpg ». Le numéro = place de la photo dans l'album, par ordre d'arrivée (masquées comprises),
 // le même pour tout le monde. Miroir client : albumPhotoName de client/src/lib/album.ts.
-const cleanFilePart = (s: string, max: number) => s.replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+// Lettres (accents compris), chiffres, espaces et ponctuation simple seulement : emojis et symboles retirés (ZIP sous Windows,
+// galeries Android, anciennes apps) ; ni point ni espace en fin de nom (refusés par Windows).
+const cleanFilePart = (s: string, max: number) => s.normalize('NFC').replace(/[’‘ʼ`´]/g, "'")
+  .replace(/[^\p{L}\p{M}\p{N} \-_.,'()&!+]/gu, ' ')
+  .replace(/\s+/g, ' ').trim().slice(0, max).replace(/[ .]+$/, '').trim();
+/** Nom du ZIP de l'album : « Mariage de Léa et Tom - album.zip ». */
+export function albumZipName(title: string): string {
+  return `${cleanFilePart(title, 60) || 'Album'} - album.zip`;
+}
+
 export function albumPhotoName(title: string, author: string, n: number): string {
   return `${cleanFilePart(title, 60) || 'Album'} - ${cleanFilePart(author, 30) || 'Photo'} - ${String(n).padStart(3, '0')}.jpg`;
 }
