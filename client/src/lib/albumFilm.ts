@@ -1,6 +1,6 @@
 // « Le film de la soirée » (2026-12-07, demande de l'utilisateur) : un clip vertical (format story) fabriqué dans le téléphone avec
 // les photos les plus aimées de l'album, dans l'ordre de la soirée : titre au début, « Fait avec EvLY · evly.ch » à la fin.
-// Rien ne passe par le serveur : le canvas est filmé en temps réel (MediaRecorder) avec la musique.
+// Rien ne passe par le serveur : le film est encodé image par image dans le téléphone (WebCodecs), ou filmé en direct en secours.
 // Musiques : composées ici et jouées par Web Audio (aucun fichier, aucun droit d'auteur) — « douce », « festive », « pop », ou aucune.
 
 export type FilmMusic = 'none' | 'soft' | 'festive' | 'pop';
@@ -210,16 +210,24 @@ function drawPhoto(g: CanvasRenderingContext2D, img: ImageBitmap, local: number,
   contain(g, img, z);
 }
 
+/** Le navigateur sait-il fabriquer le film (WebCodecs, sinon MediaRecorder) ? */
+export const filmSupported = () => typeof VideoEncoder !== 'undefined' || !!filmMimeType();
+
+type Draw = (g: CanvasRenderingContext2D, time: number) => void;
+type Progress = (p: number) => void;
+type Signal = { cancelled: boolean } | undefined;
+
 /**
- * Fabrique le film : charge les photos, puis filme le canvas en temps réel avec la musique.
- * `onFrame` reçoit le canvas (aperçu à l'écran) ; `onProgress` va de 0 à 1.
+ * Fabrique le film : charge les photos, puis encode le film image par image (WebCodecs → vrai MP4 1080 × 1920, durée complète,
+ * plus rapide que le temps réel). Sans WebCodecs (ou codec refusé) : ancien enregistrement en direct du canvas (MediaRecorder).
+ * (2026-12-07 : dans les apps, l'enregistrement en direct donnait une vidéo floue, saccadée et coupée après 3 secondes au partage.)
+ * `onCanvas` reçoit le canvas (aperçu à l'écran) ; `onProgress` va de 0 à 1.
  */
 export async function makeAlbumFilm(opts: {
   photos: FilmPhoto[]; music: FilmMusic; texts: Texts;
   onProgress: (p: number, phase: 'load' | 'record') => void; onCanvas?: (c: HTMLCanvasElement) => void; signal?: { cancelled: boolean };
 }): Promise<{ blob: Blob; ext: 'mp4' | 'webm' }> {
-  const mime = filmMimeType();
-  if (!mime) throw new Error('unsupported');
+  if (!filmSupported()) throw new Error('unsupported');
   try { await Promise.all([document.fonts.load('800 70px Fraunces'), document.fonts.load('italic 300 70px Fraunces'), document.fonts.load('600 30px Inter')]); } catch { /* police par défaut */ }
 
   // Photos d'abord (sinon des images manqueraient pendant l'enregistrement)
@@ -229,14 +237,10 @@ export async function makeAlbumFilm(opts: {
     try { imgs.push({ img: await createImageBitmap(await opts.photos[i].load()), author: opts.photos[i].author }); } catch { /* photo illisible : sautée */ }
     opts.onProgress((i + 1) / opts.photos.length, 'load');
   }
-  if (imgs.length < 2) throw new Error('photos');
+  if (imgs.length < 2) { imgs.forEach(i => i.img.close()); throw new Error('photos'); }
 
-  const c = document.createElement('canvas'); c.width = FILM_W; c.height = FILM_H;
-  const g = c.getContext('2d')!;
-  g.textBaseline = 'alphabetic';
-  opts.onCanvas?.(c);
   const duration = filmDuration(imgs.length);
-  const draw = (time: number) => {
+  const draw: Draw = (g, time) => {
     if (time < INTRO) { drawIntro(g, opts.texts, time / INTRO); }
     const end = INTRO + imgs.length * PER_PHOTO;
     for (let i = 0; i < imgs.length; i++) {
@@ -254,30 +258,139 @@ export async function makeAlbumFilm(opts: {
       g.globalAlpha = 1;
     }
   };
-  draw(0);
+  const progress: Progress = p => opts.onProgress(Math.min(1, p), 'record');
+  try {
+    const encoded = await encodeFilm(draw, duration, opts.music, progress, opts.onCanvas, opts.signal);
+    if (encoded) return encoded;
+    if (!filmMimeType()) throw new Error('unsupported');
+    return await recordFilm(draw, duration, opts.music, progress, opts.onCanvas, opts.signal);
+  } finally {
+    imgs.forEach(i => i.img.close());
+  }
+}
 
-  const video = c.captureStream(FPS);
-  const tracks = [...video.getVideoTracks()];
+/** Canvas du film à l'échelle voulue (dessin toujours en 720 × 1280 « logiques ») */
+function filmCanvas(scale: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D } {
+  const c = document.createElement('canvas'); c.width = Math.round(FILM_W * scale); c.height = Math.round(FILM_H * scale);
+  const g = c.getContext('2d', { alpha: false })!;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  g.textBaseline = 'alphabetic';
+  return { c, g };
+}
+
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** Encodage image par image (WebCodecs + mp4-muxer). null si le navigateur ne propose pas de codec H.264 (ou AAC / Opus avec musique). */
+async function encodeFilm(draw: Draw, duration: number, music: FilmMusic, progress: Progress, onCanvas: ((c: HTMLCanvasElement) => void) | undefined, signal: Signal): Promise<{ blob: Blob; ext: 'mp4' } | null> {
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+  // Vidéo : 1080 × 1920 si possible, sinon 720 × 1280
+  let video: { config: VideoEncoderConfig; scale: number } | null = null;
+  outer: for (const scale of [1.5, 1]) {
+    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42001f']) {
+      const config: VideoEncoderConfig = {
+        codec, width: Math.round(FILM_W * scale), height: Math.round(FILM_H * scale), bitrate: scale > 1 ? 12_000_000 : 8_000_000,
+        framerate: FPS, avc: { format: 'avc' },
+      };
+      try { if ((await VideoEncoder.isConfigSupported(config)).supported) { video = { config, scale }; break outer; } } catch { /* suivant */ }
+    }
+  }
+  if (!video) return null;
+  // Son : AAC (lu partout), sinon Opus
+  let audio: { config: AudioEncoderConfig; codec: 'aac' | 'opus' } | null = null;
+  const SR = 48000;
+  if (music !== 'none') {
+    if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined' || typeof OfflineAudioContext === 'undefined') return null;
+    for (const [codec, kind] of [['mp4a.40.2', 'aac'], ['opus', 'opus']] as const) {
+      const config: AudioEncoderConfig = { codec, sampleRate: SR, numberOfChannels: 2, bitrate: 160_000 };
+      try { if ((await AudioEncoder.isConfigSupported(config)).supported) { audio = { config, codec: kind }; break; } } catch { /* suivant */ }
+    }
+    if (!audio) return null;
+  }
+
+  const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: video.config.width, height: video.config.height, frameRate: FPS },
+    ...(audio ? { audio: { codec: audio.codec, numberOfChannels: 2, sampleRate: SR } } : {}),
+    fastStart: 'in-memory',
+    firstTimestampBehavior: 'offset',
+  });
+  let failure: unknown = null;
+  const venc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { failure = e; } });
+  venc.configure(video.config);
+
+  // Musique : calculée d'avance (OfflineAudioContext), puis encodée par paquets d'une seconde
+  if (audio) {
+    const frames = Math.ceil(SR * duration);
+    const ctx = new OfflineAudioContext(2, frames, SR);
+    scheduleMusic(ctx, ctx.destination, music as Exclude<FilmMusic, 'none'>, 0.1, duration);
+    const buf = await ctx.startRendering();
+    const aenc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: e => { failure = e; } });
+    aenc.configure(audio.config);
+    const left = buf.getChannelData(0), right = buf.getChannelData(1);
+    for (let off = 0; off < frames; off += SR) {
+      const n = Math.min(SR, frames - off);
+      const data = new Float32Array(n * 2);
+      data.set(left.subarray(off, off + n), 0); data.set(right.subarray(off, off + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(off / SR * 1e6), data });
+      aenc.encode(ad); ad.close();
+    }
+    await aenc.flush(); aenc.close();
+  }
+
+  const { c, g } = filmCanvas(video.scale);
+  draw(g, 0);
+  onCanvas?.(c);
+  const total = Math.round(duration * FPS);
+  const step = 1e6 / FPS;
+  for (let i = 0; i < total; i++) {
+    if (signal?.cancelled) { try { venc.close(); } catch { /* déjà fermé */ } throw new Error('cancelled'); }
+    if (failure) throw failure;
+    draw(g, i / FPS);
+    const frame = new VideoFrame(c, { timestamp: Math.round(i * step), duration: Math.round(step) });
+    venc.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
+    frame.close();
+    // Laisser respirer l'encodeur et l'écran (aperçu, barre de progression)
+    while (venc.encodeQueueSize > 6) await sleep(4);
+    if (i % 3 === 0) { progress(i / total); await sleep(0); }
+  }
+  await venc.flush();
+  venc.close();
+  if (failure) throw failure;
+  muxer.finalize();
+  progress(1);
+  return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
+}
+
+/** Secours : le canvas filmé en temps réel (MediaRecorder) */
+async function recordFilm(draw: Draw, duration: number, music: FilmMusic, progress: Progress, onCanvas: ((c: HTMLCanvasElement) => void) | undefined, signal: Signal): Promise<{ blob: Blob; ext: 'mp4' | 'webm' }> {
+  const mime = filmMimeType()!;
+  const { c, g } = filmCanvas(1);
+  draw(g, 0);
+  onCanvas?.(c);
+  const stream = c.captureStream(FPS);
+  const tracks = [...stream.getVideoTracks()];
   let audio: AudioContext | null = null;
-  if (opts.music !== 'none') {
+  if (music !== 'none') {
     audio = new AudioContext();
     await audio.resume().catch(() => {});
     const dest = audio.createMediaStreamDestination();
-    scheduleMusic(audio, dest, opts.music, audio.currentTime + 0.1, duration);
+    scheduleMusic(audio, dest, music, audio.currentTime + 0.1, duration);
     tracks.push(...dest.stream.getAudioTracks());
   }
-  const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 5_000_000, audioBitsPerSecond: 128_000 });
+  const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 160_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   const stopped = new Promise<void>(r => { rec.onstop = () => r(); });
-  rec.start(500);
+  rec.start(); // sans découpage : un seul fichier complet à l'arrêt
   const t0 = performance.now();
   await new Promise<void>((resolve, reject) => {
     const tick = () => {
-      if (opts.signal?.cancelled) { reject(new Error('cancelled')); return; }
+      if (signal?.cancelled) { reject(new Error('cancelled')); return; }
       const time = (performance.now() - t0) / 1000;
-      draw(Math.min(time, duration));
-      opts.onProgress(Math.min(1, time / duration), 'record');
+      draw(g, Math.min(time, duration));
+      progress(time / duration);
       if (time >= duration) resolve(); else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -285,7 +398,6 @@ export async function makeAlbumFilm(opts: {
   await stopped;
   tracks.forEach(t => t.stop());
   audio?.close().catch(() => {});
-  imgs.forEach(i => i.img.close());
   const type = mime.split(';')[0];
   return { blob: new Blob(chunks, { type }), ext: type === 'video/mp4' ? 'mp4' : 'webm' };
 }

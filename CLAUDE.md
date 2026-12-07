@@ -2241,8 +2241,11 @@ pour les invités. Entrées : page de connexion (« Créer un album photo pour m
 `funnel_album_free` / `funnel_album_account`. Politique de confidentialité du 7 décembre 2026, fiche « Album souvenir » du guide.
 **Film de la soirée** (même jour, `lib/albumFilm.ts`, `components/plans/AlbumFilmModal.tsx`, textes `album.film`) : bouton sur `/album` pour
 **tout le monde** dès 3 photos visibles, si le téléchargement est permis. Clip vertical 720 × 1280 : titre, jusqu'à 14 photos (les plus aimées,
-remises dans l'ordre de la soirée, fondus et léger zoom), fin « Crée l'album de ta soirée · evly.ch » ; **pas de prénom sur les photos** (retiré à la demande de l'utilisateur). Dessiné sur un canvas et enregistré en
-temps réel (`captureStream` + `MediaRecorder`, MP4 si possible sinon WebM) : **rien n'est envoyé au serveur**. Musique **composée dans le code**
+remises dans l'ordre de la soirée, fondus et léger zoom), fin « Crée l'album de ta soirée · evly.ch » ; **pas de prénom sur les photos** (retiré à la demande de l'utilisateur). Dessiné sur un canvas et **encodé image par image** (WebCodecs `VideoEncoder` H.264 1080 × 1920 + `AudioEncoder` AAC, sinon Opus ;
+musique calculée par `OfflineAudioContext` ; MP4 assemblé par **mp4-muxer**, `fastStart: 'in-memory'`), plus rapide que le temps réel ; sans WebCodecs,
+secours par enregistrement en direct (`captureStream` + `MediaRecorder` sans découpage) : **rien n'est envoyé au serveur**. (2026-12-07 : dans les apps,
+l'enregistrement en direct donnait une vidéo floue et un fichier partagé de 3 secondes.) Apps : **« Enregistrer dans mes photos »** (`saveVideo` de
+`lib/saveFile.ts`, `Media.saveVideo`, album « EvLY » sur Android) et « Partager ». Musique **composée dans le code**
 avec Web Audio (Douce, Festive, Pop, ou sans musique ; écoute de 8 s), donc libre de droits. Partager (menu de partage du navigateur avec le
 fichier) ou enregistrer (`saveFile`). L'affiche de l'album est devenue `AlbumPosterModal` (partagée par `AlbumCard` et `/album`).
 **Nom des photos téléchargées** (même jour, demande de l'utilisateur) : « Mariage de Léa et Tom - Julie - 003.jpg » partout (photo seule `?dl=1`,

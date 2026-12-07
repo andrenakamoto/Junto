@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Clapperboard, Download, Loader2, Music, Pause, Play, RotateCcw, Share2, VolumeX } from 'lucide-react';
+import { Check, Clapperboard, Download, Loader2, Music, Pause, Play, RotateCcw, Share2, VolumeX } from 'lucide-react';
 import { Modal } from '../ui/Modal';
-import { saveFile } from '../../lib/saveFile';
-import { FILM_MAX_PHOTOS, filmDuration, filmMimeType, makeAlbumFilm, previewMusic, type FilmMusic, type FilmPhoto } from '../../lib/albumFilm';
+import { saveFile, saveVideo } from '../../lib/saveFile';
+import { FILM_MAX_PHOTOS, filmDuration, filmSupported, makeAlbumFilm, previewMusic, type FilmMusic, type FilmPhoto } from '../../lib/albumFilm';
 import { t } from '../../i18n';
 
 // Fenêtre « Le film de la soirée » (lib/albumFilm.ts) : choix de la musique (avec écoute), fabrication en direct (aperçu), puis
@@ -23,7 +23,9 @@ export function AlbumFilmModal({ title, dateLabel, photos, onClose }: { title: s
   const stopPreview = useRef<(() => void) | null>(null);
   const signal = useRef({ cancelled: false });
   const preview = useRef<HTMLDivElement>(null);
-  const supported = !!filmMimeType();
+  const supported = filmSupported();
+  const native = Capacitor.isNativePlatform();
+  const [saved, setSaved] = useState(false);
   const count = Math.min(photos.length, FILM_MAX_PHOTOS);
 
   useEffect(() => () => { stopPreview.current?.(); signal.current.cancelled = true; }, []);
@@ -68,7 +70,13 @@ export function AlbumFilmModal({ title, dateLabel, photos, onClose }: { title: s
     if (!file) return;
     try { await navigator.share({ files: [file], title }); } catch { /* partage annulé */ }
   }
+  // Apps : « Enregistrer dans mes photos » (galerie) et « Partager » (menu de partage du téléphone) ; site : téléchargement
   async function save() {
+    if (!result) return;
+    setError('');
+    try { if ((await saveVideo(result.blob, result.name)) === 'gallery') setSaved(true); } catch { setError(t('album.film.saveError')); }
+  }
+  async function shareNative() {
     if (!result) return;
     try { await saveFile(result.blob, result.name, title); } catch { setError(t('album.film.error')); }
   }
@@ -124,12 +132,15 @@ export function AlbumFilmModal({ title, dateLabel, photos, onClose }: { title: s
             {canShareFile && (
               <button onClick={share} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700"><Share2 size={16} />{t('album.film.share')}</button>
             )}
-            <button onClick={save} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold ${canShareFile ? 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}>
-              {Capacitor.isNativePlatform() ? <Share2 size={16} /> : <Download size={16} />}{t(Capacitor.isNativePlatform() ? 'album.film.share' : 'album.film.save')}
+            <button onClick={save} disabled={saved} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold ${canShareFile ? 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' : 'bg-indigo-600 text-white hover:bg-indigo-700'} disabled:opacity-70`}>
+              {saved ? <Check size={16} /> : <Download size={16} />}{t(saved ? 'album.film.saved' : native ? 'album.film.saveGallery' : 'album.film.save')}
             </button>
+            {native && (
+              <button onClick={shareNative} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50"><Share2 size={16} />{t('album.film.share')}</button>
+            )}
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <button onClick={() => { setResult(null); setPhase('choose'); }} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800"><RotateCcw size={14} />{t('album.film.again')}</button>
+          <button onClick={() => { setResult(null); setSaved(false); setPhase('choose'); }} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800"><RotateCcw size={14} />{t('album.film.again')}</button>
         </div>
       ) : (
         <div className="space-y-3 text-center">

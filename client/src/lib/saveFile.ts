@@ -90,3 +90,23 @@ export async function saveImage(dataUrl: string, filename: string): Promise<'gal
   }
   return 'gallery';
 }
+
+// Enregistrer une vidéo (film de l'album) dans les photos du téléphone : album « EvLY » de la galerie sur Android, Photos sur
+// iPhone. Le fichier passe par le cache de l'app (une adresse data: de plusieurs Mo serait trop lourde). Site : téléchargement.
+export async function saveVideo(blob: Blob, filename: string): Promise<'gallery' | 'download'> {
+  if (!Capacitor.isNativePlatform()) { await saveFile(blob, filename); return 'download'; }
+  const { uri } = await Filesystem.writeFile({ path: filename, data: await blobToBase64(blob), directory: Directory.Cache });
+  const { Media } = await import('@capacitor-community/media');
+  const name = filename.replace(/\.[a-z0-9]+$/i, '');
+  if (Capacitor.getPlatform() === 'android') {
+    const { path } = await Media.getAlbumsPath();
+    const find = async () => (await Media.getAlbums()).albums.find(a => a.name === 'EvLY' && a.identifier.startsWith(path));
+    let album = await find();
+    if (!album) { await Media.createAlbum({ name: 'EvLY' }); album = await find(); }
+    await Media.saveVideo({ path: uri, albumIdentifier: album?.identifier, fileName: name });
+  } else {
+    await Media.saveVideo({ path: uri, fileName: name });
+  }
+  Filesystem.deleteFile({ path: filename, directory: Directory.Cache }).catch(() => {});
+  return 'gallery';
+}
