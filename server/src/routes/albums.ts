@@ -78,7 +78,7 @@ async function lightOwnerId(req: Request): Promise<string | null> {
 }
 /** Organisation de l'album : compte connecté qui le gère, ou organisateur sans compte qui l'a créé */
 async function isManager(req: Request, a: { createdById: string | null; circleId: string; plan: { creatorId: string } | null }) {
-  if (await isManager(req, a)) return true;
+  if (await canManage(await optionalUser(req), a)) return true;
   const l = a.createdById ? await lightOwnerId(req) : null;
   return !!l && l === a.createdById;
 }
