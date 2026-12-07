@@ -617,6 +617,8 @@ Conséquences pratiques :
     **Version 1.0.70** (2026-12-07) : Android `versionCode` 72 (`evly-1.0.70-(72).aab`), iOS **build 79** envoyé (77 et 78 remplacés) — album sans événement
     (`/nouvel-album`, sans compte 100 photos / 3 jours), film de la soirée, nouvelles photos sans doublons, filtre par personne, choix des photos,
     photos nommées « événement - prénom - numéro » (sans emoji), film sans prénom, choix de plusieurs personnes.
+    **Version 1.0.71** (2026-12-07) : Android `versionCode` 73 (`evly-1.0.71-(73).aab`), iOS build 80 envoyé — film de la soirée encodé image par
+    image (MP4 1080 × 1920, durée complète au partage), « Enregistrer dans mes photos » pour le film.
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
