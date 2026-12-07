@@ -196,7 +196,8 @@ function drawOutro(g: CanvasRenderingContext2D, x: Texts, p: number) {
   g.globalAlpha = 1;
 }
 
-function drawPhoto(g: CanvasRenderingContext2D, img: ImageBitmap, author: string, local: number, index: number) {
+// Sans le prénom de la personne qui a pris la photo (retiré le 2026-12-07, demande de l'utilisateur)
+function drawPhoto(g: CanvasRenderingContext2D, img: ImageBitmap, local: number, index: number) {
   const p = local / PER_PHOTO;
   // Fond : la même photo en grand, assombrie (et floutée si le navigateur sait le faire)
   g.save();
@@ -207,14 +208,6 @@ function drawPhoto(g: CanvasRenderingContext2D, img: ImageBitmap, author: string
   // Photo entière avec un lent zoom (effet Ken Burns), une fois sur deux dans l'autre sens
   const z = index % 2 ? 1.08 - 0.08 * p : 1 + 0.08 * p;
   contain(g, img, z);
-  // Auteur
-  g.font = '600 28px Inter, Arial, sans-serif';
-  const label = `📸 ${author}`;
-  const w = g.measureText(label).width + 36;
-  g.fillStyle = 'rgba(0,0,0,0.45)';
-  const bx = 36, by = FILM_H - 120;
-  if (typeof g.roundRect === 'function') { g.beginPath(); g.roundRect(bx, by, w, 56, 28); g.fill(); } else g.fillRect(bx, by, w, 56);
-  g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(label, bx + 18, by + 38); g.textAlign = 'center';
 }
 
 /**
@@ -251,7 +244,7 @@ export async function makeAlbumFilm(opts: {
       const local = time - (INTRO + i * PER_PHOTO);
       if (time < s || time > INTRO + (i + 1) * PER_PHOTO + FADE) continue;
       g.globalAlpha = Math.min(1, Math.max(0, (time - (INTRO + i * PER_PHOTO - FADE)) / FADE));
-      drawPhoto(g, imgs[i].img, imgs[i].author, Math.max(0, local), i);
+      drawPhoto(g, imgs[i].img, Math.max(0, local), i);
       g.globalAlpha = 1;
     }
     if (time >= end - FADE) {
