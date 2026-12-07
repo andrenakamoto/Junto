@@ -614,6 +614,9 @@ Conséquences pratiques :
     **Version 1.0.69** (2026-12-06) : Android `versionCode` 71 (`evly-1.0.69-(71).aab`), iOS build 76 envoyé — enregistrement des photos de
     l'album sur le site (fetch d'une adresse `data:` bloqué par la CSP), chat sans bande blanche avec le clavier ouvert et retour au dernier message,
     position approximative seulement sur Android (à publier avant le 27.01.2027).
+    **Version 1.0.70** (2026-12-07) : Android `versionCode` 72 (`evly-1.0.70-(72).aab`), iOS build 77 envoyé — album sans événement
+    (`/nouvel-album`, sans compte 100 photos / 3 jours), film de la soirée, nouvelles photos sans doublons, filtre par personne, choix des photos,
+    photos nommées « événement - prénom - numéro ».
     Signature iPhone : passer l'**empreinte** du certificat à `codesign`
     (`security find-identity -v -p codesigning`), le nom avec « é » est mal lu par le shell.
     Envoi iPhone : construire l'archive dans un dossier temporaire ; une archive copiée par le Finder
