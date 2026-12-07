@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import prisma from './prisma';
 import { deleteUserAccount } from './accountDeletion';
+import { upgradeOwnerAlbums } from './albums';
 
 // Réponse à un Plan sans compte (« invité léger ») : depuis un lien d'invitation, on donne
 // son prénom et sa réponse (in / peut-être / je passe), sans email ni mot de passe.
@@ -104,9 +105,12 @@ export async function absorbLightUser(lightToken: unknown, targetUserId: string)
     await tx.plan.updateMany({ where: { creatorId: light.id }, data: { creatorId: targetUserId } });
     const lightCircles = await tx.circle.findMany({ where: { creatorId: light.id }, select: { id: true } });
     const own = await tx.circle.findFirst({ where: { creatorId: targetUserId, isPersonal: true }, select: { id: true } });
+    // Albums photo créés sans compte (page /nouvel-album) : ils passent sur le compte (la suppression du Cercle les effacerait)
+    await tx.photoAlbum.updateMany({ where: { createdById: light.id }, data: { createdById: targetUserId, ownerEmail: null } });
     for (const c of lightCircles) {
       if (own) {
         await tx.plan.updateMany({ where: { circleId: c.id }, data: { circleId: own.id } });
+        await tx.photoAlbum.updateMany({ where: { circleId: c.id }, data: { circleId: own.id } });
         await tx.circle.delete({ where: { id: c.id } });
       } else {
         await tx.circle.update({ where: { id: c.id }, data: { creatorId: targetUserId } });
@@ -115,6 +119,7 @@ export async function absorbLightUser(lightToken: unknown, targetUserId: string)
     }
     await tx.user.delete({ where: { id: light.id } }); // parts restantes : cascade
   });
+  await upgradeOwnerAlbums(targetUserId).catch(e => console.error('[album upgrade]', e));
   return planIds;
 }
 
@@ -124,8 +129,11 @@ export async function absorbLightUser(lightToken: unknown, targetUserId: string)
 // deleteUserAccount (Circle.creator n'a pas de onDelete).
 export async function deleteOrphanLightUsers() {
   try {
+    // Organisateur sans compte d'un album photo encore ouvert (page /nouvel-album) : gardé, sinon l'album partirait avec son Cercle
+    const albumOwners = (await prisma.photoAlbum.findMany({ where: { standalone: true, createdById: { not: null } }, select: { createdById: true } }))
+      .map(a => a.createdById!);
     const orphans = await prisma.user.findMany({
-      where: { isLight: true, planMemberships: { none: {} }, createdAt: { lt: new Date(Date.now() - 60 * 60 * 1000) } },
+      where: { isLight: true, planMemberships: { none: {} }, createdAt: { lt: new Date(Date.now() - 60 * 60 * 1000) }, id: { notIn: albumOwners } },
       select: { id: true },
     });
     for (const o of orphans) await deleteUserAccount(o.id);

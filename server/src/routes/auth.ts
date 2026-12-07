@@ -1,3 +1,4 @@
+import { upgradeOwnerAlbums } from '../lib/albums';
 import { encryptMessage } from '../lib/messageCrypto';
 import { verifyAppleIdToken, exchangeAppleCode } from '../lib/appleAuth';
 import { Router } from 'express';
@@ -220,6 +221,8 @@ router.post('/verify-email', async (req, res) => {
       where: { id: user.id },
       data: { emailVerified: true, emailVerifyToken: null, emailVerifyExpires: null, isLight: false },
     });
+    // Organisateur sans compte devenu un compte : ses albums photo passent à 7 jours et 600 photos
+    if (user.isLight) await upgradeOwnerAlbums(user.id).catch(e => console.error('[album upgrade]', e));
     countFunnel('funnel_verified');
     res.json({ token: makeToken(user), user: safeUser({ ...user, emailVerified: true }) });
   } catch {

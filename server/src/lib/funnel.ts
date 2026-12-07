@@ -16,6 +16,8 @@ export const FUNNEL_STEPS = [
   { page: 'funnel_demo', label: 'Démo ouverte' },
   { page: 'funnel_express_created', label: 'Événement express créé' },
   { page: 'funnel_express_shared', label: 'Lien d’un événement express partagé' },
+  { page: 'funnel_album_free', label: 'Album photo créé sans compte' },
+  { page: 'funnel_album_account', label: 'Album photo créé sans événement (avec compte)' },
   { page: 'funnel_register', label: 'Inscription envoyée' },
   { page: 'funnel_verified', label: 'Email validé' },
   { page: 'funnel_first_plan', label: 'Premier événement créé (avec compte)' },
@@ -39,7 +41,7 @@ export function countSourceSignup(src: unknown) {
   if (isSource(src)) bump(`src_${src}_signup`);
 }
 
-export type ServerFunnelStep = 'funnel_express_created' | 'funnel_register' | 'funnel_verified' | 'funnel_first_plan';
+export type ServerFunnelStep = 'funnel_album_free' | 'funnel_album_account' | 'funnel_express_created' | 'funnel_register' | 'funnel_verified' | 'funnel_first_plan';
 
 export function countFunnel(page: ServerFunnelStep) {
   bump(page);

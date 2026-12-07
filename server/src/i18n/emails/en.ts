@@ -205,6 +205,22 @@ const en: EmailDict = {
     button: 'View the album',
     note: 'No account needed: the link is enough. You can share it with the people who were there.',
   },
+  albumNew: {
+    subject: 'Your album “{album}” is ready 📸',
+    title: 'Your album “{album}” is ready 📸',
+    text: 'Send the link to your guests or show the QR code: everyone adds their photos without an account or app. The album is open until <b>{date}</b>.',
+    button: 'Open the album',
+    free: 'Album without an account: up to 100 photos, erased 3 days after the party. Create your free EvLY account from the album page to get 600 photos and 7 days, with the same link.',
+    manage: 'To manage the album (poster with QR code, hide a photo, turn off downloading), open it on the phone or computer you created it with.',
+    why: 'You are receiving this email because this address was entered when creating the album on evly.ch. You will not receive any other email, apart from a reminder the day before it is erased.',
+  },
+  albumSoon: {
+    subject: 'The album “{album}” will be erased tomorrow',
+    title: 'The album “{album}” will be erased tomorrow 📸',
+    text: 'The photos will be erased on <b>{date}</b>. Save them now: on the album page, “Save the new photos” or the whole ZIP.',
+    button: 'Save the photos',
+    free: 'Want to keep it longer? Create your free EvLY account from the album page: it then stays open for 7 days after the party.',
+  },
   recap: {
     subject: 'Summary — “{plan}”',
     title: 'The event “{plan}” is over, {name} 👋',

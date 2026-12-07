@@ -205,6 +205,22 @@ const fr = {
     button: 'Voir l’album',
     note: 'Pas besoin de compte : le lien suffit. Tu peux le partager avec les personnes qui étaient là.',
   },
+  albumNew: {
+    subject: 'Ton album « {album} » est prêt 📸',
+    title: 'Ton album « {album} » est prêt 📸',
+    text: 'Envoie le lien à tes invités ou affiche le QR code : chacun ajoute ses photos sans compte ni application. L’album est ouvert jusqu’au <b>{date}</b>.',
+    button: 'Ouvrir l’album',
+    free: 'Album sans compte : 100 photos au plus, effacé 3 jours après la soirée. Crée ton compte gratuit EvLY depuis la page de l’album pour passer à 600 photos et 7 jours, avec le même lien.',
+    manage: 'Pour gérer l’album (affiche avec QR code, masquer une photo, couper le téléchargement), ouvre-le sur le téléphone ou l’ordinateur qui l’a créé.',
+    why: 'Tu reçois cet email parce que cette adresse a été indiquée en créant l’album sur evly.ch. Aucun autre email ne te sera envoyé, sauf un rappel la veille de l’effacement.',
+  },
+  albumSoon: {
+    subject: 'L’album « {album} » sera effacé demain',
+    title: 'L’album « {album} » sera effacé demain 📸',
+    text: 'Les photos seront effacées le <b>{date}</b>. Enregistre-les maintenant : sur la page de l’album, « Enregistrer les nouvelles photos » ou tout le ZIP.',
+    button: 'Enregistrer les photos',
+    free: 'Tu veux le garder plus longtemps ? Crée ton compte gratuit EvLY depuis la page de l’album : il reste alors ouvert 7 jours après la soirée.',
+  },
   recap: {
     subject: 'Récapitulatif — « {plan} »',
     title: 'L’événement « {plan} » est terminé, {name} 👋',

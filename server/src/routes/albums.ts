@@ -12,10 +12,16 @@ import { getPlanAccess } from '../lib/planAccess';
 import { isCircleManager } from '../lib/circleRoles';
 import { notifyUser } from '../lib/push';
 import { diskTooFull } from '../lib/capsule';
+import { cleanFirstName, createLightUser, makeLightToken, readLightUser } from '../lib/lightGuest';
+import { getOrCreatePersonalCircle } from '../lib/express';
+import { requestLocale } from '../lib/i18n';
+import { countFunnel } from '../lib/funnel';
 import {
-  seesAlbumInList,
+  seesAlbumInList, isFreeAlbum, albumMaxPhotos, standaloneEventEnd, parseOwnerEmail, sendOwnerAlbumEmail,
+  ALBUM_FREE_MAX_OPEN, ALBUM_FREE_PER_DAY_PER_IP, ALBUM_STANDALONE_MAX_PER_ACCOUNT, ALBUM_TITLE_MAX, ALBUM_FREE_MAX_PHOTOS,
   ALBUM_MAX_PHOTOS, ALBUM_PHOTO_SIZE, ALBUM_THUMB_SIZE, ALBUM_UPLOAD_MAX_BYTES, albumDir, albumFile, expiresFor,
   isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, planAudience, removeAlbumDir, removeAlbumPhotoFiles,
+  albumPhotoName, albumPhotoNumbers, attachmentHeader,
 } from '../lib/albums';
 
 // Album souvenir (lib/albums.ts), sur /api/albums. Partie publique (/public/:token, /files/:token/…) sans compte : on y entre par
@@ -65,20 +71,33 @@ async function canManage(userId: string | null, a: { createdById: string | null;
   return a.createdById === userId || a.plan?.creatorId === userId || isCircleManager(userId, a.circleId);
 }
 
+// Organisateur sans compte d'un album sans événement (2026-12-07) : reconnu par son jeton d'invité léger (en-tête x-album-owner)
+async function lightOwnerId(req: Request): Promise<string | null> {
+  const l = await readLightUser(req.headers['x-album-owner']);
+  return l?.id ?? null;
+}
+/** Organisation de l'album : compte connecté qui le gère, ou organisateur sans compte qui l'a créé */
+async function isManager(req: Request, a: { createdById: string | null; circleId: string; plan: { creatorId: string } | null }) {
+  if (await isManager(req, a)) return true;
+  const l = a.createdById ? await lightOwnerId(req) : null;
+  return !!l && l === a.createdById;
+}
+
 // GET /api/albums/files/:token/:file — photo (<clé>.jpg) ou miniature (<clé>-s.jpg), sans session (balises <img>)
 router.get('/files/:token/:file', async (req, res) => {
   const m = /^([0-9a-f-]{36})(-s)?\.jpg$/.exec(req.params.file);
   const a = m ? await byToken(req.params.token) : null;
   if (!m || !a) { res.status(404).end(); return; }
-  const photo = await prisma.albumPhoto.findUnique({ where: { key: m[1] }, select: { albumId: true } });
+  const photo = await prisma.albumPhoto.findUnique({ where: { key: m[1] }, select: { id: true, albumId: true, authorName: true } });
   if (!photo || photo.albumId !== a.id) { res.status(404).end(); return; }
   res.setHeader('Cache-Control', 'public, max-age=86400');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.type('image/jpeg');
   if (req.query.dl) {
     // Téléchargement coupé par l'organisation : refusé, sauf à l'organisation elle-même (session dans l'en-tête)
-    if (!a.allowDownload && !(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
-    res.setHeader('Content-Disposition', `attachment; filename="evly-${m[1].slice(0, 8)}.jpg"`);
+    if (!a.allowDownload && !(await isManager(req, a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
+    const n = (await albumPhotoNumbers(a.id)).get(photo.id) ?? 1;
+    res.setHeader('Content-Disposition', attachmentHeader(albumPhotoName(a.title, photo.authorName, n)));
   }
   res.sendFile(albumFile(a.id, m[1], !!m[2]), err => { if (err && !res.headersSent) res.status(404).end(); });
 });
@@ -89,13 +108,16 @@ router.get('/public/:token', async (req, res) => {
   if (!a || a.expiresAt <= new Date()) { res.status(404).json({ error: 'Album introuvable' }); return; }
   const device = parseDeviceId(req.headers['x-album-device']);
   const me = await optionalUser(req);
-  const manager = await canManage(me, a);
+  const manager = await isManager(req, a);
+  const free = await isFreeAlbum(a);
+  const max = albumMaxPhotos(free);
   // Personne connectée qui voit le Plan : bouton « Retour au Plan » ; son prénom remplace la question du prénom
   const [access, myName] = await Promise.all([me && a.planId ? getPlanAccess(me, a.planId) : null, accountName(me)]);
   const photos = await prisma.albumPhoto.findMany({
     where: { albumId: a.id, ...(manager ? {} : { hidden: false }) }, orderBy: { createdAt: 'desc' },
     include: { likes: { select: { deviceId: true } } },
   });
+  const numbers = await albumPhotoNumbers(a.id);
   const myCount = device ? photos.filter(p => p.deviceId === device).length : 0;
   const total = manager ? photos.length : await prisma.albumPhoto.count({ where: { albumId: a.id } }); // masquées comprises, comme à l'envoi
   res.json({
@@ -105,11 +127,13 @@ router.get('/public/:token', async (req, res) => {
     contributorCount: new Set(photos.filter(p => !p.hidden).map(p => p.deviceId)).size,
     myCount,
     // Plus de limite par personne (2026-12-06) : seulement les places restantes dans l'album (les apps installées calculent maxPerDevice − myCount)
-    maxPerDevice: myCount + Math.max(0, ALBUM_MAX_PHOTOS - total),
-    full: total >= ALBUM_MAX_PHOTOS,
+    maxPerDevice: myCount + Math.max(0, max - total),
+    full: total >= max,
+    // Album sans compte (2026-12-07) : 100 photos et 3 jours ; maxPhotos / total pour l'encadré « Crée ton compte »
+    free, maxPhotos: max, total, standalone: a.standalone,
     canOpenPlan: !!access?.canView, me: myName ? { name: myName } : null,
     photos: photos.map(p => ({
-      id: p.id, key: p.key, width: p.width, height: p.height, author: p.authorName, createdAt: p.createdAt, hidden: p.hidden,
+      id: p.id, key: p.key, width: p.width, height: p.height, author: p.authorName, createdAt: p.createdAt, hidden: p.hidden, n: numbers.get(p.id),
       likes: p.likes.length, liked: !!device && p.likes.some(l => l.deviceId === device), mine: !!device && p.deviceId === device,
     })),
   });
@@ -128,7 +152,10 @@ router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploa
   const f = (req as any).file as { buffer: Buffer; mimetype: string } | undefined;
   if (!f || !f.mimetype.startsWith('image/')) { res.status(400).json({ error: 'Seules les photos sont acceptées' }); return; }
   const total = await prisma.albumPhoto.count({ where: { albumId: a.id } });
-  if (total >= ALBUM_MAX_PHOTOS) { res.status(400).json({ error: 'L’album est plein' }); return; }
+  const free = await isFreeAlbum(a);
+  if (total >= albumMaxPhotos(free)) {
+    res.status(400).json({ error: free ? 'L’album est plein (100 photos). L’organisateur peut l’agrandir en créant son compte gratuit.' : 'L’album est plein' }); return;
+  }
   if (await diskTooFull()) { res.status(507).json({ error: 'L’album est momentanément plein, réessaie plus tard' }); return; }
   let big: { data: Buffer; info: { width: number; height: number } }, small: Buffer;
   try {
@@ -156,7 +183,7 @@ router.delete('/public/:token/photos/:id', async (req, res) => {
   const p = a ? await prisma.albumPhoto.findUnique({ where: { id: req.params.id } }) : null;
   if (!a || !p || p.albumId !== a.id) { res.status(404).json({ error: 'Photo introuvable' }); return; }
   const device = parseDeviceId(req.headers['x-album-device']);
-  if (!(device && device === p.deviceId) && !(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Seule la personne qui a ajouté la photo peut la retirer' }); return; }
+  if (!(device && device === p.deviceId) && !(await isManager(req, a))) { res.status(403).json({ error: 'Seule la personne qui a ajouté la photo peut la retirer' }); return; }
   await removeAlbumPhotoFiles(a.id, p.key);
   await prisma.albumPhoto.delete({ where: { id: p.id } });
   res.json({ ok: true });
@@ -167,7 +194,7 @@ router.put('/public/:token/photos/:id/hidden', async (req, res) => {
   const a = await byToken(req.params.token);
   const p = a ? await prisma.albumPhoto.findUnique({ where: { id: req.params.id }, select: { id: true, albumId: true } }) : null;
   if (!a || !p || p.albumId !== a.id) { res.status(404).json({ error: 'Photo introuvable' }); return; }
-  if (!(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Réservé à l’organisation' }); return; }
+  if (!(await isManager(req, a))) { res.status(403).json({ error: 'Réservé à l’organisation' }); return; }
   await prisma.albumPhoto.update({ where: { id: p.id }, data: { hidden: req.body?.hidden === true } });
   res.json({ ok: true });
 });
@@ -185,11 +212,38 @@ router.post('/public/:token/photos/:id/like', async (req, res) => {
 });
 
 // GET /api/albums/public/:token/zip — toutes les photos visibles en ZIP
+// Seulement certaines photos (2026-12-07 : nouvelles photos, photos d'une personne ou sélection, pour ne pas retélécharger ce
+// qu'on a déjà) : POST de la liste, qui renvoie une clé valable 10 minutes, puis GET …/zip?k=<clé> téléchargé par le navigateur
+// (la liste ne tient pas dans une adresse, et la CSP du site interdit d'envoyer un formulaire à l'API).
+const zipRequests = new Map<string, { albumId: string; ids: string[]; manager: boolean; until: number }>();
+const ZIP_REQUEST_MS = 10 * 60_000;
+
+router.post('/public/:token/zip', async (req, res) => {
+  const a = await byToken(req.params.token);
+  if (!a || a.expiresAt <= new Date()) { res.status(404).json({ error: 'Album introuvable' }); return; }
+  const manager = await isManager(req, a);
+  if (!a.allowDownload && !manager) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
+  const raw = req.body?.ids;
+  const ids = [...new Set((Array.isArray(raw) ? raw : []).filter((x): x is string => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x)))].slice(0, ALBUM_MAX_PHOTOS);
+  if (!ids.length) { res.status(400).json({ error: 'Aucune photo choisie' }); return; }
+  const now = Date.now();
+  for (const [k, v] of zipRequests) if (v.until < now) zipRequests.delete(k);
+  if (zipRequests.size > 2000) { res.status(429).json({ error: 'Trop de demandes, réessaie dans quelques minutes.' }); return; }
+  const key = crypto.randomBytes(18).toString('base64url');
+  zipRequests.set(key, { albumId: a.id, ids, manager, until: now + ZIP_REQUEST_MS });
+  res.json({ key });
+});
+
 router.get('/public/:token/zip', async (req, res) => {
   const a = await byToken(req.params.token);
   if (!a || a.expiresAt <= new Date()) { res.status(404).json({ error: 'Album introuvable' }); return; }
-  if (!a.allowDownload && !(await canManage(await optionalUser(req), a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
-  const photos = await prisma.albumPhoto.findMany({ where: { albumId: a.id, hidden: false }, orderBy: { createdAt: 'asc' } });
+  const k = typeof req.query.k === 'string' ? req.query.k : '';
+  const pick = k ? zipRequests.get(k) : undefined;
+  if (k && (!pick || pick.albumId !== a.id || pick.until < Date.now())) { res.status(404).json({ error: 'Lien de téléchargement expiré, réessaie' }); return; }
+  if (!a.allowDownload && !pick?.manager && !(await isManager(req, a))) { res.status(403).json({ error: 'Le téléchargement des photos est désactivé pour cet album' }); return; }
+  const photos = await prisma.albumPhoto.findMany({
+    where: { albumId: a.id, hidden: false, ...(pick ? { id: { in: pick.ids } } : {}) }, orderBy: { createdAt: 'asc' },
+  });
   if (!photos.length) { res.status(404).json({ error: 'Aucune photo dans l’album' }); return; }
   const zipName = `${a.title.replace(/[/\\:*?"<>|]/g, '_')} - album.zip`;
   const encoded = encodeURIComponent(zipName).replace(/'/g, '%27');
@@ -198,14 +252,112 @@ router.get('/public/:token/zip', async (req, res) => {
   const archive = archiver('zip', { store: true });
   archive.on('error', err => { console.error('[album zip]', err); res.destroy(err); });
   archive.pipe(res);
-  photos.forEach((p, i) => archive.file(albumFile(a.id, p.key), { name: `${String(i + 1).padStart(3, '0')} - ${p.authorName.replace(/[/\\:*?"<>|]/g, '_')}.jpg` }));
+  const numbers = await albumPhotoNumbers(a.id);
+  photos.forEach((p, i) => archive.file(albumFile(a.id, p.key), { name: albumPhotoName(a.title, p.authorName, numbers.get(p.id) ?? i + 1) }));
   await archive.finalize();
 });
+
+// POST /api/albums/new { title, date: 'AAAA-MM-JJ', firstName?, email? } — album sans événement (page /nouvel-album, 2026-12-07).
+// Avec un compte : 600 photos, 7 jours, rangé dans son Cercle personnel. Sans compte : un organisateur léger (comme « Organiser une
+// sortie »), 100 photos, 3 jours ; un seul album sans compte en cours par appareil (jeton x-album-owner), 3 par jour et par
+// adresse internet, et un plafond sur tout EvLY.
+const newAlbumLimiter = rateLimit({
+  windowMs: 24 * 3600e3, limit: ALBUM_FREE_PER_DAY_PER_IP, standardHeaders: true, legacyHeaders: false, skipFailedRequests: true,
+  message: { error: 'Tu as déjà créé 3 albums sans compte aujourd’hui. Crée ton compte gratuit pour en ouvrir d’autres.' },
+});
+router.post('/new', async (req, res, next) => { if (await optionalUser(req)) return next(); return newAlbumLimiter(req, res, next); }, async (req, res) => {
+  try {
+    const title = typeof req.body?.title === 'string' ? req.body.title.replace(/\s+/g, ' ').trim() : '';
+    if (!title || title.length > ALBUM_TITLE_MAX) { res.status(400).json({ error: 'Donne un nom à ton album (100 caractères au plus)' }); return; }
+    const eventEnd = standaloneEventEnd(req.body?.date);
+    if (!eventEnd) { res.status(400).json({ error: 'Choisis la date de la soirée' }); return; }
+    const email = parseOwnerEmail(req.body?.email);
+    if (email === undefined) { res.status(400).json({ error: 'Adresse email invalide' }); return; }
+    const now = new Date();
+    const userId = await optionalUser(req);
+    let ownerId: string, lightToken: string | undefined;
+    if (userId) {
+      const open = await prisma.photoAlbum.count({ where: { createdById: userId, standalone: true, expiresAt: { gt: now } } });
+      if (open >= ALBUM_STANDALONE_MAX_PER_ACCOUNT) { res.status(409).json({ error: 'Tu as déjà 10 albums ouverts : attends qu’un album soit effacé pour en créer un autre' }); return; }
+      ownerId = userId;
+    } else {
+      let light = await readLightUser(req.headers['x-album-owner']);
+      if (light) {
+        const open = await prisma.photoAlbum.findFirst({ where: { createdById: light.id, standalone: true, expiresAt: { gt: now } }, select: { token: true } });
+        if (open) { res.status(409).json({ error: 'Tu as déjà un album sans compte en cours. Crée ton compte gratuit pour en ouvrir d’autres.', token: open.token, needAccount: true }); return; }
+      }
+      const owners = await prisma.photoAlbum.findMany({ where: { standalone: true, expiresAt: { gt: now } }, select: { createdById: true } });
+      const ids = owners.map(o => o.createdById).filter((x): x is string => !!x);
+      if (ids.length >= ALBUM_FREE_MAX_OPEN && await prisma.user.count({ where: { id: { in: ids }, isLight: true } }) >= ALBUM_FREE_MAX_OPEN) {
+        res.status(503).json({ error: 'Trop d’albums sans compte sont ouverts en ce moment. Crée ton compte gratuit pour ouvrir le tien.', needAccount: true }); return;
+      }
+      if (!light) {
+        const firstName = cleanFirstName(req.body?.firstName);
+        if (!firstName) { res.status(400).json({ error: 'Indique ton prénom (30 caractères maximum)' }); return; }
+        light = await createLightUser(firstName);
+      }
+      await prisma.user.update({ where: { id: light.id }, data: { locale: requestLocale(req) } }).catch(() => {});
+      ownerId = light.id;
+      lightToken = makeLightToken(light);
+    }
+    const free = !userId;
+    const expiresAt = expiresFor(eventEnd, free);
+    if (expiresAt.getTime() < now.getTime() + 3600e3) { res.status(400).json({ error: 'Cette date est trop ancienne' }); return; }
+    const circle = await getOrCreatePersonalCircle(ownerId, requestLocale(req));
+    const a = await prisma.photoAlbum.create({
+      data: {
+        standalone: true, circleId: circle.id, title, token: newAlbumToken(), createdById: ownerId, eventEnd, expiresAt,
+        audienceIds: userId ? [userId] : [], ownerEmail: free ? email : null,
+      },
+    });
+    countFunnel(free ? 'funnel_album_free' : 'funnel_album_account');
+    res.json({ token: a.token, lightToken, free, maxPhotos: free ? ALBUM_FREE_MAX_PHOTOS : ALBUM_MAX_PHOTOS, expiresAt: a.expiresAt });
+    if (a.ownerEmail) sendOwnerAlbumEmail('new', a, free).catch(e => console.error('[album owner email]', e));
+  } catch (e) {
+    console.error('[album new]', e);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+// Organisation de l'album (compte connecté ou organisateur sans compte) : nouveau lien, téléchargement, suppression
+async function ownAlbum(req: Request, res: any) {
+  const a = await prisma.photoAlbum.findUnique({ where: { id: req.params.id }, include: { plan: { select: { id: true, creatorId: true } } } });
+  if (!a) { res.status(404).json({ error: 'Album introuvable' }); return null; }
+  if (!(await isManager(req, a))) { res.status(403).json({ error: 'Réservé à l’organisation' }); return null; }
+  return a;
+}
+
+// POST /api/albums/:id/token — nouveau lien (l'ancien lien et l'ancien QR code ne marchent plus)
+router.post('/:id/token', async (req, res) => {
+  const a = await ownAlbum(req, res);
+  if (!a) return;
+  const b = await prisma.photoAlbum.update({ where: { id: a.id }, data: { token: newAlbumToken() } });
+  res.json({ album: shapeOwn(b, await prisma.albumPhoto.count({ where: { albumId: b.id, hidden: false } })) });
+});
+
+// PUT /api/albums/:id/download { allow } — permettre ou non le téléchargement des photos (organisation, 2026-12-01)
+router.put('/:id/download', async (req, res) => {
+  const a = await ownAlbum(req, res);
+  if (!a) return;
+  if (typeof req.body?.allow !== 'boolean') { res.status(400).json({ error: 'Valeur invalide' }); return; }
+  await prisma.photoAlbum.update({ where: { id: a.id }, data: { allowDownload: req.body.allow } });
+  res.json({ ok: true, allowDownload: req.body.allow });
+});
+
+// DELETE /api/albums/:id — supprimer l'album et toutes ses photos
+router.delete('/:id', async (req, res) => {
+  const a = await ownAlbum(req, res);
+  if (!a) return;
+  await removeAlbumDir(a.id);
+  await prisma.photoAlbum.delete({ where: { id: a.id } });
+  res.json({ ok: true });
+});
+
+const shapeOwn = (a: { id: string; token: string; expiresAt: Date; title: string }, count: number) => ({ id: a.id, token: a.token, expiresAt: a.expiresAt, title: a.title, photoCount: count });
 
 // ---------------------------------------------------------------- organisation (connectée)
 router.use(requireAuth as any);
 
-const shapeOwn = (a: Album | { id: string; token: string; expiresAt: Date; title: string }, count: number) => ({ id: a.id, token: a.token, expiresAt: a.expiresAt, title: a.title, photoCount: count });
 
 // GET /api/albums/circle/:circleId et /api/albums/mine — albums encore ouverts (7 jours après l'événement), même une fois
 // l'événement effacé : colonne du Cercle et « Tous mes événements » (2026-12-01, seesAlbumInList)
@@ -265,39 +417,6 @@ router.post('/plan/:planId', async (req: AuthRequest, res) => {
   for (const userId of audienceIds) if (userId !== req.userId) {
     notifyUser(io, userId, { type: 'plan_activity', planId: plan.id, planTitle: plan.title, circleId: plan.circleId, tab: 'infos', preview: `📸 @${req.pseudo} a ouvert l’album souvenir : ajoute tes photos`, from: req.pseudo, actorId: req.userId });
   }
-});
-
-async function ownAlbum(req: AuthRequest, res: any) {
-  const a = await prisma.photoAlbum.findUnique({ where: { id: req.params.id }, include: { plan: { select: { id: true, creatorId: true } } } });
-  if (!a) { res.status(404).json({ error: 'Album introuvable' }); return null; }
-  if (!(await canManage(req.userId!, a))) { res.status(403).json({ error: 'Réservé à l’organisation' }); return null; }
-  return a;
-}
-
-// POST /api/albums/:id/token — nouveau lien (l'ancien lien et l'ancien QR code ne marchent plus)
-router.post('/:id/token', async (req: AuthRequest, res) => {
-  const a = await ownAlbum(req, res);
-  if (!a) return;
-  const b = await prisma.photoAlbum.update({ where: { id: a.id }, data: { token: newAlbumToken() } });
-  res.json({ album: shapeOwn(b, await prisma.albumPhoto.count({ where: { albumId: b.id, hidden: false } })) });
-});
-
-// PUT /api/albums/:id/download { allow } — permettre ou non le téléchargement des photos (organisation, 2026-12-01)
-router.put('/:id/download', async (req: AuthRequest, res) => {
-  const a = await ownAlbum(req, res);
-  if (!a) return;
-  if (typeof req.body?.allow !== 'boolean') { res.status(400).json({ error: 'Valeur invalide' }); return; }
-  await prisma.photoAlbum.update({ where: { id: a.id }, data: { allowDownload: req.body.allow } });
-  res.json({ ok: true, allowDownload: req.body.allow });
-});
-
-// DELETE /api/albums/:id — supprimer l'album et toutes ses photos
-router.delete('/:id', async (req: AuthRequest, res) => {
-  const a = await ownAlbum(req, res);
-  if (!a) return;
-  await removeAlbumDir(a.id);
-  await prisma.photoAlbum.delete({ where: { id: a.id } });
-  res.json({ ok: true });
 });
 
 export default router;

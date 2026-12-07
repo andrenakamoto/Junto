@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expiresFor, isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, albumFile, seesAlbumInList } from './albums';
+import { expiresFor, isAlbumToken, newAlbumToken, parseAuthorName, parseDeviceId, albumFile, seesAlbumInList, standaloneEventEnd, parseOwnerEmail, albumMaxPhotos } from './albums';
 
 describe('album souvenir', () => {
   it('garde l’album 7 jours après la fin de la soirée', () => {
@@ -40,5 +40,43 @@ describe('albums dans le Cercle (seesAlbumInList)', () => {
   it('pas les autres membres du Cercle, ni après l’effacement', () => {
     expect(seesAlbumInList(a, 'x', {}, now)).toBe(false);
     expect(seesAlbumInList(a, 'in1', {}, new Date('2026-12-09T00:00:00Z'))).toBe(false);
+  });
+});
+
+describe('album sans événement (/nouvel-album)', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  it('fin de la soirée : le lendemain vers 6 h', () => {
+    expect(standaloneEventEnd('2026-12-12', now)?.toISOString()).toBe('2026-12-13T05:00:00.000Z');
+  });
+  it('refuse une date invalide, trop ancienne ou trop lointaine', () => {
+    expect(standaloneEventEnd('2026-02-31', now)).toBeNull();
+    expect(standaloneEventEnd('12.12.2026', now)).toBeNull();
+    expect(standaloneEventEnd('2026-11-20', now)).toBeNull();
+    expect(standaloneEventEnd('2028-01-01', now)).toBeNull();
+    expect(standaloneEventEnd({ not: '' }, now)).toBeNull();
+    expect(standaloneEventEnd('2026-12-03', now)).not.toBeNull();
+  });
+  it('sans compte : 3 jours et 100 photos ; avec compte : 7 jours et 600', () => {
+    const end = new Date('2026-12-13T05:00:00Z');
+    expect(expiresFor(end, true).toISOString()).toBe('2026-12-16T05:00:00.000Z');
+    expect(expiresFor(end).toISOString()).toBe('2026-12-20T05:00:00.000Z');
+    expect(albumMaxPhotos(true)).toBe(100);
+    expect(albumMaxPhotos(false)).toBe(600);
+  });
+  it('email facultatif', () => {
+    expect(parseOwnerEmail('')).toBeNull();
+    expect(parseOwnerEmail(undefined)).toBeNull();
+    expect(parseOwnerEmail(' Julie@Exemple.CH ')).toBe('julie@exemple.ch');
+    expect(parseOwnerEmail('julie')).toBeUndefined();
+    expect(parseOwnerEmail({ a: 1 })).toBeUndefined();
+  });
+});
+
+describe('nom des photos téléchargées', () => {
+  it('nom de l’événement, prénom et numéro', async () => {
+    const { albumPhotoName, attachmentHeader } = await import('./albums');
+    expect(albumPhotoName('Mariage de Léa et Tom', 'Julie', 3)).toBe('Mariage de Léa et Tom - Julie - 003.jpg');
+    expect(albumPhotoName('Soirée 20/12 : "fun"', '  ', 12)).toBe('Soirée 20_12 _ _fun_ - Photo - 012.jpg');
+    expect(attachmentHeader('Léa - 001.jpg')).toBe(`attachment; filename="Lea - 001.jpg"; filename*=UTF-8''L%C3%A9a%20-%20001.jpg`);
   });
 });

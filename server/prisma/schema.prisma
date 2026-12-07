@@ -2392,6 +2392,12 @@ model PhotoAlbum {
   // Téléchargement des photos (une à une et ZIP) permis ; coupé par l'organisation : photos à regarder seulement (2026-12-01)
   allowDownload Boolean     @default(true)
   noticeSentAt DateTime?
+  // Album créé sans événement (page /nouvel-album, 2026-12-07) ; créé par un organisateur sans compte (createdById = invité léger) :
+  // 100 photos et 3 jours après la soirée, puis 600 photos et 7 jours dès qu'il a un compte
+  standalone   Boolean      @default(false)
+  // Email facultatif de l'organisateur sans compte : lien de l'album, rappel la veille de l'effacement (ownerNoticeAt)
+  ownerEmail   String?
+  ownerNoticeAt DateTime?
   createdAt    DateTime     @default(now())
   photos       AlbumPhoto[]
 
