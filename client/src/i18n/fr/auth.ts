@@ -92,6 +92,7 @@ export default {
     appStore: 'Télécharger EvLY dans l’App Store',
     googlePlay: 'Disponible sur Google Play',
     organize: 'Organiser une sortie',
+    albumCta: 'Créer un album photo pour ma soirée',
     demo: 'Voir la démo',
     discover: 'Découvrir EvLY',
     brochure: 'Associations (PDF)',

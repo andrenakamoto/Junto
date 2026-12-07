@@ -8,8 +8,10 @@ import { SHARE_BATCH, downloadEach, prepareShare, saveToGallery, shareBatch, typ
 // Fenêtre « Enregistrer les photos » (2026-12-01) : apps = directement dans la galerie, avec la progression ; site sur téléphone =
 // photos préparées puis un bouton par paquet qui ouvre le menu de partage (il faut un toucher pour chaque partage). Le ZIP reste
 // proposé en secours. Ouverte seulement sur téléphone (sur ordinateur, les appelants lancent le ZIP directement).
-export function SavePhotosModal({ mode, title, load, zip, onClose }: {
+export function SavePhotosModal({ mode, title, load, zip, onClose, onSaved }: {
   mode: 'native' | 'share' | 'download'; title: string; load: () => Promise<PhotoSource[]>; zip?: () => Promise<void>; onClose: () => void;
+  /** Appelé quand les photos sont enregistrées (toutes, ou tous les paquets partagés) : l'album s'en souvient (2026-12-07) */
+  onSaved?: () => void;
 }) {
   const [total, setTotal] = useState(0);
   const [done, setDone] = useState(0);
@@ -29,8 +31,10 @@ export function SavePhotosModal({ mode, title, load, zip, onClose }: {
         setTotal(items.length);
         setPhase('working');
         if (mode === 'native' || mode === 'download') {
-          setFailed(await (mode === 'native' ? saveToGallery : downloadEach)(items, setDone));
+          const bad = await (mode === 'native' ? saveToGallery : downloadEach)(items, setDone);
+          setFailed(bad);
           setPhase('finished');
+          if (bad < items.length) onSaved?.();
         } else {
           const r = await prepareShare(items, setDone);
           setFailed(r.failed);
@@ -47,7 +51,11 @@ export function SavePhotosModal({ mode, title, load, zip, onClose }: {
 
   async function share(i: number) {
     try {
-      if (await shareBatch(batches[i], title)) setShared(s => new Set(s).add(i));
+      if (await shareBatch(batches[i], title)) {
+        const next = new Set(shared).add(i);
+        setShared(next);
+        if (next.size === batches.length) onSaved?.();
+      }
     } catch { setError(t('photos.save.error')); }
   }
   const zipButton = zip && phase !== 'loading' && phase !== 'working' && (

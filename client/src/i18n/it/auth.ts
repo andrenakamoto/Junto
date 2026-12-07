@@ -93,6 +93,7 @@ const auth: Dict['auth'] = {
     appStore: 'Scarica EvLY su App Store',
     googlePlay: 'Disponibile su Google Play',
     organize: 'Organizza un’uscita',
+    albumCta: 'Crea un album foto per la mia serata',
     demo: 'Guarda la demo',
     discover: 'Scopri EvLY',
     brochure: 'Associazioni (PDF)',

@@ -6,7 +6,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api') a
 const DEVICE_KEY = 'evly_album_device';
 const NAME_KEY = 'evly_album_name';
 
-export type AlbumPhoto = { id: string; key: string; width: number; height: number; author: string; createdAt: string; hidden: boolean; likes: number; liked: boolean; mine: boolean };
+export type AlbumPhoto = { id: string; key: string; width: number; height: number; author: string; createdAt: string; hidden: boolean; likes: number; liked: boolean; mine: boolean; n?: number };
 export type AlbumView = {
   id: string; title: string; token: string; eventEnd: string; expiresAt: string; planId: string | null; canManage: boolean;
   /** Téléchargement permis par l'organisation (2026-12-01) ; `canDownload` : permis à cette personne (l'organisation l'est toujours) */
@@ -14,6 +14,8 @@ export type AlbumView = {
   photoCount: number; contributorCount: number; myCount: number; maxPerDevice: number; full: boolean; photos: AlbumPhoto[];
   /** Personne connectée qui voit le Plan (bouton « Retour au Plan ») ; son prénom, utilisé sans le demander (2026-11-24) */
   canOpenPlan?: boolean; me?: { name: string } | null;
+  /** Album sans compte (2026-12-07) : 100 photos et 3 jours ; total = photos comptées pour la limite (masquées comprises) */
+  free?: boolean; maxPhotos?: number; total?: number; standalone?: boolean;
 };
 export type OwnAlbum = { id: string; token: string; expiresAt: string; title: string; photoCount: number };
 
@@ -53,4 +55,26 @@ export async function shrinkPhoto(file: File, max = 2048): Promise<Blob> {
   } catch {
     return file;
   }
+}
+
+// Photos déjà enregistrées sur cet appareil (2026-12-07, demande de l'utilisateur : tout retélécharger donnait des doublons) :
+// « Enregistrer les nouvelles photos » ne reprend ni celles-ci ni les siennes. Gardé dans le navigateur seulement.
+const savedKey = (albumId: string) => `evly_album_saved_${albumId}`;
+export function albumSavedIds(albumId: string): Set<string> {
+  try { return new Set(JSON.parse(safeGet(savedKey(albumId)) ?? '[]') as string[]); } catch { return new Set(); }
+}
+export function markAlbumSaved(albumId: string, ids: string[]): Set<string> {
+  const all = albumSavedIds(albumId);
+  ids.forEach(id => all.add(id));
+  safeSet(savedKey(albumId), JSON.stringify([...all].slice(-1200)));
+  return all;
+}
+
+/** Adresse du ZIP de quelques photos seulement : la liste est envoyée d'abord, le serveur renvoie une clé de 10 minutes */
+export const albumZipPickUrl = (token: string, key: string) => `${albumZipUrl(token)}?k=${encodeURIComponent(key)}`;
+
+// Nom d'une photo téléchargée : « Mariage de Léa et Tom - Julie - 003.jpg » (2026-12-07). Miroir de albumPhotoName du serveur.
+const cleanFilePart = (s: string, max: number) => s.replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+export function albumPhotoName(title: string, author: string, n: number): string {
+  return `${cleanFilePart(title, 60) || 'Album'} - ${cleanFilePart(author, 30) || 'Photo'} - ${String(n).padStart(3, '0')}.jpg`;
 }

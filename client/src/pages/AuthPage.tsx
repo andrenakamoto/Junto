@@ -1,7 +1,7 @@
 import { santaSeason } from '../lib/season';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, Loader2, ArrowRight, PartyPopper, Check, Gift } from 'lucide-react';
+import { Eye, EyeOff, Loader2, ArrowRight, PartyPopper, Check, Gift, Camera } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { useAuth } from '../contexts/AuthContext';
@@ -454,6 +454,10 @@ export function AuthPage() {
               <ArrowRight size={15} />
             </button>
           </div>
+          {/* Album photo sans compte (2026-12-07, /nouvel-album) */}
+          <Link to="/nouvel-album" className="mt-2 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-700/40 font-semibold text-sm transition-colors">
+            <Camera size={16} className="text-indigo-300" />{t('auth.page.albumCta')}
+          </Link>
           {/* Campagne de Noël (/pere-noel), téléphone et tablette : une carte sous le formulaire (sur grand écran : panneau à droite) */}
           {santaSeason() && (
             <Link to="/pere-noel" className="lg:hidden mt-3 flex items-center gap-3 pl-2 pr-3 py-2 rounded-2xl border border-rose-400/30 bg-gradient-to-br from-[#0b1d3a] via-[#3b0d0c] to-[#6b1513] hover:border-rose-300/60 transition-colors">

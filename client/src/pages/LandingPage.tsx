@@ -185,8 +185,8 @@ function HelpVideosSection() {
 export function LandingPage() {
   const [audience, setAudience] = useState<typeof AUDIENCES[number]['key']>('friends');
   const [brief, setBrief] = useState(0);
-  const navSections = useMemo(() => (['accueil', 'comment', 'en-bref', 'pour-qui', 'fonctions', 'videos', 'sorties', 'confiance', 'questions'] as const)
-    .map((id, i) => ({ id, label: t(`landing.fx.nav.${(['hero', 'story', 'compare', 'audiences', 'features', 'videos', 'discover', 'trust', 'faq'] as const)[i]}`) })), []);
+  const navSections = useMemo(() => (['accueil', 'comment', 'en-bref', 'album', 'pour-qui', 'fonctions', 'videos', 'sorties', 'confiance', 'questions'] as const)
+    .map((id, i) => ({ id, label: t(`landing.fx.nav.${(['hero', 'story', 'compare', 'album', 'audiences', 'features', 'videos', 'discover', 'trust', 'faq'] as const)[i]}`) })), []);
 
   useEffect(() => {
     countStep('home', 'visit');
@@ -297,6 +297,49 @@ export function LandingPage() {
             </ul>
           </Reveal>
           <BriefPhone active={brief} onActive={setBrief} />
+        </div>
+      </Section>
+
+      {/* Album photo sans compte (2026-12-07, /nouvel-album) : porte d'entrée pour les mariages, anniversaires, soirées d'entreprise */}
+      <Section id="album">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-5xl mx-auto">
+          <Reveal>
+            <p className="text-sm font-bold uppercase tracking-wider text-orange-600">📸 {t('landing.album.kicker')}</p>
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">{t('landing.album.title')}</h2>
+            <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">{t('landing.album.text')}</p>
+            <ul className="mt-5 space-y-2">
+              {(['p1', 'p2', 'p3'] as const).map(k => (
+                <li key={k} className="flex gap-3 text-slate-700"><Check size={20} className="flex-shrink-0 mt-0.5 text-emerald-600" />{t(`landing.album.${k}`)}</li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-col sm:flex-row sm:items-center gap-3">
+              <Link to="/nouvel-album" className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-orange-600 text-white text-base font-bold shadow-lg hover:bg-orange-700">
+                {t('landing.album.cta')}<ArrowRight size={18} />
+              </Link>
+              <span className="text-sm text-slate-500">{t('landing.album.note')}</span>
+            </div>
+          </Reveal>
+          <Reveal>
+            <div className="relative mx-auto w-72 h-80">
+              {(['#fb923c', '#38bdf8', '#a78bfa', '#34d399'] as const).map((c, i) => (
+                <div key={c} className="absolute w-40 bg-white p-2 pb-8 rounded-sm shadow-xl" style={{ left: `${[0, 128, 10, 120][i]}px`, top: `${[0, 20, 170, 190][i]}px`, transform: `rotate(${[-8, 6, 4, -5][i]}deg)` }}>
+                  <div className="aspect-square rounded-sm" style={{ background: `linear-gradient(135deg, ${c}, #fde68a)` }} />
+                </div>
+              ))}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-44 bg-[#fffaf0] p-3 pb-4 rounded-sm shadow-2xl rotate-[-2deg] text-center">
+                <svg viewBox="0 0 21 21" className="w-full aspect-square" shapeRendering="crispEdges" aria-hidden="true">
+                  {Array.from({ length: 21 * 21 }, (_, n) => {
+                    const x = n % 21, y = Math.floor(n / 21);
+                    const finder = (fx: number, fy: number) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7 && (x === fx || x === fx + 6 || y === fy || y === fy + 6 || (x >= fx + 2 && x <= fx + 4 && y >= fy + 2 && y <= fy + 4));
+                    const inFinder = (fx: number, fy: number) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7;
+                    const on = inFinder(0, 0) || inFinder(14, 0) || inFinder(0, 14) ? finder(0, 0) || finder(14, 0) || finder(0, 14) : ((x * 7 + y * 13 + x * y) % 3 === 0);
+                    return on ? <rect key={n} x={x} y={y} width="1" height="1" fill="#1e293b" /> : null;
+                  })}
+                </svg>
+                <p className="mt-2 text-[13px] font-bold text-slate-800 leading-tight" style={{ fontFamily: 'Fraunces, serif' }}>{t('landing.album.card')}</p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </Section>
 

@@ -36,7 +36,7 @@ const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
 
 const cleanName = (name: string, i: number, type: string) => {
   const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : type === 'image/heic' ? 'heic' : 'jpg';
-  const base = name.replace(/\.[a-z0-9]+$/i, '').replace(/[/\\:*?"<>|]/g, '_').slice(0, 60) || `photo-${i + 1}`;
+  const base = name.replace(/\.[a-z0-9]+$/i, '').replace(/[/\\:*?"<>|]/g, '_').slice(0, 120) || `photo-${i + 1}`;
   return `${base}.${ext}`;
 };
 

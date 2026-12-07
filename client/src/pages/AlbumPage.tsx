@@ -2,13 +2,16 @@ import { savePhotosMode } from '../lib/savePhotos';
 import { SavePhotosModal } from '../components/ui/SavePhotosModal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Camera, Check, Copy, Download, EyeOff, Eye, Heart, Loader2, Images, MessageCircle, Trash2 } from 'lucide-react';
-import { saveFile } from '../lib/saveFile';
+import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Circle, Copy, Download, EyeOff, Eye, Heart, Loader2, Images, ListChecks, MessageCircle, QrCode, Sparkles, Trash2 } from 'lucide-react';
+import { getLightToken } from '../lib/lightGuest';
+import { AlbumPosterModal } from '../components/plans/AlbumPosterModal';
+import { AlbumFilmModal } from '../components/plans/AlbumFilmModal';
+import { pickFilmPhotos } from '../lib/albumFilm';
 import api from '../services/api';
 import { LogoFull } from '../components/ui/Logo';
 import { Modal } from '../components/ui/Modal';
 import { PhotoViewer, type ViewerPhoto } from '../components/chat/PhotoViewer';
-import { albumDevice, albumLink, albumName, albumPhotoUrl, albumZipUrl, saveAlbumName, shrinkPhoto, type AlbumView } from '../lib/album';
+import { albumDevice, albumLink, albumName, albumPhotoName, albumPhotoUrl, albumSavedIds, albumZipPickUrl, markAlbumSaved, saveAlbumName, shrinkPhoto, type AlbumView } from '../lib/album';
 import { intlLocale, t } from '../i18n';
 
 // Album souvenir d'une soirée (serveur : routes/albums.ts), page publique /album?t=<lien> : sans compte ni app, on y ajoute ses
@@ -21,7 +24,11 @@ export default function AlbumPage() {
   const [params] = useSearchParams();
   const token = params.get('t') ?? '';
   const device = useMemo(() => albumDevice(), []);
-  const headers = useMemo(() => ({ 'x-album-device': device }), [device]);
+  // Organisateur sans compte d'un album sans événement (2026-12-07) : reconnu par son jeton d'invité léger
+  const headers = useMemo(() => { const l = getLightToken(); return { 'x-album-device': device, ...(l ? { 'x-album-owner': l } : {}) }; }, [device]);
+  const isNew = params.get('nouveau') === '1';
+  const [showPoster, setShowPoster] = useState(false);
+  const [showFilm, setShowFilm] = useState(false);
   const [album, setAlbum] = useState<AlbumView | null>(null);
   const [missing, setMissing] = useState(false);
   const [askName, setAskName] = useState(false);
@@ -36,7 +43,12 @@ export default function AlbumPage() {
   const [zipBusy, setZipBusy] = useState(false);
   // Enregistrer toutes les photos sur téléphone (2026-12-01) ; avant tout return anticipé
   const saveMode = savePhotosMode();
-  const [savingPhotos, setSavingPhotos] = useState(false);
+  // Photos à enregistrer (ids) ; mémoire des photos déjà enregistrées sur l'appareil, filtre par personne, sélection (2026-12-07)
+  const [saving, setSaving] = useState<string[] | null>(null);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [who, setWho] = useState<string>('all'); // 'all' | 'me' | prénom d'une personne
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const input = useRef<HTMLInputElement>(null);
   const loggedIn = (() => { try { return !!localStorage.getItem('estelle_token'); } catch { return false; } })();
 
@@ -50,6 +62,8 @@ export default function AlbumPage() {
       if (e?.response?.status === 404) setMissing(true);
     }
   }, [token, headers]);
+
+  useEffect(() => { if (album?.id) setSaved(albumSavedIds(album.id)); }, [album?.id]);
 
   // Chargé à l'ouverture, puis toutes les 30 s tant que la page est affichée (les photos des autres arrivent pendant la soirée)
   useEffect(() => {
@@ -124,13 +138,15 @@ export default function AlbumPage() {
   // Téléchargement coupé par l'organisation (2026-12-01) : les autres regardent seulement ; l'organisation garde le téléchargement
   const canDownload = album.canDownload ?? true;
   const blocked = album.allowDownload === false;
+  // Numéro donné par le serveur (ordre d'arrivée) ; ancien serveur : ordre d'arrivée parmi les photos reçues
+  const photoName = (p: AlbumView['photos'][number]) => albumPhotoName(album.title, p.author, p.n ?? album.photos.length - album.photos.indexOf(p));
   const viewerPhotos: ViewerPhoto[] = album.photos.map(p => ({
-    id: p.id, src: albumPhotoUrl(token, p.key), download: blocked ? albumPhotoUrl(token, p.key) : `${albumPhotoUrl(token, p.key)}?dl=1`, filename: `evly-${p.key.slice(0, 8)}.jpg`,
+    id: p.id, src: albumPhotoUrl(token, p.key), download: blocked ? albumPhotoUrl(token, p.key) : `${albumPhotoUrl(token, p.key)}?dl=1`, filename: photoName(p),
     canDelete: p.mine || album.canManage, caption: t('album.page.by', { name: p.author }), noSave: !canDownload,
   }));
   async function setAllowDownload(allow: boolean) {
     setManageBusy(true);
-    try { await api.put(`/albums/${album!.id}/download`, { allow }); await load(); }
+    try { await api.put(`/albums/${album!.id}/download`, { allow }, { headers }); await load(); }
     catch (err: any) { setError(err.response?.data?.error || t('common.error')); }
     finally { setManageBusy(false); }
   }
@@ -138,19 +154,43 @@ export default function AlbumPage() {
     if (!confirm(t('album.page.deleteConfirm'))) return;
     setManageBusy(true);
     try {
-      await api.delete(`/albums/${album!.id}`);
-      navigate(album!.canOpenPlan && album!.planId ? `/dashboard?planId=${encodeURIComponent(album!.planId)}&tab=infos` : '/dashboard', { replace: true });
+      await api.delete(`/albums/${album!.id}`, { headers });
+      navigate(album!.canOpenPlan && album!.planId ? `/dashboard?planId=${encodeURIComponent(album!.planId)}&tab=infos` : loggedIn ? '/dashboard' : '/', { replace: true });
     } catch (err: any) { setError(err.response?.data?.error || t('common.error')); setManageBusy(false); }
   }
-  // ZIP pour l'organisation quand le téléchargement est coupé : demandé avec sa session (le lien direct est refusé)
-  async function zipAsManager() {
-    setZipBusy(true);
+  // ZIP de certaines photos (ordinateur) : la liste part d'abord (avec la session de l'organisation s'il y en a une), puis le
+  // navigateur télécharge le ZIP lui-même, sans le garder en mémoire
+  async function zipPick(ids: string[]) {
+    setZipBusy(true); setError('');
     try {
-      const r = await api.get(`/albums/public/${token}/zip`, { responseType: 'blob' });
-      await saveFile(r.data, `${album!.title} - album.zip`);
-    } catch { setError(t('common.error')); }
-    finally { setZipBusy(false); }
+      const { data } = await api.post<{ key: string }>(`/albums/public/${token}/zip`, { ids }, { headers });
+      window.location.href = albumZipPickUrl(token, data.key);
+      setSaved(markAlbumSaved(album!.id, ids));
+    } catch (err: any) { setError(err.response?.data?.error || t('common.error')); }
+    finally { setTimeout(() => setZipBusy(false), 1500); }
   }
+
+  // Ce qu'on enregistre : nouvelles photos, photos d'une personne ou sélection (jamais les masquées)
+  const groups = new Map<string, number>();
+  visible.forEach(p => { if (!p.mine) groups.set(p.author, (groups.get(p.author) ?? 0) + 1); });
+  const myVisible = visible.filter(p => p.mine).length;
+  const showChips = groups.size + (myVisible ? 1 : 0) >= 2;
+  const filter = who === 'me' ? (myVisible ? 'me' : 'all') : who !== 'all' && groups.has(who) ? who : 'all';
+  const matches = (p: (typeof album.photos)[number]) => filter === 'all' || (filter === 'me' ? p.mine : !p.mine && p.author === filter);
+  const shown = album.photos.filter(matches);
+  const shownVisible = shown.filter(p => !p.hidden);
+  const fresh = visible.filter(p => !p.mine && !saved.has(p.id));
+  const zipMode = saveMode === 'zip';
+  function startSave(ids: string[]) {
+    if (!ids.length) return;
+    setSelecting(false); setSelected(new Set());
+    if (!zipMode) setSaving(ids); else zipPick(ids);
+  }
+  function toggleSelect(id: string) {
+    setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  }
+  const btnPrimary = 'w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60';
+  const chip = (on: boolean) => `shrink-0 px-3 py-1.5 rounded-full text-sm font-semibold border ${on ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
   // Inviter les autres à l'album : WhatsApp ou lien copié (texte sans « télécharger » si le téléchargement est coupé)
   const shareText = t(album.allowDownload === false ? 'album.share.textView' : 'album.share.text', { title: album.title, link: albumLink(token) });
   function shareWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank'); }
@@ -185,6 +225,37 @@ export default function AlbumPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pb-32 -mt-5 space-y-4">
+        {/* Album tout juste créé depuis /nouvel-album : lien et affiche d'abord */}
+        {isNew && album.canManage && (
+          <div className="bg-white rounded-2xl shadow-md border-2 border-indigo-200 p-4 space-y-3">
+            <p className="text-lg font-extrabold text-slate-900">{t('album.free.welcome')}</p>
+            <p className="text-sm text-slate-600">{t('album.free.welcomeText')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={shareWhatsApp} className="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-[#25D366] hover:bg-[#1fb855] text-white font-semibold"><MessageCircle size={18} />WhatsApp</button>
+              <button onClick={() => setShowPoster(true)} className="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"><QrCode size={18} />{t('album.free.poster')}</button>
+            </div>
+            <button onClick={copyLink} className="w-full flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900">
+              {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}{copied ? t('album.page.linkCopied') : t('album.page.copyLink')}
+            </button>
+          </div>
+        )}
+        {/* Album sans compte : 100 photos et 3 jours ; un compte gratuit le fait passer à 600 photos et 7 jours, même lien */}
+        {album.free && album.canManage && (() => {
+          const total = album.total ?? album.photoCount, max = album.maxPhotos ?? 100;
+          const near = total >= max * 0.8;
+          return (
+            <div className={`rounded-2xl border p-4 space-y-2 ${near ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200 shadow-sm'}`}>
+              <p className={`text-sm font-semibold ${near ? 'text-amber-900' : 'text-slate-800'}`}>
+                {album.full ? t('album.free.fullManager') : near ? t('album.free.soon', { total, max }) : t('album.free.status', { total, max, date: dayFmt().format(new Date(album.expiresAt)) })}
+              </p>
+              <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className={`h-full ${near ? 'bg-amber-500' : 'bg-indigo-500'}`} style={{ width: `${Math.min(100, total / max * 100)}%` }} /></div>
+              <p className="text-sm text-slate-600">{t('album.free.upsell')}</p>
+              <Link to={`/auth?mode=inscription&redirect=${encodeURIComponent(`/album?t=${token}`)}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">
+                <Sparkles size={16} />{t('album.free.signup')}
+              </Link>
+            </div>
+          );
+        })()}
         {/* Ajouter */}
         <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-4 space-y-3">
           <button onClick={pick} disabled={!!progress || album.full}
@@ -194,6 +265,7 @@ export default function AlbumPage() {
           </button>
           {progress && <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress.done / progress.total * 100}%` }} /></div>}
           <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
+          {album.full && !album.canManage && <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2 text-center">{album.free ? t('album.free.full') : t('album.page.full')}</p>}
           {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
@@ -206,6 +278,9 @@ export default function AlbumPage() {
                   <span className="block text-xs text-slate-500">{t(blocked ? 'album.page.allowDownloadOff' : 'album.page.allowDownloadOn')}</span>
                 </span>
               </label>
+              <button onClick={() => setShowPoster(true)} className="flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-800">
+                <QrCode size={15} />{t('album.free.poster')}
+              </button>
               <button onClick={deleteAlbum} disabled={manageBusy} className="flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700 disabled:opacity-60">
                 <Trash2 size={15} />{t('album.page.deleteAlbum')}
               </button>
@@ -214,56 +289,115 @@ export default function AlbumPage() {
           {!album.canManage && blocked && <p className="text-xs text-slate-500 text-center">{t('album.page.viewOnly')}</p>}
         </div>
 
+        {/* Filtre par personne (2026-12-07) : la grille et l'enregistrement suivent la personne choisie */}
+        {showChips && (
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+            <button onClick={() => setWho('all')} className={chip(filter === 'all')}>{t('album.dl.everyone')} · {visible.length}</button>
+            {myVisible > 0 && <button onClick={() => setWho('me')} className={chip(filter === 'me')}>{t('album.dl.me')} · {myVisible}</button>}
+            {[...groups.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => (
+              <button key={n} onClick={() => setWho(n)} className={chip(filter === n)}>{n} · {c}</button>
+            ))}
+          </div>
+        )}
+
+        {/* Enregistrer : nouvelles photos d'abord (sans les siennes ni celles déjà enregistrées ici), une personne, ou un choix */}
+        {visible.length > 0 && canDownload && !selecting && (
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 space-y-2">
+            {filter === 'all' ? (
+              <>
+                {fresh.length > 0 ? (
+                  <>
+                    <button onClick={() => startSave(fresh.map(p => p.id))} disabled={zipBusy} className={btnPrimary}>
+                      {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+                      {t(zipMode ? 'album.dl.newZip' : 'album.dl.newSave', { count: fresh.length })}
+                    </button>
+                    <p className="text-xs text-slate-500 text-center">{t('album.dl.newHint')}</p>
+                  </>
+                ) : (
+                  <p className="flex items-center justify-center gap-1.5 text-sm text-emerald-700 font-medium py-1"><CheckCircle2 size={16} />{t('album.dl.upToDate')}</p>
+                )}
+                {fresh.length !== visible.length && (
+                  <button onClick={() => startSave(visible.map(p => p.id))} disabled={zipBusy} className="w-full text-sm text-slate-500 underline underline-offset-2 hover:text-slate-800 py-1">
+                    {t(zipMode ? 'album.dl.allZip' : 'album.dl.allSave', { count: visible.length })}
+                  </button>
+                )}
+              </>
+            ) : shownVisible.length > 0 && (
+              <button onClick={() => startSave(shownVisible.map(p => p.id))} disabled={zipBusy} className={btnPrimary}>
+                {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+                {filter === 'me'
+                  ? t(zipMode ? 'album.dl.mineZip' : 'album.dl.mineSave', { count: shownVisible.length })
+                  : t(zipMode ? 'album.dl.personZip' : 'album.dl.personSave', { count: shownVisible.length, name: filter })}
+              </button>
+            )}
+            <button onClick={() => { setSelecting(true); setSelected(new Set()); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
+              <ListChecks size={18} />{t('album.dl.select')}
+            </button>
+          </div>
+        )}
+        {/* Le film de la soirée (2026-12-07) : pour tout le monde, dès 3 photos, si le téléchargement est permis */}
+        {visible.length >= 3 && canDownload && !selecting && (
+          <button onClick={() => setShowFilm(true)} className="w-full flex items-center gap-3 rounded-2xl bg-slate-900 text-white p-4 text-left shadow-md hover:bg-slate-800">
+            <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-rose-500 flex items-center justify-center text-xl flex-shrink-0">🎬</span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-bold">{t('album.film.button')}</span>
+              <span className="block text-xs text-slate-300">{t('album.film.buttonHint')}</span>
+            </span>
+            <ArrowRight size={18} className="text-slate-400" />
+          </button>
+        )}
+        {selecting && <p className="text-sm text-slate-600 text-center">{t('album.dl.selectHint')}</p>}
+
         {/* Photos */}
         {album.photos.length === 0 ? (
           <div className="text-center text-slate-500 py-12 px-6"><Images className="mx-auto mb-3 text-slate-300" size={40} />{t('album.page.empty')}</div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-            {album.photos.map(p => (
-              <div key={p.id} className={`relative aspect-square overflow-hidden rounded-lg bg-slate-200 ${p.hidden ? 'opacity-40' : ''}`}>
-                <button onClick={() => setViewing(p.id)} className="absolute inset-0" aria-label={t('album.page.by', { name: p.author })}>
-                  <img src={albumPhotoUrl(token, p.key, true)} alt="" loading="lazy" className="w-full h-full object-cover"
+            {shown.map(p => {
+              const isSel = selected.has(p.id);
+              return (
+              <div key={p.id} className={`relative aspect-square overflow-hidden rounded-lg bg-slate-200 ${p.hidden ? 'opacity-40' : ''} ${isSel ? 'ring-4 ring-indigo-600 ring-inset' : ''}`}>
+                <button onClick={() => selecting ? (!p.hidden && toggleSelect(p.id)) : setViewing(p.id)} className="absolute inset-0" aria-pressed={selecting ? isSel : undefined} aria-label={t('album.page.by', { name: p.author })}>
+                  <img src={albumPhotoUrl(token, p.key, true)} alt="" loading="lazy" className={`w-full h-full object-cover transition-transform ${isSel ? 'scale-90 rounded-md' : ''}`}
                     onContextMenu={canDownload ? undefined : e => e.preventDefault()} draggable={canDownload}
                     style={canDownload ? undefined : { WebkitTouchCallout: 'none', userSelect: 'none' }} />
                 </button>
                 <span className="absolute left-1.5 bottom-1.5 max-w-[60%] truncate rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-semibold text-white pointer-events-none">{p.author}</span>
-                <button onClick={() => like(p.id)} aria-pressed={p.liked}
-                  className={`absolute right-1 bottom-1 flex items-center gap-0.5 rounded-full px-1.5 py-1 text-[11px] font-bold ${p.liked ? 'bg-rose-500 text-white' : 'bg-black/45 text-white'}`}>
-                  <Heart size={13} fill={p.liked ? 'currentColor' : 'none'} />{p.likes > 0 && p.likes}
-                </button>
-                {album.canManage && (
-                  <button onClick={() => setHidden(p.id, !p.hidden)} title={p.hidden ? t('album.page.show') : t('album.page.hide')} aria-label={p.hidden ? t('album.page.show') : t('album.page.hide')}
-                    className="absolute right-1 top-1 rounded-full bg-black/50 p-1.5 text-white">
-                    {p.hidden ? <Eye size={14} /> : <EyeOff size={14} />}
-                  </button>
+                {selecting ? (!p.hidden && (
+                  <span className="absolute right-1.5 top-1.5 pointer-events-none">
+                    {isSel ? <CheckCircle2 size={24} className="text-white fill-indigo-600" /> : <Circle size={24} className="text-white drop-shadow" />}
+                  </span>
+                )) : (
+                  <>
+                    <button onClick={() => like(p.id)} aria-pressed={p.liked}
+                      className={`absolute right-1 bottom-1 flex items-center gap-0.5 rounded-full px-1.5 py-1 text-[11px] font-bold ${p.liked ? 'bg-rose-500 text-white' : 'bg-black/45 text-white'}`}>
+                      <Heart size={13} fill={p.liked ? 'currentColor' : 'none'} />{p.likes > 0 && p.likes}
+                    </button>
+                    {album.canManage && (
+                      <button onClick={() => setHidden(p.id, !p.hidden)} title={p.hidden ? t('album.page.show') : t('album.page.hide')} aria-label={p.hidden ? t('album.page.show') : t('album.page.hide')}
+                        className="absolute right-1 top-1 rounded-full bg-black/50 p-1.5 text-white">
+                        {p.hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+                      </button>
+                    )}
+                  </>
                 )}
                 {p.hidden && <span className="absolute left-1.5 top-1.5 rounded bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-bold text-white">{t('album.page.hidden')}</span>}
+                {!p.hidden && canDownload && saved.has(p.id) && (
+                  <span title={t('album.dl.saved')} className="absolute left-1.5 top-1.5 rounded-full bg-emerald-600 p-0.5 text-white pointer-events-none"><Check size={12} strokeWidth={3} /></span>
+                )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
-        {/* Téléphone et apps : directement dans les photos ; ordinateur : ZIP (2026-12-01) */}
-        {visible.length > 0 && canDownload && saveMode !== 'zip' && (
-          <button onClick={() => setSavingPhotos(true)} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
-            <Download size={18} />{t('photos.save.saveShort')}
-          </button>
-        )}
-        {savingPhotos && saveMode !== 'zip' && (
-          <SavePhotosModal mode={saveMode} title={album.title} onClose={() => setSavingPhotos(false)} zip={zipAsManager}
-            load={async () => visible.map(p => ({ name: `evly-${p.key.slice(0, 8)}.jpg`, fetch: async () => {
+        {saving && !zipMode && (
+          <SavePhotosModal mode={saveMode} title={album.title} onClose={() => setSaving(null)}
+            zip={() => zipPick(saving)}
+            onSaved={() => setSaved(markAlbumSaved(album.id, saving))}
+            load={async () => visible.filter(p => saving.includes(p.id)).map(p => ({ name: photoName(p), fetch: async () => {
               const r = await fetch(albumPhotoUrl(token, p.key)); if (!r.ok) throw new Error(String(r.status)); return r.blob();
             } }))} />
-        )}
-        {visible.length > 0 && canDownload && blocked && saveMode === 'zip' && (
-          <button onClick={zipAsManager} disabled={zipBusy} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
-            {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}{t('album.page.zip')}
-          </button>
-        )}
-        {visible.length > 0 && !blocked && saveMode === 'zip' && (
-          <a href={albumZipUrl(token)} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
-            <Download size={18} />{t('album.page.zip')}
-          </a>
         )}
 
         {/* Envoyer le lien : en bas de page, après les photos (2026-12-05) */}
@@ -279,6 +413,16 @@ export default function AlbumPage() {
           </div>
         </div>
 
+        {/* Boucle d'acquisition (2026-12-07) : chaque invité peut créer l'album de sa propre fête, sans compte */}
+        {!album.canManage && (
+          <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white p-5 space-y-2 shadow-md">
+            <p className="font-extrabold text-lg">📸 {t('album.viral.title')}</p>
+            <p className="text-sm text-white/90">{t('album.viral.text')}</p>
+            <Link to="/nouvel-album" className="inline-flex items-center gap-1.5 mt-1 px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold hover:bg-indigo-50">
+              {t('album.viral.button')}<ArrowRight size={16} />
+            </Link>
+          </div>
+        )}
         {!loggedIn && (
           <div className="rounded-2xl bg-slate-900 text-white p-5 space-y-2">
             <p className="font-bold text-lg">{t('album.page.ctaTitle')}</p>
@@ -288,6 +432,22 @@ export default function AlbumPage() {
         )}
         <p className="text-xs text-slate-400 text-center px-4">{t('album.page.privacy')}</p>
       </main>
+
+      {selecting && (
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 pt-3" style={{ paddingBottom: 'calc(0.75rem + var(--sa-bottom, 0px))' }}>
+          <div className="max-w-3xl mx-auto space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <button onClick={() => setSelecting(false)} className="font-semibold text-slate-600 hover:text-slate-900">{t('album.dl.cancel')}</button>
+              <button onClick={() => setSelected(selected.size === shownVisible.length ? new Set() : new Set(shownVisible.map(p => p.id)))} className="font-semibold text-indigo-600">
+                {selected.size === shownVisible.length && shownVisible.length > 0 ? t('album.dl.selectNone') : t('album.dl.selectAll')}
+              </button>
+            </div>
+            <button onClick={() => startSave(visible.filter(p => selected.has(p.id)).map(p => p.id))} disabled={!selected.size || zipBusy} className={btnPrimary}>
+              <Download size={18} />{t(zipMode ? 'album.dl.selZip' : 'album.dl.selSave', { count: selected.size })}
+            </button>
+          </div>
+        </div>
+      )}
 
       {askName && (
         <Modal title={t('album.page.namePrompt')} onClose={() => setAskName(false)}>
@@ -299,6 +459,14 @@ export default function AlbumPage() {
           </form>
         </Modal>
       )}
+
+      {showFilm && (
+        <AlbumFilmModal title={album.title} dateLabel={dayFmt().format(new Date(new Date(album.eventEnd).getTime() - 6 * 3600e3))} onClose={() => setShowFilm(false)}
+          photos={pickFilmPhotos(visible).map(p => ({ author: p.author, load: async () => {
+            const r = await fetch(albumPhotoUrl(token, p.key)); if (!r.ok) throw new Error(String(r.status)); return r.blob();
+          } }))} />
+      )}
+      {showPoster && <AlbumPosterModal album={album} onClose={() => setShowPoster(false)} />}
 
       {viewing && (
         <PhotoViewer photos={viewerPhotos} startId={viewing} onClose={() => setViewing(null)}
