@@ -2217,7 +2217,8 @@ Pas dans la démo.
 **« Enregistrer les N nouvelles photos »** = photos visibles sans les siennes (`mine`) ni celles déjà enregistrées sur l'appareil (`albumSavedIds` /
 `markAlbumSaved` de `lib/album.ts`, `localStorage` `evly_album_saved_<albumId>`, coche verte sur la miniature ; marquées quand `SavePhotosModal`
 appelle `onSaved` — toutes enregistrées ou tous les paquets partagés — ou quand le ZIP part), lien « Tout enregistrer quand même » ; **pastilles par
-personne** (« Tout le monde · Moi · Robert… », dès 2 auteurs) qui filtrent la grille et le bouton ; **« Choisir des photos »** (cases sur la grille,
+personne** (« Tout le monde · Moi · Robert… », dès 2 auteurs) qui filtrent la grille et le bouton, **plusieurs personnes à la fois** (un toucher ajoute, un second
+retire, « Tout le monde » vide le choix ; « les photos de Robert, Julie, moi », clé `album.dl.meInList`) ; **« Choisir des photos »** (cases sur la grille,
 barre en bas « Enregistrer N photos »). Sur ordinateur, même choix en ZIP : POST `/albums/public/:token/zip {ids}` → clé de 10 minutes gardée en
 mémoire (`zipRequests`, droits de l'organisation compris si le téléchargement est coupé) puis GET `…/zip?k=<clé>` ouvert par le navigateur (la CSP
 du site, `form-action 'self'`, interdit d'envoyer un formulaire à l'API). Textes `album.dl`. Les apps installées gardent « Enregistrer dans mes photos »
@@ -2240,7 +2241,7 @@ pour les invités. Entrées : page de connexion (« Créer un album photo pour m
 `funnel_album_free` / `funnel_album_account`. Politique de confidentialité du 7 décembre 2026, fiche « Album souvenir » du guide.
 **Film de la soirée** (même jour, `lib/albumFilm.ts`, `components/plans/AlbumFilmModal.tsx`, textes `album.film`) : bouton sur `/album` pour
 **tout le monde** dès 3 photos visibles, si le téléchargement est permis. Clip vertical 720 × 1280 : titre, jusqu'à 14 photos (les plus aimées,
-remises dans l'ordre de la soirée, fondus et léger zoom), fin « Crée l'album de ta soirée · evly.ch ». Dessiné sur un canvas et enregistré en
+remises dans l'ordre de la soirée, fondus et léger zoom), fin « Crée l'album de ta soirée · evly.ch » ; **pas de prénom sur les photos** (retiré à la demande de l'utilisateur). Dessiné sur un canvas et enregistré en
 temps réel (`captureStream` + `MediaRecorder`, MP4 si possible sinon WebM) : **rien n'est envoyé au serveur**. Musique **composée dans le code**
 avec Web Audio (Douce, Festive, Pop, ou sans musique ; écoute de 8 s), donc libre de droits. Partager (menu de partage du navigateur avec le
 fichier) ou enregistrer (`saveFile`). L'affiche de l'album est devenue `AlbumPosterModal` (partagée par `AlbumCard` et `/album`).

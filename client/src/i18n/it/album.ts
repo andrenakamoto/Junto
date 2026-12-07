@@ -111,6 +111,7 @@ const album = {
   dl: {
     everyone: "Tutti",
     me: "Io",
+    meInList: "me", // dans « les photos de Robert, me »
     newSave_one: "Salva la nuova foto",
     newSave_other: "Salva le {{count}} nuove foto",
     newZip_one: "Scarica la nuova foto (ZIP)",

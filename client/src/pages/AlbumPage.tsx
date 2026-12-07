@@ -46,7 +46,8 @@ export default function AlbumPage() {
   // Photos à enregistrer (ids) ; mémoire des photos déjà enregistrées sur l'appareil, filtre par personne, sélection (2026-12-07)
   const [saving, setSaving] = useState<string[] | null>(null);
   const [saved, setSaved] = useState<Set<string>>(new Set());
-  const [who, setWho] = useState<string>('all'); // 'all' | 'me' | prénom d'une personne
+  // Personnes choisies (plusieurs à la fois, 2026-12-07) : 'me' ou prénoms ; vide = tout le monde
+  const [who, setWho] = useState<Set<string>>(() => new Set());
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const input = useRef<HTMLInputElement>(null);
@@ -175,8 +176,14 @@ export default function AlbumPage() {
   visible.forEach(p => { if (!p.mine) groups.set(p.author, (groups.get(p.author) ?? 0) + 1); });
   const myVisible = visible.filter(p => p.mine).length;
   const showChips = groups.size + (myVisible ? 1 : 0) >= 2;
-  const filter = who === 'me' ? (myVisible ? 'me' : 'all') : who !== 'all' && groups.has(who) ? who : 'all';
-  const matches = (p: (typeof album.photos)[number]) => filter === 'all' || (filter === 'me' ? p.mine : !p.mine && p.author === filter);
+  // Personnes encore présentes dans l'album (une personne dont les photos ont disparu est ignorée)
+  const picked = [...who].filter(k => (k === 'me' ? myVisible > 0 : groups.has(k)));
+  const filter = picked.length ? 'some' : 'all';
+  const onlyMe = picked.length === 1 && picked[0] === 'me';
+  const matches = (p: (typeof album.photos)[number]) => !picked.length || (p.mine ? picked.includes('me') : picked.includes(p.author));
+  // Un toucher ajoute la personne, un second la retire ; « Tout le monde » vide le choix
+  const toggleWho = (k: string) => setWho(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const pickedNames = picked.map(k => (k === 'me' ? t('album.dl.meInList') : k)).join(', ');
   const shown = album.photos.filter(matches);
   const shownVisible = shown.filter(p => !p.hidden);
   const fresh = visible.filter(p => !p.mine && !saved.has(p.id));
@@ -289,13 +296,13 @@ export default function AlbumPage() {
           {!album.canManage && blocked && <p className="text-xs text-slate-500 text-center">{t('album.page.viewOnly')}</p>}
         </div>
 
-        {/* Filtre par personne (2026-12-07) : la grille et l'enregistrement suivent la personne choisie */}
+        {/* Filtre par personne (2026-12-07) : une ou plusieurs personnes ; la grille et l'enregistrement suivent le choix */}
         {showChips && (
           <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
-            <button onClick={() => setWho('all')} className={chip(filter === 'all')}>{t('album.dl.everyone')} · {visible.length}</button>
-            {myVisible > 0 && <button onClick={() => setWho('me')} className={chip(filter === 'me')}>{t('album.dl.me')} · {myVisible}</button>}
+            <button onClick={() => setWho(new Set())} className={chip(filter === 'all')}>{t('album.dl.everyone')} · {visible.length}</button>
+            {myVisible > 0 && <button onClick={() => toggleWho('me')} aria-pressed={picked.includes('me')} className={chip(picked.includes('me'))}>{t('album.dl.me')} · {myVisible}</button>}
             {[...groups.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => (
-              <button key={n} onClick={() => setWho(n)} className={chip(filter === n)}>{n} · {c}</button>
+              <button key={n} onClick={() => toggleWho(n)} aria-pressed={picked.includes(n)} className={chip(picked.includes(n))}>{n} · {c}</button>
             ))}
           </div>
         )}
@@ -325,9 +332,9 @@ export default function AlbumPage() {
             ) : shownVisible.length > 0 && (
               <button onClick={() => startSave(shownVisible.map(p => p.id))} disabled={zipBusy} className={btnPrimary}>
                 {zipBusy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-                {filter === 'me'
+                {onlyMe
                   ? t(zipMode ? 'album.dl.mineZip' : 'album.dl.mineSave', { count: shownVisible.length })
-                  : t(zipMode ? 'album.dl.personZip' : 'album.dl.personSave', { count: shownVisible.length, name: filter })}
+                  : t(zipMode ? 'album.dl.personZip' : 'album.dl.personSave', { count: shownVisible.length, name: pickedNames })}
               </button>
             )}
             <button onClick={() => { setSelecting(true); setSelected(new Set()); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">

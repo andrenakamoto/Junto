@@ -111,6 +111,7 @@ const album = {
   dl: {
     everyone: "Everyone",
     me: "Me",
+    meInList: "me", // dans « les photos de Robert, me »
     newSave_one: "Save the new photo",
     newSave_other: "Save the {{count}} new photos",
     newZip_one: "Download the new photo (ZIP)",
@@ -119,10 +120,10 @@ const album = {
     upToDate: "You already have all the photos on this device.",
     allSave: "Save everything anyway ({{count}})",
     allZip: "Download everything anyway ({{count}})",
-    personSave_one: "Save {{name}}’s photo",
-    personSave_other: "Save {{name}}’s {{count}} photos",
-    personZip_one: "Download {{name}}’s photo (ZIP)",
-    personZip_other: "Download {{name}}’s {{count}} photos (ZIP)",
+    personSave_one: "Save the photo by {{name}}",
+    personSave_other: "Save the {{count}} photos by {{name}}",
+    personZip_one: "Download the photo by {{name}} (ZIP)",
+    personZip_other: "Download the {{count}} photos by {{name}} (ZIP)",
     mineSave_one: "Save my photo",
     mineSave_other: "Save my {{count}} photos",
     mineZip_one: "Download my photo (ZIP)",
