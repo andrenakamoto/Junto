@@ -4,6 +4,7 @@ import fs from 'fs/promises';
 import crypto from 'crypto';
 import sharp from 'sharp';
 import { readablePhoto } from '../lib/heic';
+import { findExifDate, readExifDate, takenAtFrom } from '../lib/exifDate';
 import archiver from 'archiver';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import prisma from '../lib/prisma';
@@ -134,7 +135,7 @@ router.get('/public/:token', async (req, res) => {
     free, maxPhotos: max, total, standalone: a.standalone,
     canOpenPlan: !!access?.canView, me: myName ? { name: myName } : null,
     photos: photos.map(p => ({
-      id: p.id, key: p.key, width: p.width, height: p.height, author: p.authorName, createdAt: p.createdAt, hidden: p.hidden, n: numbers.get(p.id),
+      id: p.id, key: p.key, width: p.width, height: p.height, author: p.authorName, createdAt: p.createdAt, takenAt: p.takenAt, hidden: p.hidden, n: numbers.get(p.id),
       likes: p.likes.length, liked: !!device && p.likes.some(l => l.deviceId === device), mine: !!device && p.deviceId === device,
     })),
   });
@@ -159,9 +160,14 @@ router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploa
   }
   if (await diskTooFull()) { res.status(507).json({ error: 'L’album est momentanément plein, réessaie plus tard' }); return; }
   let big: { data: Buffer; info: { width: number; height: number } }, small: Buffer;
+  let takenAt: Date | null = null;
   try {
     // Photo refaite par le serveur : redressée, 2048 px au plus, JPEG, sans métadonnées (position GPS comprise)
     const base = sharp(await readablePhoto(f.buffer), { limitInputPixels: 60_000_000 }).rotate();
+    // Date de prise de vue : lue dans la photo si elle a encore ses métadonnées, sinon celle que le téléphone a lue avant de la réduire
+    const exif = (await base.metadata().catch(() => null))?.exif;
+    takenAt = (exif ? takenAtFrom(readExifDate(exif)) : null) ?? takenAtFrom(findExifDate(f.buffer))
+      ?? takenAtFrom({ date: req.body?.takenAt, offset: req.body?.takenOffset });
     big = await base.clone().resize({ width: ALBUM_PHOTO_SIZE, height: ALBUM_PHOTO_SIZE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84, mozjpeg: true }).toBuffer({ resolveWithObject: true });
     small = await base.clone().resize({ width: ALBUM_THUMB_SIZE, height: ALBUM_THUMB_SIZE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 72, mozjpeg: true }).toBuffer();
   } catch (e) {
@@ -173,7 +179,7 @@ router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploa
   await fs.writeFile(albumFile(a.id, key), big.data, { mode: 0o640 });
   await fs.writeFile(albumFile(a.id, key, true), small, { mode: 0o640 });
   const p = await prisma.albumPhoto.create({
-    data: { albumId: a.id, key, width: big.info.width, height: big.info.height, size: big.data.length, authorName: name, authorId: userId, deviceId: device },
+    data: { albumId: a.id, key, width: big.info.width, height: big.info.height, size: big.data.length, authorName: name, authorId: userId, deviceId: device, takenAt },
   });
   res.json({ id: p.id, key: p.key, width: p.width, height: p.height });
 });

@@ -111,6 +111,7 @@ const album = {
     outroTitle: 'Crea l’album della tua serata',
     outroSub: 'Gratis, senza account',
   },
+  sort: { label: "Ordina", added: "Ultime", taken: "Data di scatto", person: "Persona", likes: "❤️ Cuori" },
   dl: {
     everyone: "Tutti",
     me: "Io",

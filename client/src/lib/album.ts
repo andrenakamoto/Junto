@@ -6,7 +6,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001/api') a
 const DEVICE_KEY = 'evly_album_device';
 const NAME_KEY = 'evly_album_name';
 
-export type AlbumPhoto = { id: string; key: string; width: number; height: number; author: string; createdAt: string; hidden: boolean; likes: number; liked: boolean; mine: boolean; n?: number };
+export type AlbumPhoto = { id: string; key: string; width: number; height: number; author: string; createdAt: string; takenAt?: string | null; hidden: boolean; likes: number; liked: boolean; mine: boolean; n?: number };
 export type AlbumView = {
   id: string; title: string; token: string; eventEnd: string; expiresAt: string; planId: string | null; canManage: boolean;
   /** Téléchargement permis par l'organisation (2026-12-01) ; `canDownload` : permis à cette personne (l'organisation l'est toujours) */

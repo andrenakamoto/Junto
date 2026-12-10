@@ -111,6 +111,7 @@ const album = {
     outroTitle: 'Erstelle das Album für deinen Anlass',
     outroSub: 'Kostenlos, ohne Konto',
   },
+  sort: { label: "Sortieren", added: "Neueste", taken: "Aufnahmezeit", person: "Person", likes: "❤️ Herzen" },
   dl: {
     everyone: "Alle",
     me: "Ich",

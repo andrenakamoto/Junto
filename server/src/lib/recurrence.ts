@@ -50,7 +50,7 @@ function zurichParts(ts: number) {
 }
 
 // Instant correspondant à une heure locale suisse (gère les changements d'heure)
-function fromZurich(y: number, m: number, d: number, h: number, mi: number, s: number): Date {
+export function fromZurich(y: number, m: number, d: number, h: number, mi: number, s: number): Date {
   const wanted = Date.UTC(y, m - 1, d, h, mi, s);
   let ts = wanted;
   for (let i = 0; i < 3; i++) {

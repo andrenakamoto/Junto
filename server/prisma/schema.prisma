@@ -2417,6 +2417,8 @@ model AlbumPhoto {
   authorId   String?
   deviceId   String
   hidden     Boolean          @default(false)
+  // Date de prise de vue lue dans la photo (tri « Prise de vue », 2026-12-10) ; vide si la photo n'en a pas
+  takenAt    DateTime?
   createdAt  DateTime         @default(now())
   likes      AlbumPhotoLike[]
 

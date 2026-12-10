@@ -2,7 +2,7 @@ import { savePhotosMode } from '../lib/savePhotos';
 import { SavePhotosModal } from '../components/ui/SavePhotosModal';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Circle, Copy, Download, EyeOff, Eye, Heart, Loader2, Images, ListChecks, MessageCircle, QrCode, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Circle, Copy, Download, EyeOff, Eye, Heart, Loader2, Images, ListChecks, MessageCircle, QrCode, Sparkles, Trash2 } from 'lucide-react';
 import { getLightToken } from '../lib/lightGuest';
 import { AlbumPosterModal } from '../components/plans/AlbumPosterModal';
 import { AlbumFilmModal } from '../components/plans/AlbumFilmModal';
@@ -13,6 +13,21 @@ import { Modal } from '../components/ui/Modal';
 import { PhotoViewer, type ViewerPhoto } from '../components/chat/PhotoViewer';
 import { albumDevice, albumLink, albumName, albumPhotoName, albumPhotoUrl, albumSavedIds, albumZipPickUrl, markAlbumSaved, saveAlbumName, shrinkPhoto, type AlbumView } from '../lib/album';
 import { intlLocale, t } from '../i18n';
+import { photoExifDate } from '../lib/exifDate';
+
+// Tri des photos : dernières ajoutées (ordre du serveur), prise de vue (ordre de la soirée), par personne, par cœurs
+const ALBUM_SORTS = ['added', 'taken', 'person', 'likes'] as const;
+type AlbumSort = typeof ALBUM_SORTS[number];
+// Heure de prise de vue, sinon heure d'ajout (photo sans métadonnées, ou envoyée avant le 10.12.2026)
+const takenTime = (p: { takenAt?: string | null; createdAt: string }) => new Date(p.takenAt ?? p.createdAt).getTime();
+function sortPhotos<P extends { author: string; takenAt?: string | null; createdAt: string; likes: number }>(list: P[], sort: AlbumSort): P[] {
+  if (sort === 'added') return list;
+  const out = [...list];
+  if (sort === 'taken') out.sort((a, b) => takenTime(a) - takenTime(b));
+  else if (sort === 'likes') out.sort((a, b) => b.likes - a.likes || takenTime(a) - takenTime(b));
+  else out.sort((a, b) => a.author.localeCompare(b.author, undefined, { sensitivity: 'base' }) || takenTime(a) - takenTime(b));
+  return out;
+}
 
 // Album souvenir d'une soirée (serveur : routes/albums.ts), page publique /album?t=<lien> : sans compte ni app, on y ajoute ses
 // photos (réduites dans le téléphone avant l'envoi), on les voit toutes, on met des cœurs et on télécharge tout en ZIP.
@@ -57,6 +72,11 @@ export default function AlbumPage() {
   const [saved, setSaved] = useState<Set<string>>(new Set());
   // Personnes choisies (plusieurs à la fois, 2026-12-07) : 'me' ou prénoms ; vide = tout le monde
   const [who, setWho] = useState<Set<string>>(() => new Set());
+  // Tri des photos (2026-12-10, demande de l'utilisateur), mémorisé sur l'appareil
+  const [sort, setSortState] = useState<AlbumSort>(() => {
+    try { const s = localStorage.getItem('evly_album_sort'); return (ALBUM_SORTS as readonly string[]).includes(s ?? '') ? s as AlbumSort : 'added'; } catch { return 'added'; }
+  });
+  const setSort = (s: AlbumSort) => { setSortState(s); try { localStorage.setItem('evly_album_sort', s); } catch { /* sans mémoire */ } };
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // Suppression de plusieurs photos (2026-12-10) : confirmation puis envoi
@@ -111,9 +131,11 @@ export default function AlbumPage() {
     const worker = async () => {
       for (let f = queue.shift(); f; f = queue.shift()) {
         try {
+          const taken = await photoExifDate(f); // avant la réduction, qui efface les métadonnées
           const blob = await shrinkPhoto(f);
           const form = new FormData();
           form.append('name', album?.me?.name ?? albumName());
+          if (taken) { form.append('takenAt', taken.date); if (taken.offset) form.append('takenOffset', taken.offset); }
           // Type forcé : un fichier sans type (dossier Téléchargements) serait refusé par le serveur. Un HEIC que ce navigateur ne
           // sait pas réduire (Chrome sur Android) part tel quel : le serveur le convertit (2026-12-10)
           const typed = blob.type.startsWith('image/') ? blob : new Blob([blob], { type: isHeic(f) ? 'image/heic' : 'image/jpeg' });
@@ -178,7 +200,8 @@ export default function AlbumPage() {
   const blocked = album.allowDownload === false;
   // Numéro donné par le serveur (ordre d'arrivée) ; ancien serveur : ordre d'arrivée parmi les photos reçues
   const photoName = (p: AlbumView['photos'][number]) => albumPhotoName(album.title, p.author, p.n ?? album.photos.length - album.photos.indexOf(p));
-  const viewerPhotos: ViewerPhoto[] = album.photos.map(p => ({
+  const ordered = sortPhotos(album.photos, sort);
+  const viewerPhotos: ViewerPhoto[] = ordered.map(p => ({
     id: p.id, src: albumPhotoUrl(token, p.key), download: blocked ? albumPhotoUrl(token, p.key) : `${albumPhotoUrl(token, p.key)}?dl=1`, filename: photoName(p),
     canDelete: p.mine || album.canManage, caption: t('album.page.by', { name: p.author }), noSave: !canDownload,
     likes: p.likes, liked: p.liked,
@@ -222,7 +245,15 @@ export default function AlbumPage() {
   // Un toucher ajoute la personne, un second la retire ; « Tout le monde » vide le choix
   const toggleWho = (k: string) => setWho(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const pickedNames = picked.map(k => (k === 'me' ? t('album.dl.meInList') : k)).join(', ');
-  const shown = album.photos.filter(matches);
+  const shown = ordered.filter(matches);
+  // Tri par personne : une section par personne (titre et nombre de photos)
+  const sections: { key: string; title?: string; photos: typeof shown }[] = sort === 'person'
+    ? shown.reduce((acc, p) => {
+        const last = acc[acc.length - 1];
+        if (last && last.key.toLowerCase() === p.author.toLowerCase()) last.photos.push(p); else acc.push({ key: p.author, title: p.author, photos: [p] });
+        return acc;
+      }, [] as { key: string; title?: string; photos: typeof shown }[])
+    : [{ key: 'all', photos: shown }];
   const shownVisible = shown.filter(p => !p.hidden);
   // Ce qu'on peut supprimer : ses photos, ou toutes pour l'organisation (masquées comprises)
   const canDelete = (p: (typeof album.photos)[number]) => p.mine || album.canManage;
@@ -420,12 +451,27 @@ export default function AlbumPage() {
         )}
         {selecting && <p className="text-sm text-slate-600 text-center">{t(!canDownload ? 'album.dl.selectHintDeleteOnly' : anyDeletable ? 'album.dl.selectHintDelete' : 'album.dl.selectHint')}</p>}
 
+        {/* Tri des photos (2026-12-10) : affichage seulement */}
+        {album.photos.length > 1 && !selecting && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-4 px-4">
+            <span title={t('album.sort.label')} aria-label={t('album.sort.label')} className="shrink-0 text-slate-400 mr-0.5"><ArrowDownUp size={16} /></span>
+            {ALBUM_SORTS.map(s => (
+              <button key={s} onClick={() => setSort(s)} aria-pressed={sort === s}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border ${sort === s ? 'bg-slate-800 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                {t(`album.sort.${s}`)}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Photos */}
         {album.photos.length === 0 ? (
           <div className="text-center text-slate-500 py-12 px-6"><Images className="mx-auto mb-3 text-slate-300" size={40} />{t('album.page.empty')}</div>
         ) : (
+          <div className="space-y-4">{sections.map(sec => (
+          <div key={sec.key}>
+            {sec.title && <h3 className="text-sm font-bold text-slate-700 mb-1.5">{sec.title} <span className="font-normal text-slate-400">· {sec.photos.length}</span></h3>}
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-            {shown.map(p => {
+            {sec.photos.map(p => {
               const isSel = selected.has(p.id);
               return (
               <div key={p.id} className={`relative aspect-square overflow-hidden rounded-lg bg-slate-200 ${p.hidden ? 'opacity-40' : ''} ${isSel ? 'ring-4 ring-indigo-600 ring-inset' : ''}`}>
@@ -461,6 +507,8 @@ export default function AlbumPage() {
               );
             })}
           </div>
+          </div>
+          ))}</div>
         )}
 
         {saving && !zipMode && (

@@ -111,6 +111,7 @@ const album = {
     outroTitle: 'Create your party’s album',
     outroSub: 'Free, no account needed',
   },
+  sort: { label: "Sort", added: "Latest", taken: "Time taken", person: "Person", likes: "❤️ Hearts" },
   dl: {
     everyone: "Everyone",
     me: "Me",
