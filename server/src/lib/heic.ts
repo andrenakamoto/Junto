@@ -28,21 +28,74 @@ const run = (cmd: string, args: string[], cwd: string) => new Promise<void>((res
 
 const exists = (f: string) => fs.access(f).then(() => true, () => false);
 
+/** Copie du fichier où les références « auxl » (images annexes : profondeur, transparence, HDR) de la boîte iref sont rendues
+ *  inconnues, donc ignorées. Certains HEIC (téléphones Samsung) citent une carte de profondeur qui n'existe pas : libheif 1.17
+ *  refuse alors tout le fichier (« Non-existing depth image referenced », 2026-12-10). Même taille, image principale intacte.
+ *  Renvoie null si rien n'a été changé. */
+export function withoutAuxRefs(buf: Buffer): Buffer | null {
+  const out = Buffer.from(buf);
+  let changed = false;
+  // Boîtes enfants de [start, end) : taille 32 bits (1 = taille 64 bits, 0 = jusqu'à la fin), type 4 lettres
+  const each = (start: number, end: number, fn: (type: string, body: number, stop: number) => void) => {
+    for (let i = start; i + 8 <= end;) {
+      let size = out.readUInt32BE(i), head = 8;
+      if (size === 1) { if (i + 16 > end) return; size = Number(out.readBigUInt64BE(i + 8)); head = 16; }
+      if (size === 0) size = end - i;
+      if (size < head || i + size > end) return;
+      fn(out.toString('latin1', i + 4, i + 8), i + head, i + size);
+      i += size;
+    }
+  };
+  each(0, out.length, (type, body, stop) => {
+    if (type !== 'meta') return;
+    each(body + 4, stop, (t2, body2, stop2) => { // meta et iref : version et drapeaux (4 octets) avant les enfants
+      if (t2 !== 'iref') return;
+      for (let i = body2 + 4; i + 8 <= stop2;) {
+        const size = out.readUInt32BE(i);
+        if (size < 8 || i + size > stop2) break;
+        if (out.toString('latin1', i + 4, i + 8) === 'auxl') { out.write('xaux', i + 4, 'latin1'); changed = true; }
+        i += size;
+      }
+    });
+  });
+  return changed ? out : null;
+}
+
+// Plusieurs images dans le fichier : heif-convert numérote (photo-1.jpg…). La photo est la plus grande : une carte de profondeur
+// détachée de sa photo (voir withoutAuxRefs) est petite et en niveaux de gris.
+async function largestNumbered(dir: string): Promise<Buffer | null> {
+  const files = (await fs.readdir(dir)).filter(f => /^photo-\d+\.jpg$/.test(f));
+  if (!files.length) return null;
+  const sizes = await Promise.all(files.map(async f => ({ f, size: (await fs.stat(path.join(dir, f))).size })));
+  sizes.sort((a, b) => b.size - a.size);
+  return fs.readFile(path.join(dir, sizes[0].f));
+}
+
 /** HEIC → JPEG (qualité 92). Lève une erreur (avec le message de l'outil) si le fichier est illisible.
  *  Dans un dossier temporaire à part : heif-convert y écrit aussi les images annexes (profondeur, HDR…), effacées avec lui.
  *  Si l'outil échoue sur une image annexe mais que la photo principale est écrite, on la garde (2026-12-10). */
 export async function heicToJpeg(buf: Buffer): Promise<Buffer> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'evly-heic-'));
   const src = path.join(dir, 'photo.heic'), out = path.join(dir, 'photo.jpg');
+  // Une conversion : la photo écrite (ou la plus grande s'il y en a plusieurs), sinon null et l'erreur de l'outil
+  const convert = async (data: Buffer): Promise<{ jpeg: Buffer | null; error: Error | null }> => {
+    for (const f of await fs.readdir(dir)) await fs.rm(path.join(dir, f), { force: true });
+    await fs.writeFile(src, data, { mode: 0o600 });
+    let error: Error | null = null;
+    try { await run('heif-convert', ['-q', '92', src, out], dir); } catch (e) { error = e as Error; }
+    const jpeg = (await exists(out)) ? await fs.readFile(out) : await largestNumbered(dir);
+    return { jpeg, error };
+  };
   try {
-    await fs.writeFile(src, buf, { mode: 0o600 });
-    let failure: Error | null = null;
-    try { await run('heif-convert', ['-q', '92', src, out], dir); } catch (e) { failure = e as Error; }
-    if (await exists(out)) return await fs.readFile(out);
-    // Plusieurs images dans le fichier : heif-convert numérote (photo-1.jpg…), la première est la photo principale
-    const numbered = (await fs.readdir(dir)).filter(f => /^photo-\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)));
-    if (numbered.length) return await fs.readFile(path.join(dir, numbered[0]));
-    throw failure ?? new Error('heif-convert: aucune image écrite');
+    const first = await convert(buf);
+    if (first.jpeg) return first.jpeg;
+    // Fichier refusé à cause d'une image annexe mal reliée (carte de profondeur) : second essai sans ces références
+    const patched = withoutAuxRefs(buf);
+    if (patched) {
+      const second = await convert(patched);
+      if (second.jpeg) return second.jpeg;
+    }
+    throw first.error ?? new Error('heif-convert: aucune image écrite');
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
