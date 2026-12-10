@@ -59,6 +59,9 @@ export default function AlbumPage() {
   const [who, setWho] = useState<Set<string>>(() => new Set());
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Suppression de plusieurs photos (2026-12-10) : confirmation puis envoi
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   // Sans filtre de type : sur Android, ouvre le gestionnaire de fichiers (Téléchargements…) au lieu de la seule galerie (2026-12-10)
   const filesInput = useRef<HTMLInputElement>(null);
@@ -141,6 +144,20 @@ export default function AlbumPage() {
     await api.delete(`/albums/public/${token}/photos/${id}`, { headers });
     await load();
   }
+  // Supprimer la sélection : seulement ses photos (ou toutes pour l'organisation), 4 à la fois ; le serveur revérifie chaque photo
+  async function removeMany(ids: string[]) {
+    setDeleting(true); setError('');
+    let failed = 0;
+    const queue = [...ids];
+    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
+      for (let id = queue.shift(); id; id = queue.shift()) {
+        try { await api.delete(`/albums/public/${token}/photos/${id}`, { headers }); } catch { failed++; }
+      }
+    }));
+    if (failed) setError(t('album.dl.selDeleteFailed'));
+    setConfirmDelete(false); setDeleting(false); setSelecting(false); setSelected(new Set());
+    await load();
+  }
   async function setHidden(id: string, hidden: boolean) {
     try { await api.put(`/albums/public/${token}/photos/${id}/hidden`, { hidden }, { headers }); } catch { /* rechargé ci-dessous */ }
     await load();
@@ -206,6 +223,13 @@ export default function AlbumPage() {
   const pickedNames = picked.map(k => (k === 'me' ? t('album.dl.meInList') : k)).join(', ');
   const shown = album.photos.filter(matches);
   const shownVisible = shown.filter(p => !p.hidden);
+  // Ce qu'on peut supprimer : ses photos, ou toutes pour l'organisation (masquées comprises)
+  const canDelete = (p: (typeof album.photos)[number]) => p.mine || album.canManage;
+  const anyDeletable = album.photos.some(canDelete);
+  const selectable = (p: (typeof album.photos)[number]) => (canDownload && !p.hidden) || canDelete(p);
+  const shownSelectable = shown.filter(selectable);
+  const selToDelete = album.photos.filter(p => selected.has(p.id) && canDelete(p)).map(p => p.id);
+  const selToSave = visible.filter(p => selected.has(p.id)).map(p => p.id);
   const fresh = visible.filter(p => !p.mine && !saved.has(p.id));
   const zipMode = saveMode === 'zip';
   function startSave(ids: string[]) {
@@ -377,6 +401,11 @@ export default function AlbumPage() {
             </button>
           </div>
         )}
+        {!(visible.length > 0 && canDownload) && anyDeletable && !selecting && (
+          <button onClick={() => { setSelecting(true); setSelected(new Set()); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50">
+            <Trash2 size={18} />{t('album.dl.selectDelete')}
+          </button>
+        )}
         {/* Le film de la soirée (2026-12-07) : pour tout le monde, dès 3 photos, si le téléchargement est permis */}
         {visible.length >= 3 && canDownload && !selecting && (
           <button onClick={() => setShowFilm(true)} className="w-full flex items-center gap-3 rounded-2xl bg-slate-900 text-white p-4 text-left shadow-md hover:bg-slate-800">
@@ -388,7 +417,7 @@ export default function AlbumPage() {
             <ArrowRight size={18} className="text-slate-400" />
           </button>
         )}
-        {selecting && <p className="text-sm text-slate-600 text-center">{t('album.dl.selectHint')}</p>}
+        {selecting && <p className="text-sm text-slate-600 text-center">{t(!canDownload ? 'album.dl.selectHintDeleteOnly' : anyDeletable ? 'album.dl.selectHintDelete' : 'album.dl.selectHint')}</p>}
 
         {/* Photos */}
         {album.photos.length === 0 ? (
@@ -399,13 +428,13 @@ export default function AlbumPage() {
               const isSel = selected.has(p.id);
               return (
               <div key={p.id} className={`relative aspect-square overflow-hidden rounded-lg bg-slate-200 ${p.hidden ? 'opacity-40' : ''} ${isSel ? 'ring-4 ring-indigo-600 ring-inset' : ''}`}>
-                <button onClick={() => selecting ? (!p.hidden && toggleSelect(p.id)) : setViewing(p.id)} className="absolute inset-0" aria-pressed={selecting ? isSel : undefined} aria-label={t('album.page.by', { name: p.author })}>
+                <button onClick={() => selecting ? (selectable(p) && toggleSelect(p.id)) : setViewing(p.id)} className="absolute inset-0" aria-pressed={selecting ? isSel : undefined} aria-label={t('album.page.by', { name: p.author })}>
                   <img src={albumPhotoUrl(token, p.key, true)} alt="" loading="lazy" className={`w-full h-full object-cover transition-transform ${isSel ? 'scale-90 rounded-md' : ''}`}
                     onContextMenu={canDownload ? undefined : e => e.preventDefault()} draggable={canDownload}
                     style={canDownload ? undefined : { WebkitTouchCallout: 'none', userSelect: 'none' }} />
                 </button>
                 <span className="absolute left-1.5 bottom-1.5 max-w-[60%] truncate rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-semibold text-white pointer-events-none">{p.author}</span>
-                {selecting ? (!p.hidden && (
+                {selecting ? (selectable(p) && (
                   <span className="absolute right-1.5 top-1.5 pointer-events-none">
                     {isSel ? <CheckCircle2 size={24} className="text-white fill-indigo-600" /> : <Circle size={24} className="text-white drop-shadow" />}
                   </span>
@@ -480,15 +509,40 @@ export default function AlbumPage() {
           <div className="max-w-3xl mx-auto space-y-2">
             <div className="flex items-center justify-between text-sm">
               <button onClick={() => setSelecting(false)} className="font-semibold text-slate-600 hover:text-slate-900">{t('album.dl.cancel')}</button>
-              <button onClick={() => setSelected(selected.size === shownVisible.length ? new Set() : new Set(shownVisible.map(p => p.id)))} className="font-semibold text-indigo-600">
-                {selected.size === shownVisible.length && shownVisible.length > 0 ? t('album.dl.selectNone') : t('album.dl.selectAll')}
+              <button onClick={() => setSelected(selected.size === shownSelectable.length ? new Set() : new Set(shownSelectable.map(p => p.id)))} className="font-semibold text-indigo-600">
+                {selected.size === shownSelectable.length && shownSelectable.length > 0 ? t('album.dl.selectNone') : t('album.dl.selectAll')}
               </button>
             </div>
-            <button onClick={() => startSave(visible.filter(p => selected.has(p.id)).map(p => p.id))} disabled={!selected.size || zipBusy} className={btnPrimary}>
-              <Download size={18} />{t(zipMode ? 'album.dl.selZip' : 'album.dl.selSave', { count: selected.size })}
-            </button>
+            {canDownload && (
+              <button onClick={() => startSave(selToSave)} disabled={!selToSave.length || zipBusy} className={btnPrimary}>
+                <Download size={18} />{t(zipMode ? 'album.dl.selZip' : 'album.dl.selSave', { count: selToSave.length })}
+              </button>
+            )}
+            {anyDeletable && (
+              <button onClick={() => setConfirmDelete(true)} disabled={!selToDelete.length || deleting}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-semibold hover:bg-red-50 disabled:opacity-50">
+                <Trash2 size={18} />{t('album.dl.selDelete', { count: selToDelete.length })}
+              </button>
+            )}
           </div>
         </div>
+      )}
+
+      {confirmDelete && (
+        <Modal title={t('album.dl.selDelete', { count: selToDelete.length })} onClose={() => !deleting && setConfirmDelete(false)}>
+          <div className="space-y-3">
+            <p className="text-slate-700">{t('album.dl.selDeleteConfirm', { count: selToDelete.length })}</p>
+            {selected.size > selToDelete.length && (
+              <p className="text-sm text-amber-700">{t('album.dl.selDeleteSkip', { count: selected.size - selToDelete.length })}</p>
+            )}
+            <div className="flex gap-2">
+              <button onClick={() => setConfirmDelete(false)} disabled={deleting} className="flex-1 py-3 rounded-xl border border-slate-200 font-semibold text-slate-700">{t('album.dl.cancel')}</button>
+              <button onClick={() => removeMany(selToDelete)} disabled={deleting} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-red-600 text-white font-bold disabled:opacity-60">
+                {deleting ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}{t('album.dl.selDelete', { count: selToDelete.length })}
+              </button>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {askName && (
