@@ -5,7 +5,6 @@ import { execFile } from 'child_process';
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
-import crypto from 'crypto';
 
 // Marques HEIF connues dans la boîte « ftyp » (octets 4 à 12 du fichier)
 const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs', 'mif1', 'msf1']);
@@ -22,20 +21,30 @@ export function isHeif(buf: Buffer): boolean {
   return false;
 }
 
-const run = (cmd: string, args: string[]) => new Promise<void>((resolve, reject) =>
-  execFile(cmd, args, { timeout: 60_000 }, err => (err ? reject(err) : resolve())));
+// Message d'erreur de l'outil (sortie d'erreur), pour le journal
+const run = (cmd: string, args: string[], cwd: string) => new Promise<void>((resolve, reject) =>
+  execFile(cmd, args, { timeout: 120_000, cwd, maxBuffer: 1 << 20 }, (err, _out, stderr) =>
+    (err ? reject(new Error(`${cmd}: ${(String(stderr || '').trim() || err.message).slice(0, 300)}`)) : resolve())));
 
-/** HEIC → JPEG (qualité 92). Lève une erreur si l'outil manque ou si le fichier est illisible. */
+const exists = (f: string) => fs.access(f).then(() => true, () => false);
+
+/** HEIC → JPEG (qualité 92). Lève une erreur (avec le message de l'outil) si le fichier est illisible.
+ *  Dans un dossier temporaire à part : heif-convert y écrit aussi les images annexes (profondeur, HDR…), effacées avec lui.
+ *  Si l'outil échoue sur une image annexe mais que la photo principale est écrite, on la garde (2026-12-10). */
 export async function heicToJpeg(buf: Buffer): Promise<Buffer> {
-  const base = path.join(os.tmpdir(), `evly-heic-${crypto.randomUUID()}`);
-  const src = base + '.heic', out = base + '.jpg';
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'evly-heic-'));
+  const src = path.join(dir, 'photo.heic'), out = path.join(dir, 'photo.jpg');
   try {
     await fs.writeFile(src, buf, { mode: 0o600 });
-    // heif-convert (libheif ≤ 1.17, Ubuntu 24.04), heif-dec (libheif plus récent)
-    try { await run('heif-convert', ['-q', '92', src, out]); } catch { await run('heif-dec', ['-q', '92', src, out]); }
-    return await fs.readFile(out);
+    let failure: Error | null = null;
+    try { await run('heif-convert', ['-q', '92', src, out], dir); } catch (e) { failure = e as Error; }
+    if (await exists(out)) return await fs.readFile(out);
+    // Plusieurs images dans le fichier : heif-convert numérote (photo-1.jpg…), la première est la photo principale
+    const numbered = (await fs.readdir(dir)).filter(f => /^photo-\d+\.jpg$/.test(f)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)));
+    if (numbered.length) return await fs.readFile(path.join(dir, numbered[0]));
+    throw failure ?? new Error('heif-convert: aucune image écrite');
   } finally {
-    await Promise.all([fs.rm(src, { force: true }), fs.rm(out, { force: true })]);
+    await fs.rm(dir, { recursive: true, force: true });
   }
 }
 
