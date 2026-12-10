@@ -2231,6 +2231,13 @@ pour l'organisation, masquées comprises), confirmation qui signale les photos c
 téléchargement coupé : bouton « Choisir des photos à supprimer ». Textes `album.dl.selDelete*`.
 **Cœur dans la visionneuse** (2026-12-10, demande de l'utilisateur) : photo ouverte en grand, bouton ♥ avec le nombre de cœurs (prop `onLike` de
 `PhotoViewer`, champs `likes` / `liked` de `ViewerPhoto` ; absent des chats). Légende et boutons dans une même barre qui passe sur deux lignes au besoin.
+**Tri des photos** (2026-12-10, demande de l'utilisateur, migration `20261219100000_album_photo_taken_at`) : ligne de tri au-dessus des photos de
+`/album` — Dernières (ordre du serveur), Prise de vue, Personne (une section par personne), ❤️ Cœurs — mémorisée (`evly_album_sort`), suivie par la
+visionneuse. **`AlbumPhoto.takenAt`** = date de prise de vue : le téléphone la lit dans le JPEG d'origine avant de le réduire (`photoExifDate` de
+`client/src/lib/exifDate.ts`, champs `takenAt` / `takenOffset` de l'envoi) ; le serveur la lit lui-même quand la photo a encore ses métadonnées ou dans
+le fichier d'origine (`findExifDate` de `server/src/lib/exifDate.ts` testé : HEIC compris, car heif-convert ne garde pas la date) et la préfère. Seule la
+date est lue (décalage de la photo, sinon heure suisse ; invraisemblable = ignorée) ; sharp efface toujours le reste. Sans date (photos plus anciennes,
+anciennes apps qui réduisent sans la lire) : rangée à son heure d'ajout.
 **Album sans événement, avec ou sans compte** (2026-12-07, demande de l'utilisateur : l'album est une fonction phare pour attirer de nouveaux
 utilisateurs ; migration `20261218100000_album_standalone`) : page publique **`/nouvel-album`** (`pages/NewAlbumPage.tsx`, textes `album.create`) —
 nom, date de la soirée, et sans compte prénom + **email facultatif** (lien de l'album + rappel la veille de l'effacement, effacé avec l'album) —
