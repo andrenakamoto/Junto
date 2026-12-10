@@ -7,6 +7,7 @@ import crypto from 'crypto';
 import { execFile } from 'child_process';
 import jwt from 'jsonwebtoken';
 import sharp from 'sharp';
+import { readablePhoto } from '../lib/heic';
 import prisma from '../lib/prisma';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { getPlanAccess } from '../lib/planAccess';
@@ -230,7 +231,7 @@ router.post('/:id/deposits', upload.single('file'), async (req: AuthRequest, res
       if (kind === 'photo') {
         if (!f.mimetype.startsWith('image/')) { res.status(400).json({ error: 'Photo invalide' }); return; }
         // Image refaite : 1600 px au plus, JPEG, sans métadonnées (position GPS comprise)
-        file = await sharp(f.buffer, { limitInputPixels: 50_000_000 }).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+        file = await sharp(await readablePhoto(f.buffer), { limitInputPixels: 50_000_000 }).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
       } else {
         if (!f.mimetype.startsWith('audio/') || f.size > CAPSULE_VOICE_MAX_BYTES) { res.status(400).json({ error: 'Message vocal invalide (2 minutes au plus)' }); return; }
         file = await toMp3(f.buffer);

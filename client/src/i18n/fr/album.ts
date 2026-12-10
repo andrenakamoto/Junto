@@ -178,8 +178,6 @@ const album = {
     failed_one: "{{count}} photo n’a pas pu être envoyée.",
     failed_other: "{{count}} photos n’ont pas pu être envoyées.",
     noPhoto: "Aucune photo dans ta sélection.",
-    heic_one: "{{count}} photo au format HEIC n’a pas pu être lue par ce navigateur. Essaie depuis un autre téléphone, ou règle l’appareil photo en JPEG.",
-    heic_other: "{{count}} photos au format HEIC n’ont pas pu être lues par ce navigateur. Essaie depuis un autre téléphone, ou règle l’appareil photo en JPEG.",
     fromFiles: "Photos dans un autre dossier (Téléchargements…) ? Choisir dans mes fichiers",
     inApp: "Tu es dans le navigateur d’une app. Si l’ajout de photos ne marche pas, ouvre cette page dans Chrome ou Safari.",
     inAppChrome: "Ouvrir dans Chrome",

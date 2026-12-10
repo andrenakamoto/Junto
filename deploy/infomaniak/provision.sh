@@ -14,7 +14,7 @@ echo '== Paquets'
 apt-get update -q
 apt-get -y -q upgrade
 apt-get install -y -q curl git ufw fail2ban unattended-upgrades nginx postgresql postgresql-contrib \
-  certbot python3-certbot-nginx ffmpeg ca-certificates openssl
+  certbot python3-certbot-nginx ffmpeg ca-certificates openssl libheif-examples libheif-plugin-libde265
 if ! command -v node >/dev/null || ! node -v | grep -q '^v22'; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y -q nodejs

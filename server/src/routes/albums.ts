@@ -3,6 +3,7 @@ import multer from 'multer';
 import fs from 'fs/promises';
 import crypto from 'crypto';
 import sharp from 'sharp';
+import { readablePhoto } from '../lib/heic';
 import archiver from 'archiver';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import prisma from '../lib/prisma';
@@ -160,7 +161,7 @@ router.post('/public/:token/photos', ipUploadLimiter, deviceUploadLimiter, uploa
   let big: { data: Buffer; info: { width: number; height: number } }, small: Buffer;
   try {
     // Photo refaite par le serveur : redressée, 2048 px au plus, JPEG, sans métadonnées (position GPS comprise)
-    const base = sharp(f.buffer, { limitInputPixels: 60_000_000 }).rotate();
+    const base = sharp(await readablePhoto(f.buffer), { limitInputPixels: 60_000_000 }).rotate();
     big = await base.clone().resize({ width: ALBUM_PHOTO_SIZE, height: ALBUM_PHOTO_SIZE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84, mozjpeg: true }).toBuffer({ resolveWithObject: true });
     small = await base.clone().resize({ width: ALBUM_THUMB_SIZE, height: ALBUM_THUMB_SIZE, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 72, mozjpeg: true }).toBuffer();
   } catch (e) {

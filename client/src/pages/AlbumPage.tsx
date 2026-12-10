@@ -44,7 +44,6 @@ export default function AlbumPage() {
   const [name, setName] = useState(albumName());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failed, setFailed] = useState(0);
-  const [heic, setHeic] = useState(0);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -99,10 +98,10 @@ export default function AlbumPage() {
     const list = Array.from(files).filter(isPhotoFile);
     const room = Math.max(0, album.maxPerDevice - album.myCount);
     const todo = list.slice(0, room);
-    setFailed(0); setHeic(0); setError('');
+    setFailed(0); setError('');
     // Avant, une sélection sans photo reconnue affichait « L'album est plein » (faux) : message juste selon le cas
     if (!todo.length) { setError(t(list.length ? 'album.page.full' : 'album.page.noPhoto')); el.value = ''; return; }
-    let done = 0, bad = 0, heicBad = 0;
+    let done = 0, bad = 0;
     setProgress({ done, total: todo.length });
     // Deux envois à la fois : rapide sans saturer le réseau de la salle
     const queue = [...todo];
@@ -110,12 +109,11 @@ export default function AlbumPage() {
       for (let f = queue.shift(); f; f = queue.shift()) {
         try {
           const blob = await shrinkPhoto(f);
-          // HEIC que ce navigateur ne sait pas lire (Chrome sur Android) : le serveur ne le lirait pas non plus
-          if (blob === f && isHeic(f)) { heicBad++; done++; setProgress({ done, total: todo.length }); continue; }
           const form = new FormData();
           form.append('name', album?.me?.name ?? albumName());
-          // Type forcé : un fichier sans type (dossier Téléchargements) serait refusé par le serveur
-          const typed = blob.type ? blob : new Blob([blob], { type: 'image/jpeg' });
+          // Type forcé : un fichier sans type (dossier Téléchargements) serait refusé par le serveur. Un HEIC que ce navigateur ne
+          // sait pas réduire (Chrome sur Android) part tel quel : le serveur le convertit (2026-12-10)
+          const typed = blob.type.startsWith('image/') ? blob : new Blob([blob], { type: isHeic(f) ? 'image/heic' : 'image/jpeg' });
           form.append('photo', typed, f.name.replace(/\.(heic|heif|png|webp)$/i, '.jpg') || 'photo.jpg');
           // Réseau d'une salle pleine : un second essai si la requête n'a reçu aucune réponse
           try { await api.post(`/albums/public/${token}/photos`, form, { headers }); }
@@ -129,7 +127,7 @@ export default function AlbumPage() {
       }
     };
     await Promise.all([worker(), worker()]);
-    setProgress(null); setFailed(bad); setHeic(heicBad);
+    setProgress(null); setFailed(bad);
     el.value = '';
     await load();
   }
@@ -312,7 +310,6 @@ export default function AlbumPage() {
           {album.full && !album.canManage && <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2 text-center">{album.free ? t('album.free.full') : t('album.page.full')}</p>}
           {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
-          {heic > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.heic', { count: heic })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           {album.canManage && <p className="text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">{t('album.page.organiser')}</p>}
           {album.canManage && (

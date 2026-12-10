@@ -178,8 +178,6 @@ const album = {
     failed_one: "{{count}} photo couldn’t be uploaded.",
     failed_other: "{{count}} photos couldn’t be uploaded.",
     noPhoto: "No photos in your selection.",
-    heic_one: "{{count}} HEIC photo couldn’t be read by this browser. Try from another phone, or set the camera to JPEG.",
-    heic_other: "{{count}} HEIC photos couldn’t be read by this browser. Try from another phone, or set the camera to JPEG.",
     fromFiles: "Photos in another folder (Downloads…)? Choose from my files",
     inApp: "You’re in an app’s browser. If adding photos doesn’t work, open this page in Chrome or Safari.",
     inAppChrome: "Open in Chrome",
