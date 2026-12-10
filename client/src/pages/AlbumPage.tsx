@@ -18,6 +18,15 @@ import { intlLocale, t } from '../i18n';
 // photos (réduites dans le téléphone avant l'envoi), on les voit toutes, on met des cœurs et on télécharge tout en ZIP.
 // L'organisation (créateur du Plan, organisateurs du Cercle, connectés) masque ou retire n'importe quelle photo.
 
+// Photo reconnue par son type, ou par son extension quand le téléphone n'en donne pas (fichiers du dossier Téléchargements sur Android)
+const PHOTO_EXT = /\.(jpe?g|png|heic|heif|webp|gif|avif|bmp|tiff?)$/i;
+const isPhotoFile = (f: File) => f.type.startsWith('image/') || (!f.type || f.type === 'application/octet-stream') && PHOTO_EXT.test(f.name);
+const isHeic = (f: File) => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+// Navigateur intégré d'une app (Instagram, Facebook, Messenger, Snapchat, TikTok, LinkedIn) : le choix de plusieurs photos y échoue souvent
+const IN_APP = typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Snapchat|musical_ly|BytedanceWebview|LinkedInApp|Line\//i.test(navigator.userAgent);
+const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
 const dayFmt = () => new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function AlbumPage() {
@@ -35,6 +44,7 @@ export default function AlbumPage() {
   const [name, setName] = useState(albumName());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failed, setFailed] = useState(0);
+  const [heic, setHeic] = useState(0);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -51,6 +61,9 @@ export default function AlbumPage() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const input = useRef<HTMLInputElement>(null);
+  // Sans filtre de type : sur Android, ouvre le gestionnaire de fichiers (Téléchargements…) au lieu de la seule galerie (2026-12-10)
+  const filesInput = useRef<HTMLInputElement>(null);
+  const pickFiles = useRef(false); // le prénom demandé, ouvrir ensuite le sélecteur choisi
   const loggedIn = (() => { try { return !!localStorage.getItem('estelle_token'); } catch { return false; } })();
 
   const load = useCallback(async () => {
@@ -75,18 +88,21 @@ export default function AlbumPage() {
 
   function pick() {
     setError('');
+    pickFiles.current = false;
     if (!album?.me && !albumName()) { setAskName(true); return; }
     input.current?.click();
   }
 
-  async function upload(files: FileList | null) {
+  async function upload(el: HTMLInputElement) {
+    const files = el.files;
     if (!files?.length || !album) return;
-    const list = Array.from(files).filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    const list = Array.from(files).filter(isPhotoFile);
     const room = Math.max(0, album.maxPerDevice - album.myCount);
     const todo = list.slice(0, room);
-    if (!todo.length) { setError(t('album.page.full')); return; }
-    setFailed(0); setError('');
-    let done = 0, bad = 0;
+    setFailed(0); setHeic(0); setError('');
+    // Avant, une sélection sans photo reconnue affichait « L'album est plein » (faux) : message juste selon le cas
+    if (!todo.length) { setError(t(list.length ? 'album.page.full' : 'album.page.noPhoto')); el.value = ''; return; }
+    let done = 0, bad = 0, heicBad = 0;
     setProgress({ done, total: todo.length });
     // Deux envois à la fois : rapide sans saturer le réseau de la salle
     const queue = [...todo];
@@ -94,10 +110,16 @@ export default function AlbumPage() {
       for (let f = queue.shift(); f; f = queue.shift()) {
         try {
           const blob = await shrinkPhoto(f);
+          // HEIC que ce navigateur ne sait pas lire (Chrome sur Android) : le serveur ne le lirait pas non plus
+          if (blob === f && isHeic(f)) { heicBad++; done++; setProgress({ done, total: todo.length }); continue; }
           const form = new FormData();
           form.append('name', album?.me?.name ?? albumName());
-          form.append('photo', blob, f.name.replace(/\.(heic|heif|png|webp)$/i, '.jpg') || 'photo.jpg');
-          await api.post(`/albums/public/${token}/photos`, form, { headers });
+          // Type forcé : un fichier sans type (dossier Téléchargements) serait refusé par le serveur
+          const typed = blob.type ? blob : new Blob([blob], { type: 'image/jpeg' });
+          form.append('photo', typed, f.name.replace(/\.(heic|heif|png|webp)$/i, '.jpg') || 'photo.jpg');
+          // Réseau d'une salle pleine : un second essai si la requête n'a reçu aucune réponse
+          try { await api.post(`/albums/public/${token}/photos`, form, { headers }); }
+          catch (e: any) { if (e?.response) throw e; await sleep(1500); await api.post(`/albums/public/${token}/photos`, form, { headers }); }
         } catch (e: any) {
           bad++;
           const msg = e?.response?.data?.error;
@@ -107,8 +129,8 @@ export default function AlbumPage() {
       }
     };
     await Promise.all([worker(), worker()]);
-    setProgress(null); setFailed(bad);
-    if (input.current) input.current.value = '';
+    setProgress(null); setFailed(bad); setHeic(heicBad);
+    el.value = '';
     await load();
   }
 
@@ -271,10 +293,26 @@ export default function AlbumPage() {
             {progress ? t('album.page.adding', { done: progress.done, total: progress.total }) : t('album.page.add')}
           </button>
           {progress && <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress.done / progress.total * 100}%` }} /></div>}
-          <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
+          <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={e => upload(e.currentTarget)} />
+          <input ref={filesInput} type="file" multiple className="hidden" onChange={e => upload(e.currentTarget)} />
+          {ANDROID && !progress && !album.full && (
+            <button type="button" onClick={() => { setError(''); pickFiles.current = true; if (!album.me && !albumName()) { setAskName(true); return; } filesInput.current?.click(); }}
+              className="w-full text-sm font-semibold text-indigo-700 underline underline-offset-2">{t('album.page.fromFiles')}</button>
+          )}
+          {IN_APP && (
+            <div className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 space-y-2">
+              <p>{t('album.page.inApp')}</p>
+              <div className="flex flex-wrap gap-2">
+                {ANDROID && <a href={`intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`} className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">{t('album.page.inAppChrome')}</a>}
+                <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(location.href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* presse-papiers indisponible */ } }}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold">{copied ? t('album.page.linkCopied') : t('album.page.copyLink')}</button>
+              </div>
+            </div>
+          )}
           {album.full && !album.canManage && <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2 text-center">{album.free ? t('album.free.full') : t('album.page.full')}</p>}
           {album.myCount > 0 && <p className="text-xs text-slate-500 text-center">{t('album.page.mine', { count: album.myCount })}</p>}
           {failed > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.failed', { count: failed })}</p>}
+          {heic > 0 && <p className="text-sm text-red-600 text-center">{t('album.page.heic', { count: heic })}</p>}
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           {album.canManage && <p className="text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">{t('album.page.organiser')}</p>}
           {album.canManage && (
@@ -458,7 +496,7 @@ export default function AlbumPage() {
 
       {askName && (
         <Modal title={t('album.page.namePrompt')} onClose={() => setAskName(false)}>
-          <form onSubmit={e => { e.preventDefault(); const n = name.trim(); if (!n) return; saveAlbumName(n.slice(0, 30)); setAskName(false); setTimeout(() => input.current?.click(), 50); }} className="space-y-3">
+          <form onSubmit={e => { e.preventDefault(); const n = name.trim(); if (!n) return; saveAlbumName(n.slice(0, 30)); setAskName(false); (pickFiles.current ? filesInput : input).current?.click(); }} className="space-y-3">
             <input autoFocus value={name} maxLength={30} onChange={e => setName(e.target.value)} placeholder={t('album.page.namePrompt')}
               className="w-full px-4 py-3 rounded-xl border border-slate-300 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <p className="text-sm text-slate-500">{t('album.page.nameHint')}</p>
