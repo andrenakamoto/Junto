@@ -181,6 +181,7 @@ export default function AlbumPage() {
   const viewerPhotos: ViewerPhoto[] = album.photos.map(p => ({
     id: p.id, src: albumPhotoUrl(token, p.key), download: blocked ? albumPhotoUrl(token, p.key) : `${albumPhotoUrl(token, p.key)}?dl=1`, filename: photoName(p),
     canDelete: p.mine || album.canManage, caption: t('album.page.by', { name: p.author }), noSave: !canDownload,
+    likes: p.likes, liked: p.liked,
   }));
   async function setAllowDownload(allow: boolean) {
     setManageBusy(true);
@@ -566,7 +567,7 @@ export default function AlbumPage() {
 
       {viewing && (
         <PhotoViewer photos={viewerPhotos} startId={viewing} onClose={() => setViewing(null)}
-          onDelete={async id => { await remove(id); setViewing(null); }} />
+          onDelete={async id => { await remove(id); setViewing(null); }} onLike={like} />
       )}
     </div>
   );

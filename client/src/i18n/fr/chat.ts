@@ -36,7 +36,7 @@ export default {
     placeholderTouch: 'Message… (@ pour mentionner)',
     recordVoice: 'Enregistrer un message vocal',
   },
-  viewer: { previous: 'Photo précédente', next: 'Photo suivante' },
+  viewer: { previous: 'Photo précédente', next: 'Photo suivante', like: 'J’aime' },
   message: {
     edited: ' (modifié)',
     photoRemoved: 'Photo retirée',

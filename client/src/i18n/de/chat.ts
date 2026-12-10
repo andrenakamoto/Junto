@@ -37,7 +37,7 @@ const chat: Dict['chat'] = {
     placeholderTouch: 'Nachricht… (@ zum Erwähnen)',
     recordVoice: 'Sprachnachricht aufnehmen',
   },
-  viewer: { previous: 'Vorheriges Foto', next: 'Nächstes Foto' },
+  viewer: { previous: 'Vorheriges Foto', next: 'Nächstes Foto', like: 'Gefällt mir' },
   message: {
     edited: ' (bearbeitet)',
     photoRemoved: 'Foto entfernt',

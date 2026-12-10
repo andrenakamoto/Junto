@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Trash2, X } from 'lucide-react';
 import { useBackClose } from '../../lib/backClose';
 import { SavePhotoButton } from './SavePhotoButton';
 import { t } from '../../i18n';
@@ -22,14 +22,19 @@ export type ViewerPhoto = {
   caption?: string;
   /** Pas de bouton « Enregistrer » (image d'un tiers, Découvrir) */
   noSave?: boolean;
+  /** Cœurs (album souvenir, 2026-12-10) : nombre et « j'ai aimé », affichés si la page donne onLike */
+  likes?: number;
+  liked?: boolean;
 };
 
 const MAX_SCALE = 5;
 const DOUBLE_TAP_SCALE = 2.5;
 const SWIPE_MIN = 60;
 
-export function PhotoViewer({ photos, startId, onClose, onDelete }: {
+export function PhotoViewer({ photos, startId, onClose, onDelete, onLike }: {
   photos: ViewerPhoto[]; startId: string; onClose: () => void; onDelete?: (id: string) => Promise<void> | void;
+  /** Mettre / retirer un cœur sur la photo affichée (album souvenir) */
+  onLike?: (id: string) => void;
 }) {
   useBackClose(onClose);
   const [index, setIndex] = useState(() => Math.max(0, photos.findIndex(p => p.id === startId)));
@@ -173,13 +178,15 @@ export function PhotoViewer({ photos, startId, onClose, onDelete }: {
           <button type="button" onClick={() => go(1)} disabled={index === photos.length - 1} aria-label={t('chat.viewer.next')} className={`${arrow} right-3 hidden sm:block`}><ChevronRight size={26} /></button>
         </>
       )}
-      {current.caption && (
-        <p className="absolute inset-x-4 text-center text-xs text-white/80 pointer-events-none truncate"
-          style={{ bottom: `calc(${current.noSave && !current.canDelete ? '1.5rem' : '5rem'} + var(--sa-bottom, 0px))` }}>
-          {current.caption}
-        </p>
-      )}
-      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2" style={{ bottom: 'calc(1.5rem + var(--sa-bottom, 0px))' }}>
+      <div className="absolute inset-x-3 flex flex-wrap items-center justify-center gap-2 whitespace-nowrap pointer-events-none [&>*]:pointer-events-auto" style={{ bottom: 'calc(1.5rem + var(--sa-bottom, 0px))' }}>
+        {/* Légende juste au-dessus des boutons (qui peuvent tenir sur deux lignes) */}
+        {current.caption && <p className="basis-full text-center text-xs text-white/80 truncate pointer-events-none">{current.caption}</p>}
+        {onLike && (
+          <button type="button" onClick={() => onLike(current.id)} aria-pressed={!!current.liked} aria-label={t('chat.viewer.like')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-full backdrop-blur text-white text-sm font-semibold shadow-lg ${current.liked ? 'bg-rose-500 hover:bg-rose-600' : 'bg-black/65 hover:bg-black/80'}`}>
+            <Heart size={16} fill={current.liked ? 'currentColor' : 'none'} />{current.likes ? current.likes : null}
+          </button>
+        )}
         {!current.noSave && <SavePhotoButton url={current.download} filename={current.filename} />}
         {current.canDelete && onDelete && (
           <button
