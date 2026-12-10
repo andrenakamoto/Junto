@@ -2229,6 +2229,8 @@ du site, `form-action 'self'`, interdit d'envoyer un formulaire à l'API). Texte
 **Supprimer plusieurs photos** (2026-12-10, demande de l'utilisateur) : dans « Choisir des photos », bouton « Supprimer N photos » (ses photos, ou toutes
 pour l'organisation, masquées comprises), confirmation qui signale les photos choisies qui ne sont pas à soi, puis DELETE photo par photo (4 à la fois) ;
 téléchargement coupé : bouton « Choisir des photos à supprimer ». Textes `album.dl.selDelete*`.
+**Cœur dans la visionneuse** (2026-12-10, demande de l'utilisateur) : photo ouverte en grand, bouton ♥ avec le nombre de cœurs (prop `onLike` de
+`PhotoViewer`, champs `likes` / `liked` de `ViewerPhoto` ; absent des chats). Légende et boutons dans une même barre qui passe sur deux lignes au besoin.
 **Album sans événement, avec ou sans compte** (2026-12-07, demande de l'utilisateur : l'album est une fonction phare pour attirer de nouveaux
 utilisateurs ; migration `20261218100000_album_standalone`) : page publique **`/nouvel-album`** (`pages/NewAlbumPage.tsx`, textes `album.create`) —
 nom, date de la soirée, et sans compte prénom + **email facultatif** (lien de l'album + rappel la veille de l'effacement, effacé avec l'album) —
