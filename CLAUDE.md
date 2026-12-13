@@ -2788,6 +2788,23 @@ dans le groupe avec le lien sans compte. Les captures `public/landing/en-bref-<l
 messages… » avec sa fin qui change et les deux boutons ; le paragraphe (`landing.hero.text`), « Tes invités répondent même sans compte » et les
 badges des stores (gardés dans la dernière section) ont été retirés du haut.
 
+**Site d'accueil par public** (2026-12-13, demande de l'utilisateur après lecture des statistiques — 940 visites depuis le 17 novembre, 9 clics
+« Créer mon compte », 82 démos ouvertes en 30 jours — : « on répète certaines choses, c'est long jusqu'en bas ; il faut cibler plus vite qui
+regarde ; à un professionnel, on ne parle pas d'apéro ») : `LandingPage` refait. On choisit son public — **Amis et famille / Associations et clubs /
+Professionnels** — et la page ne montre plus que lui ; **sélecteur toujours visible dans l'en-tête** (2e ligne sur téléphone) pour passer de l'un
+à l'autre (une même personne peut être concernée par plusieurs), et cartes « Vous organisez aussi pour… » en bas. Adresses **`/amis`,
+`/associations`, `/professionnels`** (routes de `App.tsx`, lisibles même connecté, jamais dans les apps ; titre et description par public), choix
+gardé sur l'appareil (`evly_home_audience`) et repris par `/`. Sans choix, `/` = accroche « On organise moins… » + pastilles des 3 publics,
+choix en grand, 3 étapes, confiance, questions. Page d'un public : accroche avec **téléphone dessiné piloté par 4 fonctions phares** (défilent
+seules jusqu'au premier toucher, `FeatureScreen`), 6 autres fonctions, 3 étapes, « Voir aussi » (démos ciblées `?voir=`, brochure, album, Secret
+Santa, vidéos en fenêtre), confiance, 5 questions du public, appel final. Secret Santa de saison seulement pour « Amis et famille ». Vouvoiement
+pour associations et professionnels en français et en italien (tutoiement pour les amis ; allemand toujours « du »). **Un seul bouton « Créer mon
+compte gratuit » partout** (pas de libellé par public : on croirait à des comptes payants), collé en bas sur téléphone. Textes : `landing.aud`
+(4 langues ; anciennes sections `audiences`, `features`, `discover`, `trust`, `brochures`, `album`, `final` retirées). Compteurs `home_<public>` et
+`funnel_cta_home_<public>` (`friends|clubs|pros`) dans le panneau admin. Plus sur l'accueil : « Comment ça marche », « En bref », sorties en direct,
+section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). Étape suivante prévue : version prérendue pour Google (pages par public,
+`sitemap.xml`, balises de langue), puis pages par usage.
+
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
 **PageVisit** (pages `funnel_*`, comme le compteur de la page Découvrir). Clics comptés par le site
 (`countStep` dans `client/src/lib/funnel.ts` → POST /api/stats/visit, pages autorisées
