@@ -2805,7 +2805,7 @@ compte gratuit » partout** (pas de libellé par public : on croirait à des com
 section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). **Section « Mode Organisation »** (même jour, demande de l'utilisateur) sur les pages Associations et Professionnels (`OrgSection`, après
 « Ce qu'EvLY fait pour vous ») : fenêtre dessinée à 4 vues qui défilent seules — rôles et droits (tableau qu'on règle en touchant les cases,
 rien n'est enregistré), équipes et direction (avec groupe automatique), « Pour qui ? », cockpit —, exemples par public (`landing.aud.<public>.org` :
-FC Montvert / Studio Arc-en-Ciel), textes communs `landing.aud.org` ; bouton « Demander le mode Organisation » (email à info@evly.ch : le mode
+FC Montvert / Studio Arc-en-Ciel), textes communs `landing.aud.org` ; bouton « Demander le mode Organisation » (email à info@evly.ch, **sans le mot « gratuit »** : le mode Organisation ne sera gratuit que pour les premières organisations ; le mode
 reste activé à la main). Étape suivante prévue : version prérendue pour Google (pages par public,
 `sitemap.xml`, balises de langue), puis pages par usage.
 
