@@ -54,7 +54,7 @@ const noel: Dict['noel'] = {
   panelSub: 'Il tuo Babbo Natale segreto, organizzato in 2 minuti',
   authBanner: 'Secret Santa: il tuo Babbo Natale segreto, organizzato in 2 minuti',
   authBannerSub: 'Estrazione, liste dei desideri, messaggi anonimi',
-  authBannerCta: 'Scopri',
+  authBannerCta: 'Organizza',
   inviteCta: 'Crea il mio account e partecipa',
 };
 export default noel;

@@ -56,7 +56,7 @@ const noel = {
   panelSub: 'Ton Père Noël secret, organisé en 2 minutes',
   authBanner: 'Secret Santa : ton Père Noël secret, organisé en 2 minutes',
   authBannerSub: 'Tirage au sort, listes d’envies, messages anonymes',
-  authBannerCta: 'Découvrir',
+  authBannerCta: 'Organiser',
   inviteCta: 'Créer mon compte et participer',
 };
 export default noel;

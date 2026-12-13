@@ -54,7 +54,7 @@ const noel: Dict['noel'] = {
   panelSub: 'Dein Wichteln, organisiert in 2 Minuten',
   authBanner: 'Dein Wichteln, organisiert in 2 Minuten',
   authBannerSub: 'Auslosung, Wunschlisten, anonyme Nachrichten',
-  authBannerCta: 'Entdecken',
+  authBannerCta: 'Organisieren',
   inviteCta: 'Konto erstellen und mitmachen',
 };
 export default noel;

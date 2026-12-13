@@ -86,7 +86,7 @@ const AUD: Record<Audience, { emoji: string; demo: string; features: Feature[]; 
 
 const EXTRAS: Record<ExtraKey, { Icon: LucideIcon; href?: string; external?: boolean; full?: boolean }> = {
   album: { Icon: Camera, href: '/nouvel-album' },
-  santa: { Icon: Gift, href: '/pere-noel' },
+  santa: { Icon: Gift }, // ouvre l'inscription (startSantaSignup), plus /pere-noel
   sorties: { Icon: Compass, href: '/sorties' },
   videos: { Icon: Play },
   brochure: { Icon: FileDown, href: '/brochure', external: true },
@@ -374,6 +374,7 @@ function VideosModal({ onClose }: { onClose: () => void }) {
 }
 
 function Extras({ aud, onVideos }: { aud: Audience; onVideos: () => void }) {
+  const navigate = useNavigate();
   const cls = 'group h-full flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-shadow text-left w-full';
   return (
     <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -388,7 +389,8 @@ function Extras({ aud, onVideos }: { aud: Audience; onVideos: () => void }) {
             </span>
           </>
         );
-        const el = !href ? <button onClick={onVideos} className={cls}>{body}</button>
+        const el = key === 'santa' ? <button onClick={() => startSantaSignup(navigate)} className={cls}>{body}</button>
+          : !href ? <button onClick={onVideos} className={cls}>{body}</button>
           : external ? <a href={siteUrl(href)} target="_blank" rel="noopener" className={cls}>{body}</a>
           : full ? <a href={href} className={cls}>{body}</a>
           : <Link to={href} className={cls}>{body}</Link>;
@@ -587,20 +589,23 @@ function OrgSection({ aud }: { aud: 'clubs' | 'pros' }) {
   );
 }
 
-// Secret Santa de saison (6 nov. → 25 déc.), pour « Amis et famille » seulement : tout se fait dans l'app (même parcours que /pere-noel)
+// Secret Santa de saison (6 nov. → 25 déc.), pour « Amis et famille » seulement : tout se fait dans l'app, avec un compte
+// (2026-12-13 : « Comment ça marche » vers /pere-noel retiré, un seul bouton qui ouvre l'inscription)
+// Secret Santa : seulement avec un compte. Inscription, puis le tableau de bord ouvre la création (lib/newPlanIntent.ts)
+function startSantaSignup(navigate: (to: string) => void) {
+  countStep('funnel_cta_santa');
+  requestNewPlan('pere_noel');
+  navigate('/auth?mode=inscription&redirect=/dashboard');
+}
+
 function SantaHighlight() {
   const navigate = useNavigate();
-  function organize() {
-    countStep('funnel_cta_santa');
-    requestNewPlan('pere_noel');
-    navigate('/auth?mode=inscription&redirect=/dashboard');
-  }
+  const organize = () => startSantaSignup(navigate);
   const buttons = (
     <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3">
       <button onClick={organize} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-red-600 text-white font-semibold px-6 py-3.5 shadow-lg shadow-black/30 hover:bg-red-500">
         <Gift size={18} />{t('landing.santa.cta')}<ArrowRight size={18} />
       </button>
-      <Link to="/pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 rounded-2xl border border-white/25 text-sm font-semibold text-white hover:bg-white/10">{t('landing.santa.more')}</Link>
     </div>
   );
   // Version courte (2026-12-13, demande de l'utilisateur : les écrans de téléphone n'apportaient pas grand-chose) : les 5 étapes en liste

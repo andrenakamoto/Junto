@@ -186,6 +186,14 @@ export function AuthPage() {
     }
   }
 
+  // Secret Santa (carte et panneau de Noël) : inscription, puis le tableau de bord ouvre la création (lib/newPlanIntent.ts)
+  function startSanta() {
+    countStep('funnel_cta_santa', 'click');
+    requestNewPlan('pere_noel');
+    switchMode('register');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function switchMode(m: Mode) {
     setMode(m);
     setError('');
@@ -458,16 +466,17 @@ export function AuthPage() {
           <Link to="/nouvel-album" className="mt-2 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-700/40 font-semibold text-sm transition-colors">
             <Camera size={16} className="text-indigo-300" />{t('auth.page.albumCta')}
           </Link>
-          {/* Campagne de Noël (/pere-noel), téléphone et tablette : une carte sous le formulaire (sur grand écran : panneau à droite) */}
+          {/* Campagne de Noël, téléphone et tablette : une carte sous le formulaire (sur grand écran : panneau à droite). Depuis le
+              2026-12-13 (demande de l'utilisateur : plus de Secret Santa sans compte), elle ouvre l'inscription, plus /pere-noel ni la démo */}
           {santaSeason() && (
-            <Link to="/pere-noel" className="lg:hidden mt-3 flex items-center gap-3 pl-2 pr-3 py-2 rounded-2xl border border-rose-400/30 bg-gradient-to-br from-[#0b1d3a] via-[#3b0d0c] to-[#6b1513] hover:border-rose-300/60 transition-colors">
+            <button type="button" onClick={startSanta} className="lg:hidden mt-3 w-full text-left flex items-center gap-3 pl-2 pr-3 py-2 rounded-2xl border border-rose-400/30 bg-gradient-to-br from-[#0b1d3a] via-[#3b0d0c] to-[#6b1513] hover:border-rose-300/60 transition-colors">
               <SantaScene className="w-16 flex-shrink-0" />
               <span className="flex-1 min-w-0">
                 <span className="block text-white font-semibold text-sm leading-snug">{t('noel.authBanner')}</span>
                 <span className="block text-rose-100/80 text-xs mt-0.5">{t('noel.authBannerSub')}</span>
               </span>
               <span className="flex-shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">{t('noel.authBannerCta')} <ArrowRight size={13} /></span>
-            </Link>
+            </button>
           )}
         </div>
 
@@ -502,7 +511,7 @@ export function AuthPage() {
           <DemoChoices />
         </Modal>
       )}
-      {santaSeason() && <SantaPanel />}
+      {santaSeason() && <SantaPanel onStart={startSanta} />}
       </div>
     </div>
   );
@@ -510,8 +519,8 @@ export function AuthPage() {
 
 // Campagne de Noël, grand écran : à droite de la connexion. « Organiser » ouvre l'inscription et mémorise l'intention
 // (lib/newPlanIntent.ts) : après l'inscription, le tableau de bord ouvre la création du Père Noël secret.
-// « Organiser mon Père Noël secret » retiré le 2026-11-17 (demande de l'utilisateur) : il ramenait sur cette même page
-function SantaPanel() {
+// Le bouton « Voir un exemple » (démo : un Secret Santa complet sans compte) a été remplacé le 2026-12-13 par l'inscription
+function SantaPanel({ onStart }: { onStart: () => void }) {
   return (
     <aside className="hidden lg:flex flex-col relative overflow-hidden w-[440px] flex-shrink-0 rounded-3xl border border-rose-400/20 bg-gradient-to-b from-[#0b1d3a] via-[#3b0d0c] to-[#6b1513] text-white shadow-2xl shadow-black/40">
       <Snowfall count={16} />
@@ -530,7 +539,9 @@ function SantaPanel() {
           ))}
         </ul>
         <div className="mt-6 flex flex-col gap-2.5">
-          <Link to="/demo?voir=pere-noel" className="inline-flex items-center justify-center px-5 py-3 rounded-2xl border border-white/25 text-sm font-semibold text-white hover:bg-white/10">{t('noel.demo')}</Link>
+          <button type="button" onClick={onStart} className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-red-600 text-sm font-semibold text-white shadow-lg shadow-black/30 hover:bg-red-500">
+            <Gift size={17} />{t('landing.santa.cta')}<ArrowRight size={17} />
+          </button>
         </div>
       </div>
     </aside>

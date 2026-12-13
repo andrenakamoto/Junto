@@ -54,7 +54,7 @@ const noel: Dict['noel'] = {
   panelSub: 'Organised in 2 minutes',
   authBanner: 'Your Secret Santa, set up in 2 minutes',
   authBannerSub: 'Draw, wish lists, anonymous messages',
-  authBannerCta: 'Discover',
+  authBannerCta: 'Organise',
   inviteCta: 'Create my account and join',
 };
 export default noel;
