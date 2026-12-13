@@ -2806,8 +2806,19 @@ section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). **Sec
 « Ce qu'EvLY fait pour vous ») : fenêtre dessinée à 4 vues qui défilent seules — rôles et droits (tableau qu'on règle en touchant les cases,
 rien n'est enregistré), équipes et direction (avec groupe automatique), « Pour qui ? », cockpit —, exemples par public (`landing.aud.<public>.org` :
 FC Montvert / Studio Arc-en-Ciel), textes communs `landing.aud.org` ; bouton « Demander le mode Organisation » (email à info@evly.ch, **sans le mot « gratuit »** : le mode Organisation ne sera gratuit que pour les premières organisations ; le mode
-reste activé à la main). Étape suivante prévue : version prérendue pour Google (pages par public,
-`sitemap.xml`, balises de langue), puis pages par usage.
+reste activé à la main).
+**Version prérendue pour Google** (2026-12-13, `client/scripts/prerender.mjs`, entrée `client/src/prerender.tsx`, `npm run prerender` lancé
+par deploy.sh après `npm run build`) : `/`, `/amis`, `/associations`, `/professionnels` sont rendues **en français** avec `renderToString`
+(construction `vite build --ssr` dans `dist-prerendu/`, effacé ensuite) et écrites dans `dist/prerendu/<accueil|amis|associations|professionnels>.html`
+= `index.html` + texte complet de la page dans `#root`, titre, description, `og:*`, `canonical`, données structurées (Organization,
+SoftwareApplication, FAQPage tirée des questions de la page) ; `dist/sitemap.xml` aussi (`public/robots.txt` le cite). nginx sert ces fichiers
+pour ces 4 adresses (`map $uri $evly_prerendu` + `location ~ ^/(amis|associations|professionnels)?$`, mêmes en-têtes que `/index.html`, dans
+`deploy/infomaniak/nginx-evly.conf` **et à la main sur le serveur**), sinon `index.html`. Pas d'hydratation : `createRoot` remplace le contenu.
+`prerendu/garde.js` (lu avant l'affichage, pas de script en ligne à cause de la CSP) cache le texte prérendu et remet l'écran d'attente quand
+la page ne sera pas celle-là en français (autre langue, personne connectée ou public déjà choisi sur `/`). Pendant le prérendu, `useInView`
+répond « vu » (`isPrerender`, `globalThis.__EVLY_PRERENDER__`) : sinon les blocs `Reveal` resteraient transparents dans le HTML. **Tout ce que
+la page d'accueil fait au premier rendu doit marcher sans `window` ni `document`** (seulement dans les effets). Le bloc Secret Santa dépend de la
+date de construction. Pas encore : versions allemande, italienne et anglaise avec leurs adresses et balises `hreflang`, pages par usage.
 
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
 **PageVisit** (pages `funnel_*`, comme le compteur de la page Découvrir). Clics comptés par le site
