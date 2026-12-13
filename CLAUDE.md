@@ -2802,7 +2802,11 @@ pour associations et professionnels en français et en italien (tutoiement pour 
 compte gratuit » partout** (pas de libellé par public : on croirait à des comptes payants), collé en bas sur téléphone. Textes : `landing.aud`
 (4 langues ; anciennes sections `audiences`, `features`, `discover`, `trust`, `brochures`, `album`, `final` retirées). Compteurs `home_<public>` et
 `funnel_cta_home_<public>` (`friends|clubs|pros`) dans le panneau admin. Plus sur l'accueil : « Comment ça marche », « En bref », sorties en direct,
-section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). Étape suivante prévue : version prérendue pour Google (pages par public,
+section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). **Section « Mode Organisation »** (même jour, demande de l'utilisateur) sur les pages Associations et Professionnels (`OrgSection`, après
+« Ce qu'EvLY fait pour vous ») : fenêtre dessinée à 4 vues qui défilent seules — rôles et droits (tableau qu'on règle en touchant les cases,
+rien n'est enregistré), équipes et direction (avec groupe automatique), « Pour qui ? », cockpit —, exemples par public (`landing.aud.<public>.org` :
+FC Montvert / Studio Arc-en-Ciel), textes communs `landing.aud.org` ; bouton « Demander le mode Organisation » (email à info@evly.ch : le mode
+reste activé à la main). Étape suivante prévue : version prérendue pour Google (pages par public,
 `sitemap.xml`, balises de langue), puis pages par usage.
 
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
