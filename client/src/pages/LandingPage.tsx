@@ -6,13 +6,13 @@ import { santaSeason } from '../lib/season';
 import {
   ArrowRight, Briefcase, CalendarCheck, CalendarClock, Camera, Car, Compass, Dices, EyeOff, FileDown, FileText, Gift, Globe, HandHelping,
   HeartHandshake, Image, Languages, Layers, Link2, ListChecks, Lock, Mail, Megaphone, MessageCircle, MessagesSquare, Mountain, Network,
-  Play, Repeat, ShoppingBasket, Sparkles, Ticket, Users, Vote, type LucideIcon,
+  Package, Play, Repeat, ShoppingBasket, Sparkles, Ticket, Users, Vote, type LucideIcon,
 } from 'lucide-react';
 import { LogoFull } from '../components/ui/Logo';
 import { LanguagePicker } from '../components/ui/LanguagePicker';
 import { Modal } from '../components/ui/Modal';
 import { countStep, type ClientFunnelStep } from '../lib/funnel';
-import { Magnetic, PhoneShell, Reveal, RotatingWords, SideNav, Tilt, WordReveal, reducedMotion } from '../components/landing/LandingFx';
+import { Magnetic, PhoneShell, Reveal, RotatingWords, SideNav, Tilt, WordReveal, reducedMotion, useInView } from '../components/landing/LandingFx';
 import { HeroPhone, SantaStory } from '../components/landing/LandingPhones';
 import { siteUrl } from '../lib/siteUrl';
 import { HELP_AVAILABLE, HELP_VIDEOS, helpLang, helpPosterUrl, type HelpVideo } from '../lib/helpVideos';
@@ -42,9 +42,9 @@ interface Feature { key: FeatureKey; Icon: LucideIcon; rows: number; meter?: [nu
 
 // Couleurs écrites en entier pour Tailwind. Le bouton d'inscription garde la couleur de marque partout.
 const TONES = {
-  friends: { text: 'text-orange-600', bg: 'bg-orange-500', soft: 'bg-orange-50', ring: 'ring-orange-400', grad: 'from-orange-500 to-rose-500', halo: 'bg-orange-200/50', page: 'from-orange-50' },
-  clubs: { text: 'text-emerald-700', bg: 'bg-emerald-500', soft: 'bg-emerald-50', ring: 'ring-emerald-400', grad: 'from-emerald-500 to-teal-600', halo: 'bg-emerald-200/50', page: 'from-emerald-50' },
-  pros: { text: 'text-violet-700', bg: 'bg-violet-500', soft: 'bg-violet-50', ring: 'ring-violet-400', grad: 'from-violet-500 to-fuchsia-600', halo: 'bg-violet-200/50', page: 'from-violet-50' },
+  friends: { text: 'text-orange-600', bg: 'bg-orange-500', soft: 'bg-orange-50', ring: 'ring-orange-400', border: 'border-orange-400', grad: 'from-orange-500 to-rose-500', halo: 'bg-orange-200/50', page: 'from-orange-50' },
+  clubs: { text: 'text-emerald-700', bg: 'bg-emerald-500', soft: 'bg-emerald-50', ring: 'ring-emerald-400', border: 'border-emerald-400', grad: 'from-emerald-500 to-teal-600', halo: 'bg-emerald-200/50', page: 'from-emerald-50' },
+  pros: { text: 'text-violet-700', bg: 'bg-violet-500', soft: 'bg-violet-50', ring: 'ring-violet-400', border: 'border-violet-400', grad: 'from-violet-500 to-fuchsia-600', halo: 'bg-violet-200/50', page: 'from-violet-50' },
 } as const;
 
 const AUD: Record<Audience, { emoji: string; demo: string; features: Feature[]; more: LucideIcon[]; extras: ExtraKey[] }> = {
@@ -67,7 +67,7 @@ const AUD: Record<Audience, { emoji: string; demo: string; features: Feature[]; 
       { key: 'f3', Icon: Repeat, rows: 3, meter: [14, 20] },
       { key: 'f4', Icon: ListChecks, rows: 4 },
     ],
-    more: [Network, CalendarCheck, MessagesSquare, Megaphone, Link2, FileText],
+    more: [Package, CalendarCheck, MessagesSquare, Megaphone, Link2, FileText],
     extras: ['demoAg', 'demoOrga', 'brochure', 'contact'],
   },
   pros: {
@@ -385,6 +385,180 @@ function Extras({ aud, onVideos }: { aud: Audience; onVideos: () => void }) {
   );
 }
 
+// ------------------------------------------------------------------------------------------------ Mode Organisation
+// 2026-12-13 (demande de l'utilisateur) : section « Mode Organisation » pour les associations et les professionnels — rôles et droits,
+// équipes et direction, « Pour qui ? », cockpit. Fenêtre dessinée, 4 vues qui défilent seules jusqu'au premier toucher ; le tableau des
+// droits se règle en touchant les cases (rien n'est enregistré). Mode activé à la main (User.canCreateOrganisation) : demande par email.
+const ORG_TABS = [['roles', Users], ['teams', Network], ['publish', Megaphone], ['cockpit', ListChecks]] as const;
+type OrgTab = typeof ORG_TABS[number][0];
+const RIGHTS = ['create', 'chat', 'money', 'members', 'announce'] as const;
+const START_MATRIX = [[1, 1, 0], [1, 1, 1], [1, 0, 0], [1, 1, 0], [1, 0, 0]];
+const ORG_MS = 6000;
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+function OrgView({ aud, tab, matrix, onToggle }: { aud: 'clubs' | 'pros'; tab: OrgTab; matrix: number[][]; onToggle: (r: number, c: number) => void }) {
+  const o = (k: string, opts?: Record<string, unknown>) => tk(`landing.aud.${aud}.org.${k}`, opts);
+  const tone = TONES[aud];
+  const anim = (i: number) => ({ className: 'animate-[landingIn_.4s_ease-out_both]', style: { animationDelay: `${i * 120}ms` } });
+  if (tab === 'roles') {
+    const cols = [t('landing.aud.org.direction'), o('lead'), o('member')];
+    return (
+      <div>
+        <table className="w-full text-sm">
+          <thead>
+            <tr><th />{cols.map(c => <th key={c} className="pb-2 px-1 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 text-center">{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {RIGHTS.map((r, ri) => (
+              <tr key={r} {...anim(ri)} className={`border-t border-slate-100 ${anim(ri).className}`}>
+                <td className="py-2 pr-2 font-medium text-slate-700 text-[13px] sm:text-sm">{t(`landing.aud.org.rights.${r}`)}</td>
+                {cols.map((c, ci) => (
+                  <td key={c} className="py-1.5 text-center">
+                    <button onClick={() => onToggle(ri, ci)} aria-pressed={!!matrix[ri][ci]} aria-label={`${t(`landing.aud.org.rights.${r}`)} · ${c}`}
+                      className={`w-8 h-8 rounded-lg inline-flex items-center justify-center text-sm font-bold transition-all active:scale-90 ${matrix[ri][ci] ? `${tone.bg} text-white shadow-sm` : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}>
+                      {matrix[ri][ci] ? '✓' : '–'}
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-3 text-center text-xs font-semibold text-slate-500">👆 {t('landing.aud.org.matrixHint')}</p>
+      </div>
+    );
+  }
+  if (tab === 'teams') {
+    const teams = [[o('team1'), 18, o('n1')], [o('team2'), 24, o('n2')], [o('team3'), 11, '']] as const;
+    return (
+      <div className="flex flex-col items-center">
+        <div {...anim(0)} className={`${anim(0).className} rounded-xl bg-gradient-to-br ${tone.grad} text-white font-serif font-bold px-5 py-2.5 shadow-md`}>{o('name')}</div>
+        <span className="w-px h-4 bg-slate-300" />
+        <div {...anim(1)} className={`${anim(1).className} rounded-xl bg-slate-900 text-white text-sm font-semibold px-4 py-2`}>👑 {t('landing.aud.org.direction')}</div>
+        <span className="w-px h-4 bg-slate-300" />
+        <div className="w-full grid grid-cols-3 gap-2 border-t border-slate-300 pt-4">
+          {teams.map(([name, n, lead], i) => (
+            <div key={name} {...anim(i + 2)} className={`${anim(i + 2).className} rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm`}>
+              <p className="font-bold text-slate-900 text-[13px] leading-tight">{name}</p>
+              <p className="mt-1 text-[11px] text-slate-500">{t('landing.aud.org.members', { count: n })}</p>
+              <p className={`mt-1.5 text-[11px] font-semibold leading-tight ${lead ? 'text-slate-700' : 'text-amber-600'}`}>{lead ? `${cap(o('lead'))} : ${lead}` : `⚠️ ${t('landing.aud.org.noLead', { role: o('lead') })}`}</p>
+            </div>
+          ))}
+        </div>
+        <div {...anim(5)} className={`${anim(5).className} mt-3 w-full rounded-xl border-2 border-dashed ${tone.border} ${tone.soft} px-3 py-2 text-[12px] font-semibold ${tone.text}`}>
+          🔄 {o('autoGroup')} · {t('landing.aud.org.auto')}
+        </div>
+      </div>
+    );
+  }
+  if (tab === 'publish') {
+    const chips = [[o('team1'), true], [o('team2'), true], [o('team3'), false], [o('autoGroup'), true]] as const;
+    return (
+      <div className="space-y-3">
+        <div {...anim(0)} className={`${anim(0).className} rounded-xl bg-gradient-to-br ${tone.grad} text-white p-3.5 shadow-md`}>
+          <p className="font-serif font-bold text-lg leading-tight">{o('publishItem')}</p>
+        </div>
+        <p {...anim(1)} className={`${anim(1).className} text-xs font-bold uppercase tracking-wide text-slate-500`}>{t('landing.aud.org.publishTo')}</p>
+        <div className="flex flex-wrap gap-2">
+          {chips.map(([c, on], i) => (
+            <span key={c} {...anim(i + 2)} className={`${anim(i + 2).className} rounded-full px-3 py-1.5 text-[13px] font-semibold border ${on ? `${tone.bg} border-transparent text-white` : 'bg-white border-slate-200 text-slate-500'}`}>{on ? '✓ ' : ''}{c}</span>
+          ))}
+        </div>
+        <div {...anim(6)} className={`${anim(6).className} rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold px-3 py-2.5`}>
+          📣 {t('landing.aud.org.publishSent', { n: 47 })}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <p {...anim(0)} className={`${anim(0).className} text-xs font-bold uppercase tracking-wide text-slate-500`}>{t('landing.aud.org.cockpitTitle')}</p>
+      {(['c1', 'c2', 'c3', 'c4'] as const).map((k, i) => (
+        <div key={k} {...anim(i + 1)} className={`${anim(i + 1).className} flex items-center gap-2.5 rounded-xl bg-white border border-slate-200 shadow-sm px-3 py-2.5 text-[13px] font-medium text-slate-800`}>
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${i === 1 ? 'bg-amber-500' : i === 2 ? 'bg-rose-500' : tone.bg}`} />{o(k)}
+        </div>
+      ))}
+      <div {...anim(5)} className={`${anim(5).className} pt-2 grid grid-cols-7 gap-1`}>
+        {[3, 0, 1, 0, 2, 4, 1].map((n, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <div className="w-full h-12 rounded-md bg-slate-100 flex items-end overflow-hidden"><div className={`w-full ${tone.bg} opacity-80`} style={{ height: `${n * 25}%` }} /></div>
+          </div>
+        ))}
+      </div>
+      <p {...anim(6)} className={`${anim(6).className} text-[11px] text-slate-500 text-center`}>📬 {t('landing.aud.org.digest')}</p>
+    </div>
+  );
+}
+
+function OrgSection({ aud }: { aud: 'clubs' | 'pros' }) {
+  const tone = TONES[aud];
+  const [ref, seen] = useInView<HTMLDivElement>();
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(!reducedMotion());
+  const [matrix, setMatrix] = useState(START_MATRIX);
+  useEffect(() => {
+    if (!auto || !seen) return;
+    const id = setTimeout(() => setActive(a => (a + 1) % ORG_TABS.length), ORG_MS);
+    return () => clearTimeout(id);
+  }, [active, auto, seen]);
+  const pick = (i: number) => { setAuto(false); setActive(i); };
+  const toggle = (r: number, c: number) => { setAuto(false); setMatrix(m => m.map((row, ri) => ri === r ? row.map((v, ci) => ci === c ? 1 - v : v) : row)); };
+  const tab = ORG_TABS[active][0];
+  return (
+    <Section id="organisation">
+      {/* Téléphone : titre, fenêtre, puis les onglets ; grand écran : titre et onglets à gauche, fenêtre à droite */}
+      <div ref={ref} className="grid grid-cols-1 lg:grid-cols-[1fr_1.05fr] gap-x-14 gap-y-6">
+        <div className="min-w-0 lg:col-start-1 lg:self-end">
+          <Reveal>
+            <p className={`text-sm font-bold uppercase tracking-wider ${tone.text}`}>🏢 {t('landing.aud.org.kicker')}</p>
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">{tk(`landing.aud.${aud}.org.title`)}</h2>
+            <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">{tk(`landing.aud.${aud}.org.text`)}</p>
+          </Reveal>
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-center">
+          <Tilt>
+            <div className="rounded-3xl bg-white border border-slate-200 shadow-2xl shadow-slate-900/10 overflow-hidden">
+              <div className="flex items-center gap-1.5 px-4 py-3 bg-slate-50 border-b border-slate-200">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-300" /><span className="w-2.5 h-2.5 rounded-full bg-amber-300" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-300" />
+                <span className="ml-3 text-xs font-semibold text-slate-500 truncate">{tk(`landing.aud.${aud}.org.name`)} · {t(`landing.aud.org.tabs.${tab}.t`)}</span>
+              </div>
+              <div key={tab} className="p-4 sm:p-6 min-h-[330px]">
+                <OrgView aud={aud} tab={tab} matrix={matrix} onToggle={toggle} />
+              </div>
+            </div>
+          </Tilt>
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:self-start">
+          <ul className="lg:mt-0 space-y-1.5" role="tablist">
+            {ORG_TABS.map(([key, Icon], i) => (
+              <li key={key}>
+                <button role="tab" aria-selected={i === active} onClick={() => pick(i)}
+                  className={`relative overflow-hidden w-full text-left flex gap-3 rounded-2xl px-4 py-3 transition-all duration-300 ${i === active ? `bg-white shadow-md ring-2 ${tone.ring}` : 'hover:bg-slate-50'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${i === active ? `${tone.soft} ${tone.text}` : 'bg-slate-100 text-slate-500'}`}><Icon size={18} /></span>
+                  <span className="min-w-0">
+                    <span className={`block font-semibold ${i === active ? 'text-slate-900' : 'text-slate-600'}`}>{t(`landing.aud.org.tabs.${key}.t`)}</span>
+                    {i === active && <span className="mt-0.5 block text-sm text-slate-600 leading-relaxed animate-[landingIn_.3s_ease-out]">{t(`landing.aud.org.tabs.${key}.x`)}</span>}
+                  </span>
+                  {auto && seen && i === active && <span key={`${active}-bar`} className={`absolute left-0 bottom-0 h-0.5 ${tone.bg} animate-[landingBar_linear_both]`} style={{ animationDuration: `${ORG_MS}ms` }} />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="min-w-0 lg:col-start-1">
+          <p className="text-sm text-slate-600 leading-relaxed">{t('landing.aud.org.admins')}</p>
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <a href="mailto:info@evly.ch" className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 ${tone.border} ${tone.text} bg-white px-5 py-3 text-sm font-bold hover:bg-slate-50`}>
+              <Mail size={16} />{t('landing.aud.org.cta')}
+            </a>
+            <span className="text-xs text-slate-500">{t('landing.aud.org.note')}</span>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 // Secret Santa de saison (6 nov. → 25 déc.), pour « Amis et famille » seulement : tout se fait dans l'app (même parcours que /pere-noel)
 function SantaHighlight() {
   const navigate = useNavigate();
@@ -474,7 +648,7 @@ export function LandingPage({ audience }: { audience?: Audience }) {
   );
 
   const navSections = useMemo(() => (aud
-    ? [['accueil', 'hero'], ['plus', 'features'], ['etapes', 'story'], ['confiance', 'trust'], ['questions', 'faq']]
+    ? [['accueil', 'hero'], ['plus', 'features'], ...(aud === 'friends' ? [] : [['organisation', 'organisation']]), ['etapes', 'story'], ['confiance', 'trust'], ['questions', 'faq']]
     : [['accueil', 'hero'], ['choisir', 'audiences'], ['etapes', 'story'], ['confiance', 'trust'], ['questions', 'faq']]
   ).map(([id, label]) => ({ id, label: tk(`landing.fx.nav.${label}`) })), [aud]);
 
@@ -528,6 +702,8 @@ export function LandingPage({ audience }: { audience?: Audience }) {
               ))}
             </div>
           </Section>
+
+          {aud !== 'friends' && <OrgSection aud={aud} />}
 
           <Section id="etapes">
             <H2>{t('landing.aud.steps.title')}</H2>
