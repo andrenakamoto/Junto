@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Garland, Snowfall } from '../components/noel/ChristmasDecor';
 import { requestNewPlan } from '../lib/newPlanIntent';
@@ -102,6 +102,17 @@ const TRUST = [['free', HeartHandshake], ['noads', Lock], ['swiss', Mountain], [
 // Clés de traduction calculées : le dictionnaire est typé, on passe par une clé « connue » pour le compilateur
 const tk = (key: string, opts?: Record<string, unknown>) => t(key as 'landing.hero.title', opts);
 
+// Rangée de pastilles qui défile de côté (téléphone) : la pastille active vient à l'écran, sans faire bouger la page
+function usePillRow(active: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = ref.current; const pill = row?.children[active] as HTMLElement | undefined;
+    if (!row || !pill || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: Math.max(0, pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [active]);
+  return ref;
+}
+
 function readStored(): Audience | null {
   try {
     const v = localStorage.getItem(STORE_KEY);
@@ -175,6 +186,7 @@ function AudienceHero({ aud, signup }: { aud: Audience; signup: ReactNode }) {
   }, [active, auto, conf.features.length]);
   const pick = (i: number) => { setAuto(false); setActive(i); };
   const f = conf.features[active];
+  const pillRow = usePillRow(active);
   const title = (k: FeatureKey) => tk(`landing.aud.${aud}.f.${k}.title`);
   const text = (k: FeatureKey) => tk(`landing.aud.${aud}.f.${k}.text`);
 
@@ -218,7 +230,7 @@ function AudienceHero({ aud, signup }: { aud: Audience; signup: ReactNode }) {
         <div className="min-w-0">
           {/* Téléphone et tablette (2026-12-13, retour de l'utilisateur : écran coupé, texte invisible) : les pastilles au-dessus du
               téléphone, le téléphone réduit et coupé sous son contenu, l'explication juste dessous — tout tient sur un écran */}
-          <div className="lg:hidden flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 snap-x" role="tablist">
+          <div ref={pillRow} className="lg:hidden flex gap-2 overflow-x-auto pt-1 pb-3 -mx-4 px-4 snap-x" role="tablist">
             {conf.features.map(({ key, Icon }, i) => (
               <button key={key} role="tab" aria-selected={i === active} onClick={() => pick(i)}
                 className={`relative overflow-hidden snap-start flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold border transition-colors ${i === active ? `bg-white ${tone.text} border-transparent shadow-md ring-2 ${tone.ring}` : 'bg-white/70 border-slate-200 text-slate-600'}`}>
@@ -496,6 +508,7 @@ function OrgSection({ aud }: { aud: 'clubs' | 'pros' }) {
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(!reducedMotion());
   const [matrix, setMatrix] = useState(START_MATRIX);
+  const pillRow = usePillRow(active);
   useEffect(() => {
     if (!auto || !seen) return;
     const id = setTimeout(() => setActive(a => (a + 1) % ORG_TABS.length), ORG_MS);
@@ -516,20 +529,34 @@ function OrgSection({ aud }: { aud: 'clubs' | 'pros' }) {
           </Reveal>
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-center">
+          {/* Téléphone (2026-12-13, comme l'accroche) : pastilles au-dessus, fenêtre de hauteur fixe coupée en bas, explication dessous */}
+          <div ref={pillRow} className="lg:hidden flex gap-2 overflow-x-auto pt-1 pb-3 -mx-4 px-4 snap-x" role="tablist">
+            {ORG_TABS.map(([key, Icon], i) => (
+              <button key={key} role="tab" aria-selected={i === active} onClick={() => pick(i)}
+                className={`relative overflow-hidden snap-start flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold border transition-colors ${i === active ? `bg-white ${tone.text} border-transparent shadow-md ring-2 ${tone.ring}` : 'bg-white border-slate-200 text-slate-600'}`}>
+                <Icon size={15} />{t(`landing.aud.org.tabs.${key}.t`)}
+                {auto && seen && i === active && <span key={`${active}-pill`} className={`absolute left-0 bottom-0 h-0.5 ${tone.bg} animate-[landingBar_linear_both]`} style={{ animationDuration: `${ORG_MS}ms` }} />}
+              </button>
+            ))}
+          </div>
+          <div className="relative">
           <Tilt>
             <div className="rounded-3xl bg-white border border-slate-200 shadow-2xl shadow-slate-900/10 overflow-hidden">
               <div className="flex items-center gap-1.5 px-4 py-3 bg-slate-50 border-b border-slate-200">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-300" /><span className="w-2.5 h-2.5 rounded-full bg-amber-300" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-300" />
                 <span className="ml-3 text-xs font-semibold text-slate-500 truncate">{tk(`landing.aud.${aud}.org.name`)} · {t(`landing.aud.org.tabs.${tab}.t`)}</span>
               </div>
-              <div key={tab} className="p-4 sm:p-6 min-h-[330px]">
+              <div key={tab} className="p-4 sm:p-6 h-[270px] sm:h-[330px] lg:h-auto lg:min-h-[330px] overflow-hidden lg:overflow-visible">
                 <OrgView aud={aud} tab={tab} matrix={matrix} onToggle={toggle} />
               </div>
             </div>
           </Tilt>
+          <div aria-hidden className="lg:hidden pointer-events-none absolute inset-x-px bottom-px h-12 rounded-b-3xl bg-gradient-to-t from-white to-white/0" />
+          </div>
+          <p key={`org-${active}`} className="lg:hidden mt-3 text-center text-[15px] text-slate-700 leading-relaxed animate-[landingIn_.3s_ease-out]">{t(`landing.aud.org.tabs.${tab}.x`)}</p>
         </div>
-        <div className="min-w-0 lg:col-start-1 lg:self-start">
-          <ul className="lg:mt-0 space-y-1.5" role="tablist">
+        <div className="hidden lg:block min-w-0 lg:col-start-1 lg:self-start">
+          <ul className="space-y-1.5" role="tablist">
             {ORG_TABS.map(([key, Icon], i) => (
               <li key={key}>
                 <button role="tab" aria-selected={i === active} onClick={() => pick(i)}
