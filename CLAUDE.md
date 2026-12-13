@@ -2781,9 +2781,10 @@ chiffres qui défilent dans « Confiance » (`CountUp`), cartes qui s'inclinent 
 au défilement générique `StickyStory` (`LandingFx.tsx`, aussi utilisée par `StoryScroll`). **Accroche sur fond clair** (dégradé orange pâle, deux
 halos) avec `HeroPhone` : invitation sur l'écran verrouillé (2,6 s ou toucher), réponses qui arrivent, « Je suis in » à toucher (confettis ; seul au
 bout de 9 s), puis l'événement complet (qui apporte quoi, voiture, dépenses, chat) (bulles autour du téléphone retirées le même jour, demande de l'utilisateur).
-**Secret Santa** (`SantaStory`, section `#secret-santa`, toujours de saison) : 5 étapes collées au téléphone (création, envies, tirage animé, messages
-anonymes rouge / vert, révélation avec confettis), boutons en haut et en bas. **La section est en `overflow-clip`, jamais `overflow-hidden`** : sinon
-le téléphone ne reste pas collé. **« En bref »** (`BriefPhone`) : feuille dessinée dont les lignes arrivent une à une, la puce de gauche allumée
+**Secret Santa** (section `#secret-santa` de « Amis et famille », de saison) : **depuis le 2026-12-13, simple liste des 5 étapes** (demande de
+l'utilisateur : les écrans de téléphone n'apportaient pas grand-chose) — titre et explication sur grand écran (5 colonnes), titre seul sur téléphone,
+puis les deux boutons ; `SantaStory` et ses écrans ont été retirés (textes `landing.santaStory.s1…s5` réutilisés). Toute section avec un téléphone
+collé (`StickyStory`) reste en `overflow-clip`, jamais `overflow-hidden`. **« En bref »** (`BriefPhone`) : feuille dessinée dont les lignes arrivent une à une, la puce de gauche allumée
 s'entoure avec ses lignes dans le téléphone (défile toute seule, s'arrête quand on touche une puce), puis « Copier le résumé » devient un message
 dans le groupe avec le lien sans compte. Les captures `public/landing/en-bref-<langue>.png` ne servent plus.
 **Accroche allégée** (même jour, demande de l'utilisateur : « trop de choses dès le départ ») : seulement le bandeau, le titre, « Fini les 300
