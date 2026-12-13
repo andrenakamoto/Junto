@@ -11,7 +11,7 @@ import { JoinPage } from './pages/JoinPage';
 import { GuestInvitePage } from './pages/GuestInvitePage';
 import { OrganizePage } from './pages/OrganizePage';
 import { SantaPage } from './pages/SantaPage';
-import { LandingPage } from './pages/LandingPage';
+import { LandingPage, type Audience } from './pages/LandingPage';
 import { Capacitor } from '@capacitor/core';
 import { DemoPage } from './pages/DemoPage';
 import { DiscoverPage } from './pages/DiscoverPage';
@@ -56,9 +56,11 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
 }
 
 // Accueil (2026-11-17) : site d'EvLY sur le web ; les apps ouvrent la connexion, une personne connectée va à ses Plans
-function Home() {
+function Home({ audience }: { audience?: Audience }) {
   const { user, loading } = useAuth();
   if (loading) return null;
+  // Pages d'un public (/amis, /associations, /professionnels, 2026-12-13) : lisibles même connecté, jamais dans les apps
+  if (audience) return Capacitor.isNativePlatform() ? <Navigate to="/auth" replace /> : <LandingPage audience={audience} />;
   // Connecté : le tableau de bord, dans les apps comme sur le site. (Le 17 novembre, les apps allaient toujours sur /auth :
   // chaque relance de l'app affichait la connexion alors que la session était encore valable.)
   if (user) return <Navigate to="/dashboard" replace />;
@@ -72,6 +74,9 @@ export default function App() {
       <NativeChrome />
       <Routes>
         <Route path="/"                      element={<Home />} />
+        <Route path="/amis"                  element={<Home audience="friends" />} />
+        <Route path="/associations"          element={<Home audience="clubs" />} />
+        <Route path="/professionnels"        element={<Home audience="pros" />} />
         <Route path="/auth"                  element={<AuthPage />} />
         <Route path="/setup"                 element={<SetupPage />} />
         <Route path="/pending"               element={<PendingPage />} />
