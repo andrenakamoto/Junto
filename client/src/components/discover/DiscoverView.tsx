@@ -125,12 +125,17 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
   const searching = terms.length > 0;
   const hit = (text: string) => terms.every(w => norm(text).includes(w));
 
-  const has = (c: string) => c === IDEAS ? places.length > 0 : c === 'famille' ? events.some(e => e.family || e.category === c) || places.some(p => p.family) : events.some(e => e.category === c);
+  // Recherche (2026-12-13, demande de l'utilisateur) : le mot clé s'ajoute aux filtres « Quand » et « Quoi », qui restent disponibles
+  const eventHit = (e: DiscoverEvent) => hit([e.title, ...(e.aliases ?? []), e.place, e.city, catLabel(e.category), e.priceText].join(' '));
+  const placeHit = (p: DiscoverPlace) => hit([p.name, p.city, p.address, kindLabel(p.kind)].join(' '));
+  const pool = searching ? events.filter(eventHit) : events;
+  const placePool = searching ? places.filter(placeHit) : places;
+  // Catégories proposées : celles qui ont quelque chose (parmi les résultats de la recherche) ; la catégorie choisie reste affichée
+  const has = (c: string) => c === cat || (c === IDEAS ? placePool.length > 0 : c === 'famille' ? pool.some(e => e.family || e.category === c) || placePool.some(p => p.family) : pool.some(e => e.category === c));
   const matchCat = (e: DiscoverEvent) => cat === ALL || e.category === cat || (cat === 'famille' && e.family);
 
   // Événements à afficher, rangés par jour (les événements sur plusieurs jours à part)
-  const shown = events.filter(e => {
-    if (searching) return hit([e.title, ...(e.aliases ?? []), e.place, e.city, catLabel(e.category), e.priceText].join(' '));
+  const shown = pool.filter(e => {
     if (cat === IDEAS || !matchCat(e)) return false;
     if (day === ALL) return true;
     if (day === MULTI) return e.multiDay;
@@ -142,8 +147,8 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
   });
   // Recherche : les lieux qui correspondent ; « Idées de sorties » et « En famille » : tuiles par type (IdeasBrowser) ;
   // « Tout » : un simple bandeau vers les idées
-  const ideas = places.filter(p => searching
-    ? hit([p.name, p.city, p.address, kindLabel(p.kind)].join(' '))
+  const ideas = placePool.filter(p => searching
+    ? cat === ALL || cat === IDEAS || (cat === 'famille' && p.family)
     : cat === IDEAS || (cat === 'famille' && p.family));
 
   // Carte : les événements filtrés et les idées de sorties (toutes dans « Tout », celles du type ouvert dans « Idées de sorties »)
@@ -232,7 +237,7 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
           </label>
 
           {/* Filtres */}
-          {!searching && !filtersOpen && (
+          {!filtersOpen && (
             <button onClick={() => setFiltersOpen(true)}
               className="w-full flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-left">
               <SlidersHorizontal size={15} className="text-indigo-600 flex-shrink-0" />
@@ -244,7 +249,7 @@ export function DiscoverView({ mode, onBack }: { mode: 'app' | 'public'; onBack?
               <ChevronDown size={16} className="text-slate-400 flex-shrink-0" />
             </button>
           )}
-          {!searching && filtersOpen && (
+          {filtersOpen && (
             <div className="space-y-2">
               <div className="flex items-center">
                 <p className="flex-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{t('discover.when')}</p>
