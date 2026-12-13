@@ -17,7 +17,8 @@ import { HeroPhone } from '../components/landing/LandingPhones';
 import { siteUrl } from '../lib/siteUrl';
 import { HELP_AVAILABLE, HELP_VIDEOS, helpLang, helpPosterUrl, type HelpVideo } from '../lib/helpVideos';
 import { HelpPlayer } from '../components/ui/HelpModal';
-import { currentLang, t } from '../i18n';
+import { LANGUAGES, currentLang, setLanguage, t } from '../i18n';
+import { AUDIENCES, landingPath, type Audience } from '../lib/landingPaths';
 
 // Site d'accueil d'EvLY (page / sur le web, 2026-11-17). Les apps ouvrent la connexion, une personne connectée va à ses événements.
 // Refait le 2026-12-13 (demande de l'utilisateur : « on répète certaines choses, c'est long, il faudrait cibler plus vite qui regarde
@@ -32,9 +33,9 @@ const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=ch.evly.a
 const signupUrl = '/auth?mode=inscription';
 const STORE_KEY = 'evly_home_audience';
 
-export type Audience = 'friends' | 'clubs' | 'pros';
-export const AUDIENCES: Audience[] = ['friends', 'clubs', 'pros'];
-export const AUDIENCE_PATHS: Record<Audience, string> = { friends: '/amis', clubs: '/associations', pros: '/professionnels' };
+// Publics et adresses par langue (/amis, /de/vereine…) : lib/landingPaths.ts
+export type { Audience };
+const audPath = (a: Audience | null) => landingPath(currentLang(), a);
 
 type ExtraKey = 'album' | 'santa' | 'sorties' | 'videos' | 'brochure' | 'brochurePro' | 'demoAg' | 'demoOrga' | 'demoAnnonce' | 'demoCours' | 'contact';
 type FeatureKey = 'f1' | 'f2' | 'f3' | 'f4';
@@ -262,7 +263,7 @@ function AudienceCards({ onPick, except }: { onPick: (a: Audience) => void; exce
       {list.map((a, i) => (
         <Reveal key={a} delay={i * 90}>
           <Tilt className="h-full">
-            <button onClick={() => onPick(a)} className="group h-full w-full text-left rounded-3xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden">
+            <a href={audPath(a)} onClick={e => { e.preventDefault(); onPick(a); }} className="group block h-full w-full text-left rounded-3xl bg-white border border-slate-200 shadow-sm hover:shadow-xl transition-shadow overflow-hidden">
               <span className={`block h-1.5 bg-gradient-to-r ${TONES[a].grad}`} />
               <span className="block p-6">
                 <span className="text-4xl">{AUD[a].emoji}</span>
@@ -272,7 +273,7 @@ function AudienceCards({ onPick, except }: { onPick: (a: Audience) => void; exce
                   {tk('landing.aud.seeAll')}<ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </span>
               </span>
-            </button>
+            </a>
           </Tilt>
         </Reveal>
       ))}
@@ -285,10 +286,10 @@ function AudienceSwitch({ aud, onPick, dark = true }: { aud: Audience | null; on
   return (
     <div role="tablist" aria-label={tk('landing.aud.switchLabel')} className={`flex rounded-xl p-1 gap-1 ${dark ? 'bg-white/10' : 'bg-slate-100'}`}>
       {AUDIENCES.map(a => (
-        <button key={a} role="tab" aria-selected={aud === a} onClick={() => onPick(a)}
-          className={`flex-1 whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-sm font-semibold transition-colors ${aud === a ? 'bg-white text-slate-900 shadow' : 'text-slate-300 hover:text-white hover:bg-white/10'}`}>
+        <a key={a} href={audPath(a)} role="tab" aria-selected={aud === a} onClick={e => { e.preventDefault(); onPick(a); }}
+          className={`flex-1 text-center whitespace-nowrap rounded-lg px-2.5 sm:px-3 py-1.5 text-[12px] sm:text-sm font-semibold transition-colors ${aud === a ? 'bg-white text-slate-900 shadow' : 'text-slate-300 hover:text-white hover:bg-white/10'}`}>
           {tk(`landing.aud.short.${a}`)}
-        </button>
+        </a>
       ))}
     </div>
   );
@@ -669,7 +670,7 @@ export function LandingPage({ audience }: { audience?: Audience }) {
 
   const pick = (a: Audience) => {
     try { localStorage.setItem(STORE_KEY, a); } catch { /* stockage indisponible */ }
-    if (a !== aud || !audience) navigate(AUDIENCE_PATHS[a]);
+    if (a !== aud || !audience) navigate(audPath(a));
     window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
 
@@ -708,7 +709,7 @@ export function LandingPage({ audience }: { audience?: Audience }) {
       {/* En-tête : le choix du public toujours à portée (au centre sur grand écran, sur une 2e ligne sur téléphone) */}
       <header className="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <Link to="/" aria-label="EvLY" className="flex items-center gap-3 flex-shrink-0">
+          <Link to={audPath(null)} aria-label="EvLY" className="flex items-center gap-3 flex-shrink-0">
             <LogoFull iconSize={26} />
             <span className="hidden xl:block text-[10px] font-extrabold tracking-[0.2em] text-orange-400 leading-tight">EVENTS LINKED<br />TO YOU</span>
           </Link>
@@ -799,10 +800,10 @@ export function LandingPage({ audience }: { audience?: Audience }) {
                 <p className="mt-8 text-sm font-semibold text-slate-500">{t('landing.aud.chooseTitle')}</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
                   {AUDIENCES.map(a => (
-                    <button key={a} onClick={() => pick(a)}
+                    <a key={a} href={audPath(a)} onClick={e => { e.preventDefault(); pick(a); }}
                       className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 shadow-sm px-4 py-2.5 text-sm font-semibold text-slate-800 hover:shadow-md hover:-translate-y-0.5 transition-all">
                       <span className="text-lg leading-none">{AUD[a].emoji}</span>{tk(`landing.aud.cards.${a}.title`)}
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -847,7 +848,7 @@ export function LandingPage({ audience }: { audience?: Audience }) {
             <p className="text-xs">{t('landing.footer.made')}</p>
           </div>
           <nav className="flex flex-wrap gap-x-5 gap-y-2">
-            {AUDIENCES.map(a => <button key={a} onClick={() => pick(a)} className="hover:text-white">{tk(`landing.aud.cards.${a}.title`)}</button>)}
+            {AUDIENCES.map(a => <a key={a} href={audPath(a)} onClick={e => { e.preventDefault(); pick(a); }} className="hover:text-white">{tk(`landing.aud.cards.${a}.title`)}</a>)}
             <Link to="/sorties" className="hover:text-white">{t('landing.nav.discover')}</Link>
             <Link to="/demo" className="hover:text-white">{t('landing.nav.demo')}</Link>
             <a href={siteUrl('/brochure')} target="_blank" rel="noopener" className="hover:text-white">{t('landing.footer.brochure')}</a>
@@ -859,6 +860,14 @@ export function LandingPage({ audience }: { audience?: Audience }) {
             <a href="mailto:info@evly.ch" className="hover:text-white">{t('landing.footer.contact')}</a>
           </nav>
           <div className="lg:hidden"><LanguagePicker compact /></div>
+        </div>
+        {/* Cette page dans les autres langues : vrais liens (Google les suit), le choix est retenu comme avec le sélecteur */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {LANGUAGES.map(l => (
+            <a key={l.code} href={landingPath(l.code, aud)} hrefLang={l.code} lang={l.code} aria-current={l.code === currentLang() ? 'page' : undefined}
+              onClick={e => { e.preventDefault(); setLanguage(l.code); }}
+              className={l.code === currentLang() ? 'text-white font-semibold' : 'hover:text-white'}>{l.label}</a>
+          ))}
         </div>
       </footer>
 

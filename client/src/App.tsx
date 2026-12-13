@@ -12,6 +12,7 @@ import { GuestInvitePage } from './pages/GuestInvitePage';
 import { OrganizePage } from './pages/OrganizePage';
 import { SantaPage } from './pages/SantaPage';
 import { LandingPage, type Audience } from './pages/LandingPage';
+import { LANDING_PAGES } from './lib/landingPaths';
 import { Capacitor } from '@capacitor/core';
 import { DemoPage } from './pages/DemoPage';
 import { DiscoverPage } from './pages/DiscoverPage';
@@ -77,6 +78,10 @@ export default function App() {
         <Route path="/amis"                  element={<Home audience="friends" />} />
         <Route path="/associations"          element={<Home audience="clubs" />} />
         <Route path="/professionnels"        element={<Home audience="pros" />} />
+        {/* Accueil en allemand, italien et anglais (2026-12-13) : /de, /de/vereine… (lib/landingPaths.ts), la langue vient de l'adresse */}
+        {LANDING_PAGES.filter(p => p.lang !== 'fr').map(p => (
+          <Route key={p.path} path={p.path} element={<Home audience={p.aud ?? undefined} />} />
+        ))}
         <Route path="/auth"                  element={<AuthPage />} />
         <Route path="/setup"                 element={<SetupPage />} />
         <Route path="/pending"               element={<PendingPage />} />

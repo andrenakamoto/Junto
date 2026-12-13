@@ -4,6 +4,7 @@ import fr from './fr';
 import de from './de';
 import it from './it';
 import en from './en';
+import { isCrawler, landingPath, parseLandingPath, pathLang } from '../lib/landingPaths';
 
 // Langues d'EvLY (serveur : lib/i18n.ts). Le français est la langue d'origine : les textes s'écrivent
 // d'abord dans i18n/fr/, puis dans les trois autres langues (même structure, vérifiée par TypeScript).
@@ -30,7 +31,13 @@ function storedLang(): Lang | null {
   try { return asLang(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
 }
 
+const currentPath = () => (typeof location !== 'undefined' ? location.pathname : '/');
+
 function detectLang(): Lang {
+  // Pages d'accueil /de, /it, /en… : la langue de l'adresse ; robots des moteurs de recherche : le français ailleurs (lib/landingPaths.ts)
+  const forced = pathLang(currentPath());
+  if (forced) return forced;
+  if (isCrawler()) return 'fr';
   const stored = storedLang();
   if (stored) return stored;
   const browser = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
@@ -59,6 +66,12 @@ export function intlLocale(lang: Lang = currentLang()): string {
 // Choix explicite de la personne : retenu sur l'appareil, puis rechargement de l'app
 export function setLanguage(lang: Lang, reload = true) {
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* rien */ }
+  // Page d'accueil : la même page dans l'autre langue (l'adresse /de… impose sa langue, recharger ne suffirait pas)
+  const landing = typeof location !== 'undefined' ? parseLandingPath(location.pathname) : null;
+  if (landing && reload) {
+    const target = landingPath(lang, landing.aud);
+    if (target !== location.pathname) { location.assign(target + location.search + location.hash); return; }
+  }
   if (lang === currentLang()) return;
   if (reload) window.location.reload();
   else { i18n.changeLanguage(lang); document.documentElement.lang = lang; }
