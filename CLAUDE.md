@@ -2808,7 +2808,8 @@ section album et vidéos (composants `StoryScroll`, `BriefPhone` gardés). **Sec
 « Ce qu'EvLY fait pour vous ») : fenêtre dessinée à 4 vues qui défilent seules — rôles et droits (tableau qu'on règle en touchant les cases,
 rien n'est enregistré), équipes et direction (avec groupe automatique), « Pour qui ? », cockpit —, exemples par public (`landing.aud.<public>.org` :
 FC Montvert / Studio Arc-en-Ciel), textes communs `landing.aud.org` ; bouton « Demander le mode Organisation » (email à info@evly.ch, **sans le mot « gratuit »** : le mode Organisation ne sera gratuit que pour les premières organisations ; le mode
-reste activé à la main).
+reste activé à la main). Sur téléphone (même jour, comme l'accroche) : pastilles au-dessus de la fenêtre, fenêtre de hauteur fixe coupée
+en bas, explication de l'onglet dessous ; la pastille active défile à l'écran (`usePillRow`, aussi dans l'accroche).
 **Version prérendue pour Google** (2026-12-13, `client/scripts/prerender.mjs`, entrée `client/src/prerender.tsx`, `npm run prerender` lancé
 par deploy.sh après `npm run build`) : `/`, `/amis`, `/associations`, `/professionnels` sont rendues **en français** avec `renderToString`
 (construction `vite build --ssr` dans `dist-prerendu/`, effacé ensuite) et écrites dans `dist/prerendu/<accueil|amis|associations|professionnels>.html`
