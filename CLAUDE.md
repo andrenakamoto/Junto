@@ -2822,7 +2822,15 @@ pour ces 4 adresses (`map $uri $evly_prerendu` + `location ~ ^/(amis|association
 la page ne sera pas celle-là en français (autre langue, personne connectée ou public déjà choisi sur `/`). Pendant le prérendu, `useInView`
 répond « vu » (`isPrerender`, `globalThis.__EVLY_PRERENDER__`) : sinon les blocs `Reveal` resteraient transparents dans le HTML. **Tout ce que
 la page d'accueil fait au premier rendu doit marcher sans `window` ni `document`** (seulement dans les effets). Le bloc Secret Santa dépend de la
-date de construction. Pas encore : versions allemande, italienne et anglaise avec leurs adresses et balises `hreflang`, pages par usage.
+date de construction.
+**Versions allemande, italienne et anglaise** (même jour, `client/src/lib/landingPaths.ts`) : `/de`, `/de/freunde`, `/de/vereine`, `/de/profis` ;
+`/it`, `/it/amici`, `/it/associazioni`, `/it/professionisti` ; `/en`, `/en/friends`, `/en/clubs`, `/en/professionals` (routes ajoutées dans `App.tsx`
+d'après `LANDING_PAGES`). **Une adresse avec préfixe impose sa langue** (`pathLang` dans `detectLang` d'`i18n/index.ts`, sans l'enregistrer) ;
+les adresses françaises gardent la langue de la personne, **sauf pour les robots** (`isCrawler` → français). Changer de langue sur une page
+d'accueil mène à la même page dans l'autre langue (`setLanguage` → `landingPath`). Liens de la page vers la langue en cours (`audPath`), en
+vrais `<a href>` (sélecteur de public, cartes, pied de page) et liens vers les 4 langues en bas de page. Prérendu des 16 pages
+(`prerendu/<page>[-de|-it|-en].html`, `<html lang>`, `og:locale`, balises `hreflang` + `x-default` = adresse française, adresses de fichiers
+rendues absolues car `/de/vereine` est à deux niveaux), sitemap avec `xhtml:link`, `map` nginx à 16 entrées. Pas encore : pages par usage.
 
 **Parcours d'inscription** (2026-10-05, `lib/funnel.ts`) : totaux anonymes par jour dans
 **PageVisit** (pages `funnel_*`, comme le compteur de la page Découvrir). Clics comptés par le site
