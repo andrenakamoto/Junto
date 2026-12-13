@@ -4,16 +4,16 @@ import { Garland, Snowfall } from '../components/noel/ChristmasDecor';
 import { requestNewPlan } from '../lib/newPlanIntent';
 import { santaSeason } from '../lib/season';
 import {
-  ArrowRight, Briefcase, CalendarCheck, CalendarClock, Camera, Car, Compass, Dices, EyeOff, FileDown, FileText, Gift, Globe, HandHelping,
+  ArrowRight, Briefcase, CalendarCheck, CalendarClock, CalendarPlus, Camera, Car, Compass, Dices, EyeOff, FileDown, FileText, Gift, Globe, HandHelping,
   HeartHandshake, Image, Languages, Layers, Link2, ListChecks, Lock, Mail, Megaphone, MessageCircle, MessagesSquare, Mountain, Network,
-  Package, Play, Repeat, ShoppingBasket, Sparkles, Ticket, Users, Vote, type LucideIcon,
+  Package, PartyPopper, Play, Repeat, ShoppingBasket, Shuffle, Sparkles, Ticket, Users, Vote, type LucideIcon,
 } from 'lucide-react';
 import { LogoFull } from '../components/ui/Logo';
 import { LanguagePicker } from '../components/ui/LanguagePicker';
 import { Modal } from '../components/ui/Modal';
 import { countStep, type ClientFunnelStep } from '../lib/funnel';
 import { Magnetic, PhoneShell, Reveal, RotatingWords, SideNav, Tilt, WordReveal, reducedMotion, useInView } from '../components/landing/LandingFx';
-import { HeroPhone, SantaStory } from '../components/landing/LandingPhones';
+import { HeroPhone } from '../components/landing/LandingPhones';
 import { siteUrl } from '../lib/siteUrl';
 import { HELP_AVAILABLE, HELP_VIDEOS, helpLang, helpPosterUrl, type HelpVideo } from '../lib/helpVideos';
 import { HelpPlayer } from '../components/ui/HelpModal';
@@ -602,20 +602,33 @@ function SantaHighlight() {
       <Link to="/pere-noel" className="inline-flex items-center justify-center whitespace-nowrap px-5 py-3.5 rounded-2xl border border-white/25 text-sm font-semibold text-white hover:bg-white/10">{t('landing.santa.more')}</Link>
     </div>
   );
-  // La section reste en overflow-clip (jamais overflow-hidden) : sinon le téléphone ne reste pas collé
+  // Version courte (2026-12-13, demande de l'utilisateur : les écrans de téléphone n'apportaient pas grand-chose) : les 5 étapes en liste
+  const steps = [['s1', CalendarPlus], ['s2', ListChecks], ['s3', Shuffle], ['s4', MessageCircle], ['s5', PartyPopper]] as const;
   return (
-    <section id="secret-santa" className="scroll-mt-28 md:scroll-mt-16 relative overflow-clip bg-[#3b0d0c] text-white">
+    <section id="secret-santa" className="scroll-mt-28 md:scroll-mt-16 relative overflow-hidden bg-[#3b0d0c] text-white">
       <div aria-hidden className="absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-[#0b1d3a] to-[#3b0d0c]" />
       <Snowfall />
       <Garland />
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 text-center">
-        <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-rose-100">{t('landing.santa.badge')}</p>
-        <h2 className="mt-4 font-serif text-3xl sm:text-5xl font-bold leading-tight">{t('landing.santa.title')}</h2>
-        <p className="mt-4 text-rose-50/85 leading-relaxed text-base sm:text-lg">{t('landing.santa.text')}</p>
-        <div className="mt-7">{buttons}</div>
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div className="max-w-3xl mx-auto text-center">
+          <p className="inline-block text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-rose-100">{t('landing.santa.badge')}</p>
+          <h2 className="mt-4 font-serif text-3xl sm:text-5xl font-bold leading-tight">{t('landing.santa.title')}</h2>
+          <p className="mt-4 text-rose-50/85 leading-relaxed text-base sm:text-lg">{t('landing.santa.text')}</p>
+        </div>
+        <ol className="mt-8 sm:mt-10 grid gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {steps.map(([k, Icon], i) => (
+            <li key={k} className="flex items-center sm:items-start lg:flex-col gap-3 rounded-2xl bg-white/[0.07] border border-white/10 px-4 py-3 sm:p-4">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-600 flex items-center justify-center flex-shrink-0"><Icon size={18} /></span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{i + 1}. {t(`landing.santaStory.${k}.title`)}</span>
+                {/* Téléphone : le titre seul, pour rester court */}
+                <span className="hidden sm:block mt-1 text-sm text-rose-50/75 leading-relaxed">{t(`landing.santaStory.${k}.text`)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-9">{buttons}</div>
       </div>
-      <div className="relative mt-10"><SantaStory /></div>
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-16 sm:pb-20 text-center">{buttons}</div>
     </section>
   );
 }
