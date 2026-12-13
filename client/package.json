@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "mobile:build": "npm run build && npx cap sync",
     "mobile:android": "npm run mobile:build && npx cap open android",
-    "mobile:ios": "npm run mobile:build && npx cap open ios"
+    "mobile:ios": "npm run mobile:build && npx cap open ios",
+    "prerender": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "@capacitor-community/media": "^9.1.0",

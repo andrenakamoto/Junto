@@ -1,0 +1,9 @@
+# EvLY — www.evly.ch (2026-12-13)
+User-agent: *
+Disallow: /dashboard
+Disallow: /album
+Disallow: /ecran
+Disallow: /desinscription
+Allow: /
+
+Sitemap: https://www.evly.ch/sitemap.xml

@@ -10,9 +10,12 @@ export const reducedMotion = () => typeof window !== 'undefined' && !!window.mat
 const finePointer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 /** Vrai dès que l'élément arrive à l'écran (une seule fois) */
+// Prérendu pour Google (scripts/prerender.mjs) : tout est affiché, sinon les blocs resteraient transparents dans le HTML
+export const isPrerender = () => !!(globalThis as { __EVLY_PRERENDER__?: boolean }).__EVLY_PRERENDER__;
+
 export function useInView<T extends Element>(margin = '-10% 0px') {
   const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
+  const [seen, setSeen] = useState(isPrerender);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined' || reducedMotion()) { setSeen(true); return; }

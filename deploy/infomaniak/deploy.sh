@@ -22,6 +22,7 @@ echo '== Site'
 cd ../client
 npm ci --no-audit --no-fund --loglevel=error
 npm run build --silent
+npm run prerender --silent   # accueil et pages par public en HTML complet pour Google, sitemap.xml
 # Publication atomique du site : nginx sert /srv/evly/site (lien vers la dernière version construite)
 STAMP=$(date +%Y%m%d%H%M%S)
 mkdir -p /srv/evly/releases
