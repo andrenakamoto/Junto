@@ -233,7 +233,7 @@ export function StickyStory({ steps, screen, dark = false, fade, accent = 'bg-in
   }, []);
   return (
     <div className="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-x-12">
-      <div className={`lg:order-2 sticky top-16 lg:top-28 z-10 -mx-4 px-4 pt-2 lg:mx-0 lg:px-0 lg:pt-0 h-[316px] sm:h-[376px] lg:h-[560px] flex justify-center pointer-events-none bg-gradient-to-b ${fade} lg:bg-none`}>
+      <div className={`lg:order-2 sticky top-28 md:top-16 lg:top-28 z-10 -mx-4 px-4 pt-2 lg:mx-0 lg:px-0 lg:pt-0 h-[316px] sm:h-[376px] lg:h-[560px] flex justify-center pointer-events-none bg-gradient-to-b ${fade} lg:bg-none`}>
         <PhoneShell className="origin-top scale-[0.56] sm:scale-[0.68] lg:scale-100">
           {screen(active)}
           {/* Avancement : un point par étape */}
@@ -287,7 +287,7 @@ export function SideNav({ sections }: { sections: NavSection[] }) {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   return (
     <>
-      <div aria-hidden className="fixed top-16 inset-x-0 h-1 z-40 pointer-events-none">
+      <div aria-hidden className="fixed top-28 md:top-16 inset-x-0 h-1 z-40 pointer-events-none">
         <div className="h-full bg-gradient-to-r from-orange-500 to-indigo-600 origin-left" style={{ transform: `scaleX(${progress})` }} />
       </div>
       <nav aria-label="Sections" className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-3">

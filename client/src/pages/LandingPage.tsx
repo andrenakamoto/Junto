@@ -216,26 +216,26 @@ function AudienceHero({ aud, signup }: { aud: Audience; signup: ReactNode }) {
           </ul>
         </div>
         <div className="min-w-0">
-          <div className="h-[443px] sm:h-[540px] flex justify-center">
-            <PhoneShell className="origin-top scale-[0.82] sm:scale-100">
+          {/* Téléphone et tablette (2026-12-13, retour de l'utilisateur : écran coupé, texte invisible) : les pastilles au-dessus du
+              téléphone, le téléphone réduit et coupé sous son contenu, l'explication juste dessous — tout tient sur un écran */}
+          <div className="lg:hidden flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 snap-x" role="tablist">
+            {conf.features.map(({ key, Icon }, i) => (
+              <button key={key} role="tab" aria-selected={i === active} onClick={() => pick(i)}
+                className={`relative overflow-hidden snap-start flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold border transition-colors ${i === active ? `bg-white ${tone.text} border-transparent shadow-md ring-2 ${tone.ring}` : 'bg-white/70 border-slate-200 text-slate-600'}`}>
+                <Icon size={15} />{title(key)}{bar(i)}
+              </button>
+            ))}
+          </div>
+          <div className="relative h-[318px] sm:h-[400px] lg:h-[540px] flex justify-center overflow-hidden">
+            <PhoneShell className="flex-shrink-0 origin-top scale-[0.8] sm:scale-[0.9] lg:scale-100">
               <FeatureScreen key={`${aud}-${f.key}`} aud={aud} f={f} />
               <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-20">
                 {conf.features.map((x, i) => <span key={x.key} className={`h-1.5 rounded-full transition-all ${i === active ? `w-5 ${tone.bg}` : 'w-1.5 bg-slate-300'}`} />)}
               </div>
             </PhoneShell>
+            <div aria-hidden className="lg:hidden absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-white/0" />
           </div>
-          {/* Téléphone et tablette : pastilles sous le téléphone, la fonction ouverte expliquée dessous */}
-          <div className="lg:hidden -mt-2">
-            <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 snap-x" role="tablist">
-              {conf.features.map(({ key, Icon }, i) => (
-                <button key={key} role="tab" aria-selected={i === active} onClick={() => pick(i)}
-                  className={`relative overflow-hidden snap-start flex-shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold border transition-colors ${i === active ? `bg-white ${tone.text} border-transparent shadow-md ring-2 ${tone.ring}` : 'bg-white/70 border-slate-200 text-slate-600'}`}>
-                  <Icon size={15} />{title(key)}{bar(i)}
-                </button>
-              ))}
-            </div>
-            <p key={`${aud}-${active}`} className="mt-2 text-center text-sm text-slate-600 leading-relaxed animate-[landingIn_.3s_ease-out]">{text(f.key)}</p>
-          </div>
+          <p key={`${aud}-${active}`} className="lg:hidden mt-1 text-center text-[15px] text-slate-700 leading-relaxed animate-[landingIn_.3s_ease-out]">{text(f.key)}</p>
         </div>
       </div>
     </section>
@@ -617,7 +617,10 @@ export function LandingPage({ audience }: { audience?: Audience }) {
   useEffect(() => {
     const onScroll = () => {
       const end = document.documentElement.scrollHeight - window.innerHeight - 700;
-      setSticky(window.scrollY > 520 && window.scrollY < end);
+      // Pas sur l'histoire du Secret Santa : le bouton cachait le texte des étapes (et la section a ses propres boutons)
+      const santa = document.getElementById('secret-santa')?.getBoundingClientRect();
+      const overSanta = !!santa && santa.top < window.innerHeight && santa.bottom > 0;
+      setSticky(window.scrollY > 520 && window.scrollY < end && !overSanta);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -676,7 +679,7 @@ export function LandingPage({ audience }: { audience?: Audience }) {
             <Link to={signupUrl} onClick={onSignup} className="hidden sm:inline-flex whitespace-nowrap rounded-xl bg-indigo-600 text-white text-sm font-semibold px-4 py-2 hover:bg-indigo-500">{t('landing.nav.signup')}</Link>
           </div>
         </div>
-        <div className="md:hidden px-3 pb-2.5"><AudienceSwitch aud={aud} onPick={pick} /></div>
+        <div className="md:hidden h-12 px-3 flex items-center"><div className="w-full"><AudienceSwitch aud={aud} onPick={pick} /></div></div>
       </header>
 
       {aud ? (
