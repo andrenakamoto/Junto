@@ -2455,6 +2455,8 @@ remplie par OpenAgenda (`location.address`), DATAtourisme (rue + code postal), G
 Eventfrog (`eventfrogAddress` : champs du lieu lus de façon tolérante — `street`/`addressLine`, `zip`/`postalCode`, `city` — **noms non vérifiés**, à
 contrôler après une synchronisation ; les lieux gardés sans adresse sont relus une fois) ; Suisse Tourisme donne aussi l'adresse de ses attractions.
 `EventCard` affiche l'adresse sous le lieu (sinon « Voir sur la carte » d'après la position), touchée → Google Maps. Visible après la synchronisation suivante.
+**Recherche et filtres ensemble** (2026-12-13, demande de l'utilisateur) : le mot clé s'ajoute aux filtres « Quand » et « Quoi », qui restent
+affichés pendant une recherche (avant, ils disparaissaient) ; seules les catégories présentes dans les résultats sont proposées.
 **« Élargir à 50 km »** : moins de 20 événements dans le rayon → le client regarde jusqu'à 50 km et propose d'élargir s'il y en a 10 de plus.
 
 **Toute la France dans Découvrir — étape 1 : les événements** (2026-12-01, demande de l'utilisateur ; métropole seulement, Corse comprise) :
